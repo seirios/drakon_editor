@@ -543,6 +543,7 @@ proc create_ui { } {
 		bind $canvas <Double-ButtonPress-2> { mw::zoom_see_all }	
 	}
 	bind $canvas <Leave> { mw::canvas_leave %W %x %y }
+	bind $canvas <Enter> { mw::canvas_enter %W %x %y }
 
         # Handle tab event, consume or not
 	bind $canvas <KeyPress-Tab> { if { [ mw::canvas_tab_handler %W %K %N %s 1 ] } { break } }
@@ -1667,8 +1668,30 @@ proc can_paste_nodes { } {
 }
 
 
+proc get_canvas_edge { x y } {
+	variable canvas_width
+	variable canvas_height
+	set edge ""
+	if { $y <= 0 } {
+		set edge up
+	} elseif { $y >= $canvas_height } {
+		set edge down
+	} elseif { $x <= 0 } {
+		set edge left
+	} elseif { $x >= $canvas_width } {
+		set edge right
+	}
+	return $edge
+}
+
+proc canvas_enter { window x y } {
+	mwc::handle_enter $window
+}
+
 proc canvas_leave { window x y } {
 	insp::reset
+	set edge [ get_canvas_edge $x $y ]
+	mwc::handle_leave $window $edge
 }
 
 proc canvas_dclick { window x y } {

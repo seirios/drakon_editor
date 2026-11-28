@@ -12,6 +12,7 @@ variable start_x 0
 variable start_y 0
 variable old_x_snap 0
 variable old_y_snap 0
+variable g_inside 1
 
 variable zooms { 20 40 50 60 70 75 80 85 90 95 100 105 110 120 130 140 150 160 180 200 250 300 400 500 }
 
@@ -1228,7 +1229,7 @@ proc ldown { move_data ctrl shift } {
 				mv::deselect_all
 			}
 			mv::select $drag_item 0
-		}		 
+		}
 	} 
 }
 
@@ -1270,7 +1271,7 @@ proc lmove { move_data } {
 	}
 	
 	set cursor [ get_cursor ]
-	mw::update_cursor $cursor	
+	mw::update_cursor $cursor
 }
 
 proc get_cursor { } {
@@ -1290,7 +1291,8 @@ proc get_cursor { } {
 proc lup { move_data } {
 	variable db
 	variable drag_item
-		
+	variable g_inside
+
 	begin_transaction lup
 	set diagram_id [ editor_state $db current_dia ]
 	
@@ -1323,13 +1325,17 @@ proc lup { move_data } {
 	
 	commit_transaction lup
 	state reset
+
+	if { $drag_item != "" && ! $g_inside } {
+		switch_to_item $drag_item 1
+	}
 }
 
 proc rdown { cx cy } {
 	variable db
 	set diagram_id [ editor_state $db current_dia ]
 	if { $diagram_id == "" } { return }
-	
+
 	set cx [ unzoom_value $cx ]
 	set cy [ unzoom_value $cy ]
 
@@ -1337,27 +1343,42 @@ proc rdown { cx cy } {
 
 	set hit_item [ mv::hit $cx $cy ]
 	if { $hit_item == "" } { return }
-		
+
 	set selected [ mod::one $db selected items item_id $hit_item ]
 	if { !$selected } {
 		begin_transaction rdown
-		
+
 		push_unselect_items $diagram_id
 		push_select_item $hit_item
-		
-		
+
 		commit_transaction rdown
 	}
 }
 
-proc move_with_keys { window key shift } {
-	variable db
-	set diagram_id [ editor_state $db current_dia ]
-	if { $diagram_id == "" } { return }
+proc handle_enter { window } {
+	variable g_inside
+	set g_inside 1
+}
 
+proc handle_leave { window edge } {
+	variable g_inside
+	set g_inside 0
+}
+
+proc do_scroll { window dx dy } {
+	set x0 [ $window canvasx 0 ]
+	set y0 [ $window canvasy 0 ]
+	set x1 [ expr { $x0 + $dx } ]
+	set y1 [ expr { $y0 + $dy } ]
+	$window xview scroll $dx units
+	$window yview scroll $dy units
+	mwc::scroll $x1 $y1
+}
+
+proc dir_to_steps { dir } {
 	set snap_size [ get_snap_size ]
 
-	switch $key {
+	switch $dir {
 		"up" {
 			set dx 0
 			set dy -$snap_size
@@ -1375,22 +1396,26 @@ proc move_with_keys { window key shift } {
 			set dy 0
 		}
 	}
+	return [ list $dx $dy ]
+}
+
+proc move_with_keys { window key shift } {
+	variable db
+	set diagram_id [ editor_state $db current_dia ]
+	if { $diagram_id == "" } { return }
+
+	lassign [ dir_to_steps $key ] dx dy
 
 	# Scroll if no selection
 	if { ! [ has_selection ] } {
-		set x0 [ $window canvasx 0 ]
-		set y0 [ $window canvasy 0 ]
 		set factor 5
 		if { $shift } {
 			set factor [ expr { 4 * $factor } ]
 		}
 		set dx [ expr { $factor * $dx } ]
 		set dy [ expr { $factor * $dy } ]
-		set x1 [ expr { $x0 + $dx } ]
-		set y1 [ expr { $y0 + $dy } ]
-		$window xview scroll $dx units
-		$window yview scroll $dy units
-		mwc::scroll $x1 $y1
+
+		do_scroll $window $dx $dy
 		return
 	}
 
