@@ -273,14 +273,16 @@ proc tab_smart_jump { dir } {
 			set x0 [ expr { $left + $width } ]
 			set y0 [ expr { $top + $height } ]
 		}
-		set jump_item [ $db onecolumn {
-			select item_id from items
+		lassign [ $db eval {
+			select item_id, x, y + h from items
 			where diagram_id = :diagram_id
 				and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
 			order by pow(((x - w) - :x0),2) + pow(((y - h) - :y0),2)
 			limit 1
-		} ]
+		} ] jump_item cx cy
 		switch_to_item $jump_item 1
+		# Set origin for new items
+		insp::remember $cx $cy
 		return
 	} elseif { ![ has_selection_single ] } {
 		mw::set_status [ mc2 "More than one item selected." ]
@@ -1541,7 +1543,7 @@ proc select_with_keys { window key shift } {
 			switch_to_item $next_item 1
 			# Set origin for new items
 			lassign [ $db eval {
-				select x + w, y + h from items
+				select x, y + h from items
 				where item_id = :next_item
 			} ] cx cy
 			insp::remember $cx $cy
