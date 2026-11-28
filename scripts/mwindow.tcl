@@ -1439,14 +1439,18 @@ proc canvas_alt_key_press { window k n code s } {
 	set shift [ shift_pressed $s ]
 
 	array set codes [ ui::key_codes ]
-	if { $code == $codes(Up) } {
-		mwc::select_with_keys $window up ${shift}
-	} elseif { $code == $codes(Down) } {
-		mwc::select_with_keys $window down ${shift}
-	} elseif { $code == $codes(Left) } {
-		mwc::select_with_keys $window left ${shift}
-	} elseif { $code == $codes(Right) } {
-		mwc::select_with_keys $window right ${shift}
+	if { $k == "Return" } {
+		mwc::text_editor_selected $shift
+	} else {
+		if { $code == $codes(Up) } {
+			mwc::select_with_keys $window up $shift
+		} elseif { $code == $codes(Down) } {
+			mwc::select_with_keys $window down $shift
+		} elseif { $code == $codes(Left) } {
+			mwc::select_with_keys $window left $shift
+		} elseif { $code == $codes(Right) } {
+			mwc::select_with_keys $window right $shift
+		}
 	}
 }
 

@@ -882,7 +882,22 @@ proc show_change_text_dialog { item_id secondary } {
 	}		
 	
 	set user_data [ list $item_id $old_text $secondary ]
-	ui::text_window $title $old_text mwc::change_text_and_fit $user_data	
+	ui::text_window $title $old_text mwc::change_text_and_fit $user_data
+}
+
+proc show_text_editor_dialog { item_id secondary } {
+	variable db
+
+	if { $secondary } {
+		set title [ mc2 "Edit icon secondary text: item \$item_id" ]
+		set old_text [ mod::one $db text2 items item_id $item_id ]
+	} else {
+		set title [ mc2 "Edit icon text: item \$item_id" ]
+		set old_text [ mod::one $db text items item_id $item_id ]
+	}		
+	
+	set user_data [ list $item_id $old_text $secondary ]
+	ui::term_window $title $old_text mwc::change_text_and_fit $user_data
 }
 
 proc change_text { item_id } {
@@ -916,6 +931,34 @@ proc change_text_selected { secondary } {
 			set secondary 0
 		}
 		show_change_text_dialog $item_id $secondary
+	}
+
+	mw::clear_status
+}
+
+proc text_editor_selected { secondary } {
+	variable db
+	set diagram_id [ editor_state $db current_dia ]
+	if { $diagram_id == "" } { return }
+
+	if { ![ has_selection_single ] } {
+		mw::set_status [ mc2 "More than one item selected." ]
+		return
+	}
+
+	lassign [ $db eval {
+		select item_id, type from items
+		where diagram_id = :diagram_id and selected = 1
+	} ] item_id type
+
+	if { [ mv::has_text $item_id ] } {
+		if { $type == "address" } { return }
+
+		set has_2 [ has_2_texts $type ]
+		if { ! $has_2 } {
+			set secondary 0
+		}
+		show_text_editor_dialog $item_id $secondary
 	}
 
 	mw::clear_status

@@ -81,13 +81,6 @@
 ** DONE Allow tab to spaces conversion
 + In all generated text
 * Interface
-** TODO Embed terminal in editor window!
-+ Need Tk terminal widget
-+ Some are available for Tkinter in Python
-+ Possible to embed urxvt/st too!
-+ Run user-defined editor (vim, avoe, etc.)
-+ Need to handle temporary file
-+ Close window on command exit
 ** TODO Allow setting editor window tab size
 ** TODO Add bracket matching to editor window
 ** TODO Allow setting language when creating from dialog
@@ -97,6 +90,11 @@
 + No need, can clear from text editor context menu
 ** WONTFIX Allow setting file kind (e.g. package, task, none, etc.)
 + No need, can use text editor context menu presets
+** DONE Embed terminal in editor window!
++ Possible to embed urxvt/st too!
++ Run user-defined editor (vim, avoe, etc.)
++ Need to handle temporary file
++ Close window on command exit
 ** DONE Fix tab shortcut for second select in series
 ** DONE Do not center element, but place middle-top-20%
 ** DONE Tab on address goes to branch header
