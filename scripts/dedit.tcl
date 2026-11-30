@@ -1415,9 +1415,34 @@ proc do_scroll { window dx dy } {
 	set y0 [ $window canvasy 0 ]
 	set x1 [ expr { $x0 + $dx } ]
 	set y1 [ expr { $y0 + $dy } ]
-	$window xview scroll $dx units
-	$window yview scroll $dy units
+	if { $dx != 0 } {
+		$window xview scroll $dx units
+	}
+	if { $dy != 0 } {
+		$window yview scroll $dy units
+	}
 	mwc::scroll $x1 $y1
+}
+
+proc handle_scrollwheel { window mode amount } {
+	switch $mode {
+		"xscroll" {
+			do_scroll $window $amount 0
+		}
+		"yscroll" {
+			do_scroll $window 0 $amount
+		}
+		"zoom" {
+			lassign [ mw::get_canvas_extents ] cw ch
+			if { $amount > 0 } {
+				change_zoom_down $cw $ch
+			} else {
+				change_zoom_up $cw $ch
+			}
+		}
+	}
+
+	insp::reset
 }
 
 proc dir_to_steps { dir } {

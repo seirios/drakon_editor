@@ -1496,6 +1496,10 @@ proc canvas_shift_key_press { window k n code } {
 	array set codes [ ui::key_codes ]
 	if { $k == "Return" } {
 		mwc::handle_return 1
+	} elseif { $k == "Prior" } {
+		mwc::handle_scrollwheel $window "xscroll" -50
+	} elseif { $k == "Next" } {
+		mwc::handle_scrollwheel $window "xscroll" +50
 	} else {
 		if { $code == $codes(Up) } {
 			mwc::move_with_keys $window up 1
@@ -1573,6 +1577,10 @@ proc canvas_key_press { window k n code } {
 		mwc::deselect_all
 	} elseif { $k == "Home" } {
 		zoom_home
+	} elseif { $k == "Prior" } {
+		mwc::handle_scrollwheel $window "yscroll" -50
+	} elseif { $k == "Next" } {
+		mwc::handle_scrollwheel $window "yscroll" +50
 	} elseif { $k == "Return" } {
 		mwc::handle_return 0
 	} else {
@@ -1835,34 +1843,25 @@ proc zoom_home { } {
 }
 
 
-proc canvas_wheel { window delta s } {
+proc get_canvas_extents { } {
 	variable canvas_width
 	variable canvas_height
-	set amount [ normalize_wheel $delta ]
-	set x0 [ $window canvasx 0 ]
-	set y0 [ $window canvasy 0 ]
 
-	if { [ shift_pressed $s ] } {
-		set x1 [ expr { $x0 + $amount } ]
-		set y1 $y0
-		$window xview scroll $amount units
-		mwc::scroll $x1 $y1
-	} elseif { [ control_pressed $s ] } {
-		set cw $canvas_width
-		set ch $canvas_height
-		if { $amount > 0 } {
-			mwc::change_zoom_down $cw $ch
-		} else {
-			mwc::change_zoom_up $cw $ch
-		}
+	return [ list $canvas_width $canvas_height ]
+}
+
+proc canvas_wheel { window delta s } {
+	set amount [ normalize_wheel $delta ]
+
+	if { [ control_pressed $s ] } {
+		set mode "zoom"
+	} elseif { [ shift_pressed $s ] } {
+		set mode "xscroll"
 	} else {
-		set x1 $x0
-		set y1 [ expr { $y0 + $amount } ]
-		$window yview scroll $amount units
-		mwc::scroll $x1 $y1
+		set mode "yscroll"
 	}
-	
-	insp::reset
+
+	mwc::handle_scrollwheel $window $mode $amount
 } 
 
 proc verify { } {
