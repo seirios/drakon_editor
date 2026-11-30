@@ -908,7 +908,7 @@ proc change_secondary_text { item_id } {
 	show_change_text_dialog $item_id 1
 }
 
-proc change_text_selected { secondary } {
+proc handle_return { secondary } {
 	variable db
 	set diagram_id [ editor_state $db current_dia ]
 	if { $diagram_id == "" } { return }
@@ -931,6 +931,8 @@ proc change_text_selected { secondary } {
 			set secondary 0
 		}
 		show_change_text_dialog $item_id $secondary
+	} elseif { $type == "horizontal" || $type == "vertical" } {
+		smart_line_extend $item_id $type
 	}
 
 	mw::clear_status
@@ -1497,6 +1499,12 @@ proc select_with_keys { window key shift } {
 		return
 	}
 
+	if { $shift } {
+		set mode "lines"
+	} else {
+		set mode "icons"
+	}
+
 	set selected [ get_selected_items $diagram_id ]
 	set item_id [ lindex $selected 0 ]
 
@@ -1505,117 +1513,157 @@ proc select_with_keys { window key shift } {
 		where item_id = :item_id
 	} ] x y w h
 
-	set x0 [ expr { $x - $w } ]
-	set x1 [ expr { $x + $w } ]
-	set y0 [ expr { $y - $h } ]
-	set y1 [ expr { $y + $h } ]
-
 	set next_item ""
-	switch $key {
+	if { $mode == "icons" } {
+		set x0 [ expr { $x - $w } ]
+		set x1 [ expr { $x + $w } ]
+		set y0 [ expr { $y - $h } ]
+		set y1 [ expr { $y + $h } ]
+
+		switch $key {
 		"up" {
-			# Above and within our shadow
+			# Icon above and within our shadow
 			set next_item [ $db onecolumn {
 				select item_id from items
 				where diagram_id = :diagram_id
-					and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
-					and y + h <= :y0 and ((x - w <= :x0 and x + w >= :x0) or
-							      (x - w <= :x1 and x + w >= :x1) or
-							      (x - w >= :x0 and x + w <= :x1))
+				and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
+				and y + h <= :y0 and ((x - w <= :x0 and x + w >= :x0) or
+						      (x - w <= :x1 and x + w >= :x1) or
+						      (x - w >= :x0 and x + w <= :x1))
 				order by y desc limit 1
 			} ]
 			if { $next_item == "" } {
-				# Otherwise, closest above
+				# Otherwise, closest icon above
 				set next_item [ $db onecolumn {
 					select item_id from items
 					where diagram_id = :diagram_id
-						and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
-						and y < :y
+					and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
+					and y < :y
 					order by abs(y - :y), abs(x - :x) limit 1
 				} ]
 			}
 		}
 		"down" {
-			# Below and within our shadow
+			# Icon below and within our shadow
 			set next_item [ $db onecolumn {
 				select item_id from items
 				where diagram_id = :diagram_id
-					and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
-					and y - h >= :y1 and ((x - w <= :x0 and x + w >= :x0) or
-							      (x - w <= :x1 and x + w >= :x1) or
-							      (x - w >= :x0 and x + w <= :x1))
+				and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
+				and y - h >= :y1 and ((x - w <= :x0 and x + w >= :x0) or
+						      (x - w <= :x1 and x + w >= :x1) or
+						      (x - w >= :x0 and x + w <= :x1))
 				order by y asc limit 1
 			} ]
 			if { $next_item == "" } {
-				# Otherwise, closest below
+				# Otherwise, closest icon below
 				set next_item [ $db onecolumn {
 					select item_id from items
 					where diagram_id = :diagram_id
-						and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
-						and y > :y
+					and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
+					and y > :y
 					order by abs(y - :y), abs(x - :x) limit 1
 				} ]
 			}
 		}
 		"left" {
-			# To the left and within our shadow
+			# Icon to the left and within our shadow
 			set next_item [ $db onecolumn {
 				select item_id from items
 				where diagram_id = :diagram_id
-					and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
-					and x + w <= :x0 and ((y - h <= :y0 and y + h >= :y0) or
-							      (y - h <= :y1 and y + h >= :y1) or
-							      (y - h >= :y0 and y + h <= :y1))
+				and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
+				and x + w <= :x0 and ((y - h <= :y0 and y + h >= :y0) or
+						      (y - h <= :y1 and y + h >= :y1) or
+						      (y - h >= :y0 and y + h <= :y1))
 				order by x desc limit 1
 			} ]
 			if { $next_item == "" } {
-				# Otherwise, closest to the left
+				# Otherwise, closest icon to the left
 				set next_item [ $db onecolumn {
 					select item_id from items
 					where diagram_id = :diagram_id
-						and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
-						and x < :x
-					order by abs(y - :y), abs(x - :x) limit 1
+					and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
+					and x < :x
+					order by abs(x - :x), abs(y - :y) limit 1
 				} ]
 			}
 		}
 		"right" {
-			# To the right and within our shadow
+			# Icon to the right and within our shadow
 			set next_item [ $db onecolumn {
 				select item_id from items
 				where diagram_id = :diagram_id
-					and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
-					and x - w >= :x1 and ((y - h <= :y0 and y + h >= :y0) or
-							      (y - h <= :y1 and y + h >= :y1) or
-							      (y - h >= :y0 and y + h <= :y1))
+				and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
+				and x - w >= :x1 and ((y - h <= :y0 and y + h >= :y0) or
+						      (y - h <= :y1 and y + h >= :y1) or
+						      (y - h >= :y0 and y + h <= :y1))
 				order by x asc limit 1
 			} ]
 			if { $next_item == "" } {
-				# Otherwise, closest to the right
+				# Otherwise, closest icon to the right
 				set next_item [ $db onecolumn {
 					select item_id from items
 					where diagram_id = :diagram_id
-						and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
-						and x > :x
-					order by abs(y - :y), abs(x - :x) limit 1
+					and type not in ('vertical', 'horizontal', 'parallel', 'arrow')
+					and x > :x
+					order by abs(x - :x), abs(y - :y) limit 1
 				} ]
 			}
+		}
+		}
+	} else {
+		switch $key {
+		"up" {
+			# Closest line above
+			set next_item [ $db onecolumn {
+				select item_id from items
+				where diagram_id = :diagram_id
+				and type in ('vertical', 'horizontal', 'parallel', 'arrow')
+				and y < :y
+				order by abs(y - :y), abs(x - :x) limit 1
+			} ]
+		}
+		"down" {
+			# Closest line below
+			set next_item [ $db onecolumn {
+				select item_id from items
+				where diagram_id = :diagram_id
+				and type in ('vertical', 'horizontal', 'parallel', 'arrow')
+				and y > :y
+				order by abs(y - :y), abs(x - :x) limit 1
+			} ]
+		}
+		"left" {
+			# Closest line to the left
+			set next_item [ $db onecolumn {
+				select item_id from items
+				where diagram_id = :diagram_id
+				and type in ('vertical', 'horizontal', 'parallel', 'arrow')
+				and x < :x
+				order by abs(x - :x), abs(y - :y) limit 1
+			} ]
+		}
+		"right" {
+			# Closest line to the right
+			set next_item [ $db onecolumn {
+				select item_id from items
+				where diagram_id = :diagram_id
+				and type in ('vertical', 'horizontal', 'parallel', 'arrow')
+				and x > :x
+				order by abs(x - :x), abs(y - :y) limit 1
+			} ]
+		}
 		}
 	}
 
 	if { $next_item != "" } {
-		if { $shift } {
-			# Select without changing view
-			switch_to_item $next_item 0
-		} else {
-			# Select and center
-			switch_to_item $next_item 1
-			# Set origin for new items
-			lassign [ $db eval {
-				select x, y + h from items
-				where item_id = :next_item
-			} ] cx cy
-			insp::remember $cx $cy
-		}
+		# Select and center
+		switch_to_item $next_item 1
+		# Set origin for new items
+		lassign [ $db eval {
+			select x, y + h from items
+			where item_id = :next_item
+		} ] cx cy
+		insp::remember $cx $cy
 	}
 
 	mw::clear_status

@@ -1495,7 +1495,7 @@ proc canvas_shift_key_press { window k n code } {
 
 	array set codes [ ui::key_codes ]
 	if { $k == "Return" } {
-		mwc::change_text_selected 1
+		mwc::handle_return 1
 	} else {
 		if { $code == $codes(Up) } {
 			mwc::move_with_keys $window up 1
@@ -1574,7 +1574,7 @@ proc canvas_key_press { window k n code } {
 	} elseif { $k == "Home" } {
 		zoom_home
 	} elseif { $k == "Return" } {
-		mwc::change_text_selected 0
+		mwc::handle_return 0
 	} else {
 		if { $code == $codes(Up) } {
 			mwc::move_with_keys $window up 0
