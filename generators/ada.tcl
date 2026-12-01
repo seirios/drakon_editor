@@ -558,7 +558,7 @@ proc classify_keywords { keywords default_list name } {
     return [ list $error_message $proplist ]
 }
 
-proc classify_subprogram { body is_part abstract separate print_body } {
+proc classify_subprogram { body is_part abstract separate } {
     #item 7951
     if {$separate} {
         #item 7946
@@ -569,37 +569,19 @@ proc classify_subprogram { body is_part abstract separate print_body } {
             #item 7947
             return "abstract"
         } else {
-            #item 7935
-            if {$print_body} {
-                #item 7940
-                if {[ llength $is_part ] == 0} {
-                    #item 7953
-                    if {[ is_null $body ]} {
-                        #item 8018
-                        return "nullproc"
-                    } else {
-                        #item 8019
-                        return "subprogram"
-                    }
-                } else {
-                    #item 7957
-                    if {[ is_null $body ]} {
-                        #item 8021
-                        return "exprfunc"
-                    } else {
-                        #item 8020
-                        return "subprogram"
-                    }
-                }
-            } else {
-                #item 7958
-                if {[ is_null $body ]} {
-                    #item 7961
+            #item 7953
+            if {[ is_null $body ]} {
+                #item 8127
+                if {$is_part == ""} {
+                    #item 8018
                     return "nullproc"
                 } else {
-                    #item 8022
-                    return "subprogram"
+                    #item 8021
+                    return "exprfunc"
                 }
+            } else {
+                #item 8019
+                return "subprogram"
             }
         }
     }
@@ -1614,8 +1596,8 @@ proc gen_subprogram { depth type abstract access overriding separate name return
     	[ gen::make_indent $depth ]
     #item 8078
     set kind [ classify_subprogram \
-    	$body $is_part $abstract \
-    	$separate $print_body ]
+    	$body $is_part \
+    	$abstract $separate ]
     #item 5514
     if {$print_body} {
         #item 5515
@@ -1772,6 +1754,16 @@ proc gen_type { depth type abstract access limit tagtype name body is_part with_
             #item 6771
             lappend_indent result \
             	$is_part $indent
+            #item 8092
+            if {$with_part == ""} {
+                
+            } else {
+                #item 8095
+                lappend result "with"
+                #item 8096
+                lappend_indent result \
+                	$with_part $indent
+            }
             #item 5596
             add_last_char result ";"
             #item 6456
@@ -2320,14 +2312,28 @@ proc handle_is_with { result_var kind is_part with_part access depth print_body 
     } else {
         #item 80230002
         if {$kind == "exprfunc"} {
-            #item 8049
-            lappend result "is"
-            #item 8077
-            lappend_indent result $is_part $indent
-            #item 8058
-            lappend_notempty result $with_line
-            #item 8039
-            return 0
+            #item 8129
+            if {$print_body} {
+                #item 8049
+                lappend result "is"
+                #item 8077
+                lappend_indent result $is_part $indent
+                #item 8132
+                if {$access == "body"} {
+                    #item 8058
+                    lappend_notempty result $with_line
+                    #item 8131
+                    return 0
+                } else {
+                    #item 8039
+                    return 0
+                }
+            } else {
+                #item 8058
+                lappend_notempty result $with_line
+                #item 8131
+                return 0
+            }
         } else {
             #item 80230003
             if {$kind == "nullproc"} {
@@ -2937,39 +2943,56 @@ proc omit_subprogram_body { component } {
     #item 7292
     lassign \
     $component \
-    diagram_id name signature body is_part with_part
+    diagram_id name signature body is_part
     #item 7293
     lassign \
     $signature \
     type prop_list parameters returns
     #item 7291
     array set props $prop_list
-    #item 7294
-    if {$props(abstract)} {
-        #item 7298
-        return 1
+    #item 8121
+    if {$props(access) == "body"} {
+        #item 8125
+        return 0
+    }
+    #item 8099
+    set kind [ classify_subprogram \
+    	$body $is_part \
+    	$props(abstract) \
+    	$props(separate) ]
+    #item 81000001
+    if {$kind == "subprogram"} {
+        #item 8119
+        return 0
     } else {
-        #item 7299
-        if {[ is_null $body ]} {
-            #item 7301
-            if {$props(separate)} {
-                
+        #item 81000002
+        if {$kind == "exprfunc"} {
+            #item 8118
+            return 0
+        } else {
+            #item 81000003
+            if {$kind == "nullproc"} {
+                #item 8117
+                return 1
             } else {
-                #item 7303
-                if {$is_part != ""} {
-                    
+                #item 81000004
+                if {$kind == "abstract"} {
+                    #item 8115
+                    return 1
                 } else {
-                    #item 7305
-                    if {$props(access) != "body"} {
-                        #item 7298
-                        return 1
+                    #item 81000005
+                    if {$kind == "stub"} {
+                        
+                    } else {
+                        #item 81000006
+                        error "Unexpected switch value: $kind"
                     }
+                    #item 8116
+                    return 1
                 }
             }
         }
     }
-    #item 7297
-    return 0
 }
 
 proc p.and { left right } {
