@@ -558,6 +558,53 @@ proc classify_keywords { keywords default_list name } {
     return [ list $error_message $proplist ]
 }
 
+proc classify_subprogram { body is_part abstract separate print_body } {
+    #item 7951
+    if {$separate} {
+        #item 7946
+        return "stub"
+    } else {
+        #item 7931
+        if {$abstract} {
+            #item 7947
+            return "abstract"
+        } else {
+            #item 7935
+            if {$print_body} {
+                #item 7940
+                if {[ llength $is_part ] == 0} {
+                    #item 7953
+                    if {[ is_null $body ]} {
+                        #item 8018
+                        return "nullproc"
+                    } else {
+                        #item 8019
+                        return "subprogram"
+                    }
+                } else {
+                    #item 7957
+                    if {[ is_null $body ]} {
+                        #item 8021
+                        return "exprfunc"
+                    } else {
+                        #item 8020
+                        return "subprogram"
+                    }
+                }
+            } else {
+                #item 7958
+                if {[ is_null $body ]} {
+                    #item 7961
+                    return "nullproc"
+                } else {
+                    #item 8022
+                    return "subprogram"
+                }
+            }
+        }
+    }
+}
+
 proc code_preview { db gdb diagram_id } {
     #item 7285
     set result ""
@@ -1422,6 +1469,7 @@ proc gen_component { db component print_body } {
             	1 \
             	$props(subtype) \
             	$props(abstract) \
+            	$props(access) \
             	$props(overriding) \
             	$props(separate) \
             	$props(name) \
@@ -1557,13 +1605,17 @@ proc gen_special { db item_id type } {
     return [ list $result $next ]
 }
 
-proc gen_subprogram { depth type abstract overriding separate name returns parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_subprogram { depth type abstract access overriding separate name returns parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5466
     set result {}
     set line ""
     #item 5538
     set indent \
     	[ gen::make_indent $depth ]
+    #item 8078
+    set kind [ classify_subprogram \
+    	$body $is_part $abstract \
+    	$separate $print_body ]
     #item 5514
     if {$print_body} {
         #item 5515
@@ -1638,9 +1690,9 @@ proc gen_subprogram { depth type abstract overriding separate name returns param
     #item 5537
     lappend result $line
     #item 5549
-    if {[ handle_is result $body $is_part \
-	$depth $abstract $separate \
-	$print_body ]} {
+    if {[ handle_is_with result \
+	$kind $is_part $with_part \
+	$access $depth $print_body ]} {
         #item 6447
         lappend_indent result \
         	$body $indent
@@ -2209,69 +2261,104 @@ proc glue_special { gdb diagram_id } {
     }
 }
 
-proc handle_is { result_var body is_part depth abstract separate print_body } {
+proc handle_is_with { result_var kind is_part with_part access depth print_body } {
     #item 4509
     upvar 1 $result_var result
-    #item 4537
-    set indent \
-    	[ gen::make_indent $depth ]
-    #item 4541
-    if {$separate} {
-        #item 4542
-        lappend result "is separate"
-        #item 4531
-        return 0
+    #item 8073
+    set indent [ gen::make_indent $depth ]
+    set next_depth [ expr { $depth + 1 } ]
+    #item 8053
+    set with_line ""
+    #item 8054
+    if {[ llength $with_part ] == 0} {
+        
     } else {
-        #item 4510
-        if {$abstract} {
-            #item 4511
-            lappend result "is abstract"
-            #item 4532
+        #item 8069
+        set lines {}
+        #item 8068
+        lappend lines "with"
+        #item 8074
+        increase_indent indent depth next_depth
+        #item 8071
+        lappend_indent lines $with_part $indent
+        #item 8075
+        decrease_indent indent depth next_depth
+        #item 8064
+        set with_line [ join $lines "\n" ]
+    }
+    #item 80230001
+    if {$kind == "subprogram"} {
+        #item 8065
+        if {$print_body} {
+            #item 8079
+            if {$access == "body"} {
+                #item 8082
+                lappend_notempty result $with_line
+            }
+            #item 8035
+            if {[ llength $is_part ] == 0} {
+                #item 8043
+                lappend result "is begin"
+                #item 8038
+                return 1
+            } else {
+                #item 8044
+                lappend result "is"
+                #item 8076
+                lappend_indent result $is_part $indent
+                #item 8048
+                lappend result "begin"
+                #item 7989
+                return 1
+            }
+        } else {
+            #item 8057
+            lappend_notempty result $with_line
+            #item 8067
+            return 0
+        }
+    } else {
+        #item 80230002
+        if {$kind == "exprfunc"} {
+            #item 8049
+            lappend result "is"
+            #item 8077
+            lappend_indent result $is_part $indent
+            #item 8058
+            lappend_notempty result $with_line
+            #item 8039
             return 0
         } else {
-            #item 4515
-            if {$print_body} {
-                #item 4521
-                if {[ llength $is_part ] == 0} {
-                    #item 6214
-                    if {[ is_null $body ]} {
-                        #item 4540
-                        lappend result "is null"
-                        #item 6216
-                        return 0
-                    } else {
-                        #item 4525
-                        lappend result "is begin"
-                        #item 4534
-                        return 1
-                    }
-                } else {
-                    #item 4517
-                    lappend result "is"
-                    foreach line $is_part {
-                        #item 4518
-                        lappend result "${indent}$line"
-                    }
-                    #item 6218
-                    if {[ is_null $body ]} {
-                        #item 4533
-                        return 0
-                    } else {
-                        #item 4524
-                        lappend result "begin"
-                        #item 6217
-                        return 1
-                    }
-                }
+            #item 80230003
+            if {$kind == "nullproc"} {
+                #item 7993
+                lappend result "is null"
+                #item 8059
+                lappend_notempty result $with_line
+                #item 8040
+                return 0
             } else {
-                #item 7250
-                if {[ is_null $body ]} {
-                    #item 7253
-                    lappend result "is null"
-                    #item 7252
+                #item 80230004
+                if {$kind == "abstract"} {
+                    #item 7975
+                    lappend result "is abstract"
+                    #item 8060
+                    lappend_notempty result $with_line
+                    #item 8041
                     return 0
                 } else {
-                    #item 4533
+                    #item 80230005
+                    if {$kind == "stub"} {
+                        
+                    } else {
+                        #item 80230006
+                        error "Unexpected switch value: $kind"
+                    }
+                    #item 7995
+                    lappend result "is separate"
+                    #item 8061
+                    lappend_notempty result $with_line
+                    #item 8042
                     return 0
                 }
             }
@@ -2315,7 +2402,7 @@ proc handle_tagged_limited { limit tagtype } {
 
 proc has_inactive_icons { db } {
     #item 6935
-    set num [ $db eval {
+    set num [ $db onecolumn {
     	select count(*)
     	from items
     	where b = 1
