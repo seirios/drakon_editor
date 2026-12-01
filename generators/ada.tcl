@@ -3778,46 +3778,53 @@ proc print_component { db fhandle component part depth } {
             set print_body 1
         }
     }
+    #item 8083
+    set comment [ commentator "Diagram $name" ]
     #item 6833
     set result [ gen_component $db $component $print_body ]
-    #item 6507
-    print_lines $fhandle $depth $result
-}
-
-proc print_lines { fhandle depth result } {
-    #item 6796
+    #item 8084
     if {$result == ""} {
         
     } else {
-        #item 6468
-        set indent \
-        	[ gen::make_indent $depth ]
-        #item 6474
-        puts $fhandle ""
-        #item 6466
-        set nline [ llength $result ]
-        #item 64650001
-        set i 0
-        while { 1 } {
-            #item 64650002
-            if {$i < $nline} {
-                
-            } else {
-                break
-            }
-            #item 6469
-            set line [ lindex $result $i ]
-            #item 6470
-            if {[ string is space $line ]} {
-                #item 6473
-                puts $fhandle ""
-            } else {
-                #item 6467
-                puts $fhandle "${indent}$line"
-            }
-            #item 64650003
-            incr i
+        #item 8087
+        if {$name != $props(name)} {
+            #item 8090
+            lprepend result $comment
         }
+        #item 6507
+        print_lines $fhandle $depth $result
+    }
+}
+
+proc print_lines { fhandle depth result } {
+    #item 6468
+    set indent \
+    	[ gen::make_indent $depth ]
+    #item 6474
+    puts $fhandle ""
+    #item 6466
+    set nline [ llength $result ]
+    #item 64650001
+    set i 0
+    while { 1 } {
+        #item 64650002
+        if {$i < $nline} {
+            
+        } else {
+            break
+        }
+        #item 6469
+        set line [ lindex $result $i ]
+        #item 6470
+        if {[ string is space $line ]} {
+            #item 6473
+            puts $fhandle ""
+        } else {
+            #item 6467
+            puts $fhandle "${indent}$line"
+        }
+        #item 64650003
+        incr i
     }
 }
 
