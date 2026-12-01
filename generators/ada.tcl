@@ -559,29 +559,29 @@ proc classify_keywords { keywords default_list name } {
 }
 
 proc classify_subprogram { body is_part abstract separate } {
-    #item 7951
-    if {$separate} {
-        #item 7946
-        return "stub"
+    #item 8137
+    if {$abstract} {
+        #item 8142
+        return "abstract"
     } else {
-        #item 7931
-        if {$abstract} {
-            #item 7947
-            return "abstract"
+        #item 8143
+        if {$separate} {
+            #item 8141
+            return "separate"
         } else {
-            #item 7953
+            #item 8144
             if {[ is_null $body ]} {
-                #item 8127
-                if {$is_part == ""} {
-                    #item 8018
-                    return "nullproc"
-                } else {
-                    #item 8021
-                    return "exprfunc"
-                }
+                #item 8147
+                return "nullproc"
             } else {
-                #item 8019
-                return "subprogram"
+                #item 8150
+                if {[ is_expression $body ]} {
+                    #item 8149
+                    return "exprfunc"
+                } else {
+                    #item 8148
+                    return "subprogram"
+                }
             }
         }
     }
@@ -1673,7 +1673,7 @@ proc gen_subprogram { depth type abstract access overriding separate name return
     lappend result $line
     #item 5549
     if {[ handle_is_with result \
-	$kind $is_part $with_part \
+	$kind $body $is_part $with_part \
 	$access $depth $print_body ]} {
         #item 6447
         lappend_indent result \
@@ -2253,7 +2253,7 @@ proc glue_special { gdb diagram_id } {
     }
 }
 
-proc handle_is_with { result_var kind is_part with_part access depth print_body } {
+proc handle_is_with { result_var kind body is_part with_part access depth print_body } {
     #item 4509
     upvar 1 $result_var result
     #item 8073
@@ -2317,7 +2317,7 @@ proc handle_is_with { result_var kind is_part with_part access depth print_body 
                 #item 8049
                 lappend result "is"
                 #item 8077
-                lappend_indent result $is_part $indent
+                lappend_indent result $body $indent
                 #item 8132
                 if {$access == "body"} {
                     #item 8058
@@ -2345,26 +2345,26 @@ proc handle_is_with { result_var kind is_part with_part access depth print_body 
                 return 0
             } else {
                 #item 80230004
-                if {$kind == "abstract"} {
-                    #item 7975
-                    lappend result "is abstract"
-                    #item 8060
-                    lappend_notempty result $with_line
-                    #item 8041
-                    return 0
-                } else {
-                    #item 80230005
-                    if {$kind == "stub"} {
-                        
-                    } else {
-                        #item 80230006
-                        error "Unexpected switch value: $kind"
-                    }
+                if {$kind == "separate"} {
                     #item 7995
                     lappend result "is separate"
                     #item 8061
                     lappend_notempty result $with_line
                     #item 8042
+                    return 0
+                } else {
+                    #item 80230005
+                    if {$kind == "abstract"} {
+                        
+                    } else {
+                        #item 80230006
+                        error "Unexpected switch value: $kind"
+                    }
+                    #item 7975
+                    lappend result "is abstract"
+                    #item 8060
+                    lappend_notempty result $with_line
+                    #item 8041
                     return 0
                 }
             }
@@ -2761,6 +2761,20 @@ proc is_empty_spec { components header footer } {
         #item 2234
         return 0
     }
+}
+
+proc is_expression { body } {
+    #item 8165
+    set comment [ lindex $body 0 ]
+    #item 8162
+    set line [ lindex $body 1 ]
+    #item 8157
+    if {([ string range $line 0 0 ] == "(") && ([ string range $line end end ] == ")")} {
+        #item 8161
+        return 1
+    }
+    #item 8160
+    return 0
 }
 
 proc is_null { body } {
