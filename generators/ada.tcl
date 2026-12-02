@@ -460,8 +460,8 @@ proc classify_keywords { keywords default_list name } {
         
     } else {
         #item 7042
-        lappend errors \
-         "$name: invalid order, must be an integer"
+        [ kw_error errors $name \
+        	"invalid order, must be an integer" ]
     }
     #item 7044
     if {[ contains \
@@ -469,8 +469,8 @@ proc classify_keywords { keywords default_list name } {
         
     } else {
         #item 7046
-        lappend errors \
-         "$name: invalid overriding: $overriding"
+        [ kw_error errors $name \
+        	"invalid overriding indicator" ]
     }
     #item 21440001
     if {$subtype == "subprogram"} {
@@ -479,16 +479,16 @@ proc classify_keywords { keywords default_list name } {
             
         } else {
             #item 6687
-            lappend errors \
-             "$name: subprogram cannot be tagged"
+            [ kw_error errors $name \
+            	"cannot be tagged" ]
         }
         #item 7059
         if {$limit == ""} {
             
         } else {
-            #item 7062
-            lappend errors \
-             "$name: subprogram cannot be limited"
+            #item 8355
+            [ kw_error errors $name \
+            	"cannot be limited" ]
         }
     } else {
         #item 21440002
@@ -514,25 +514,25 @@ proc classify_keywords { keywords default_list name } {
             if {$tagtype == ""} {
                 
             } else {
-                #item 7054
-                lappend errors \
-                 "$name: declaration cannot be tagged"
+                #item 8356
+                [ kw_error errors $name \
+                	"cannot be tagged" ]
             }
             #item 7055
             if {$limit == ""} {
                 
             } else {
-                #item 7058
-                lappend errors \
-                 "$name: declaration cannot be limited"
+                #item 8357
+                [ kw_error errors $name \
+                	"cannot be limited" ]
             }
             #item 7063
             if {$emptiness == ""} {
                 
             } else {
-                #item 7066
-                lappend errors \
-                 "$name: declaration cannot be empty"
+                #item 8358
+                [ kw_error errors $name \
+                	"cannot be empty" ]
             }
         }
     }
@@ -840,14 +840,7 @@ proc extract_signature { text name } {
     if {[ llength $lines ] == 0} {
         #item 31300001
         if {$type == "subprogram"} {
-            #item 2109
-            if {$returns == ""} {
-                #item 2111
-                set props(subtype) "procedure"
-            } else {
-                #item 2112
-                set props(subtype) "function"
-            }
+            
         } else {
             #item 31300002
             if {$type == "type"} {
@@ -868,8 +861,6 @@ proc extract_signature { text name } {
                         #item 31300005
                         error "Unexpected switch value: $type"
                     }
-                    #item 6910
-                    set type "declaration"
                 }
             }
         }
@@ -920,14 +911,7 @@ proc extract_signature { text name } {
             }
             #item 31300001
             if {$type == "subprogram"} {
-                #item 2109
-                if {$returns == ""} {
-                    #item 2111
-                    set props(subtype) "procedure"
-                } else {
-                    #item 2112
-                    set props(subtype) "function"
-                }
+                
             } else {
                 #item 31300002
                 if {$type == "type"} {
@@ -948,8 +932,6 @@ proc extract_signature { text name } {
                             #item 31300005
                             error "Unexpected switch value: $type"
                         }
-                        #item 6910
-                        set type "declaration"
                     }
                 }
             }
@@ -1010,14 +992,7 @@ proc extract_signature { text name } {
                     }
                     #item 31300001
                     if {$type == "subprogram"} {
-                        #item 2109
-                        if {$returns == ""} {
-                            #item 2111
-                            set props(subtype) "procedure"
-                        } else {
-                            #item 2112
-                            set props(subtype) "function"
-                        }
+                        
                     } else {
                         #item 31300002
                         if {$type == "type"} {
@@ -1038,8 +1013,6 @@ proc extract_signature { text name } {
                                     #item 31300005
                                     error "Unexpected switch value: $type"
                                 }
-                                #item 6910
-                                set type "declaration"
                             }
                         }
                     }
@@ -1115,7 +1088,7 @@ proc filter_components_core { components flt_type flt_subtype flt_placement } {
 proc filter_declarations { components placement } {
     #item 6601
     return [ filter_components_core \
-    	$components declaration "" $placement ]
+    	$components declare "" $placement ]
 }
 
 proc filter_subprograms { components subtype placement } {
@@ -1476,7 +1449,7 @@ proc gen_component { db component print_body } {
             	$body_footer ]
         } else {
             #item 68140003
-            if {$type == "declaration"} {
+            if {$type == "declare"} {
                 
             } else {
                 #item 68140004
@@ -1589,8 +1562,8 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
     #item 5514
     if {$print_body} {
         #item 8202
-        if {($placement == "body") || ($type == "subprogram" ||
-$type == "exprfunc")} {
+        if {($placement == "body") || ($type == "subprogram"
+|| $type == "exprfunc")} {
             #item 5515
             lappend_notempty \
             	result $body_header
@@ -2095,6 +2068,14 @@ proc generate_component { gdb diagram_id callbacks } {
     #item 5611
     set component [ list \
     	$diagram_id $name $real_sign $body $is_part $with_part ]
+    #item 8320
+    if {[ valid_component $component ]} {
+        
+    } else {
+        #item 8323
+        complain_dia $name \
+        "Inconsistent diagram '$name'. $g_errmsg"
+    }
     #item 7324
     set g_gen($name) $component
     #item 7325
@@ -2902,6 +2883,17 @@ proc is_null { body } {
         #item 4408
         return 0
     }
+}
+
+proc kw_error { errors_var name msg } {
+    #item 8352
+    upvar 1 $errors_var errors
+    #item 8353
+    set line "$name: "
+    #item 8354
+    append line [ mc2 $msg ]
+    #item 8351
+    lappend errors $line
 }
 
 proc lappend_indent { list_var lines indent } {
@@ -3755,8 +3747,8 @@ proc preprocess_tokens { tokens } {
                     } else {
                         #item 35870004
                         if {$lahtype == "number" &&
-	($text == "-" || $text == "+" ||
-	 $text == ".")} {
+	($text == "-" || $text == "+"
+	|| $text == ".")} {
                             #item 3727
                             set tok [ list "number" $text ]
                             lappend result $tok
@@ -3868,11 +3860,11 @@ proc print_component { db fhandle component part depth } {
         if {$type == "type"} {
             #item 6514
             set print_body [ expr { \
-            	$props(placement) != "private" ||
-            	$part == "private" } ]
+            	$props(placement) != "private"
+            	|| $part == "private" } ]
         } else {
             #item 64990003
-            if {$type == "declaration"} {
+            if {$type == "declare"} {
                 
             } else {
                 #item 64990004
@@ -3891,8 +3883,8 @@ proc print_component { db fhandle component part depth } {
         
     } else {
         #item 8087
-        if {$name != $props(name) ||
-$type == "declaration"} {
+        if {$name != $props(name)
+|| $type == "declare"} {
             #item 8090
             lprepend result $comment
         }
@@ -4179,8 +4171,8 @@ proc print_node_core { texts node callbacks depth } {
                                                     set next [ lindex $node $inext ]
                                                     set tnext [ nodetype $next ]
                                                     #item 6363
-                                                    if {$tnext == "declare" ||
-$tnext == "ins_declare"} {
+                                                    if {$tnext == "declare"
+|| $tnext == "ins_declare"} {
                                                         
                                                     } else {
                                                         break
@@ -4568,8 +4560,8 @@ proc process_tree { tree } {
         #item 6323
         set type [ lindex $node 0 ]
         #item 6159
-        if {$type == "is" ||
-	$type == "ins_is"} {
+        if {$type == "is"
+|| $type == "ins_is"} {
             
         } else {
             break
@@ -4832,6 +4824,172 @@ proc undo_monkey_patch { } {
     monkey_patch_gen $direction
     #item 2309
     monkey_patch_nogoto $direction
+}
+
+proc valid_component { component } {
+    #item 8344
+    variable g_errmsg
+    #item 8330
+    lassign \
+    $component \
+    diagram_id name signature body is_part with_part
+    #item 8331
+    lassign \
+    $signature \
+    type prop_list parameters returns
+    #item 8329
+    array set props $prop_list
+    #item 83320001
+    if {$type == "subprogram"} {
+        #item 83630000
+        set _sw83630000_ $props(subtype)
+        #item 83630001
+        if {$_sw83630000_ == "subprogram"} {
+            
+        } else {
+            #item 83630002
+            if {$_sw83630000_ == "exprfunc"} {
+                #item 8401
+                if {$returns == ""} {
+                    #item 8403
+                    set g_errmsg \
+                    	[ mc2 "inconsistent return" ]
+                    #item 8402
+                    return 0
+                    #item 8388
+                    set g_errmsg \
+                    	[ mc2 "unexpected 'with' prologue" ]
+                    #item 8387
+                    return 0
+                    #item 8383
+                    set g_errmsg \
+                    	[ mc2 "unexpected 'is' prologue" ]
+                    #item 8382
+                    return 0
+                } else {
+                    #item 8380
+                    if {$props(placement) == "private"} {
+                        
+                    } else {
+                        #item 8386
+                        if {$with_part == ""} {
+                            #item 8384
+                            if {$is_part == ""} {
+                                
+                            } else {
+                                #item 8383
+                                set g_errmsg \
+                                	[ mc2 "unexpected 'is' prologue" ]
+                                #item 8382
+                                return 0
+                            }
+                        } else {
+                            #item 8388
+                            set g_errmsg \
+                            	[ mc2 "unexpected 'with' prologue" ]
+                            #item 8387
+                            return 0
+                            #item 8383
+                            set g_errmsg \
+                            	[ mc2 "unexpected 'is' prologue" ]
+                            #item 8382
+                            return 0
+                        }
+                    }
+                }
+            } else {
+                #item 83630003
+                if {$_sw83630000_ == "null"} {
+                    #item 8397
+                    if {$returns == ""} {
+                        #item 8393
+                        if {$is_part == ""} {
+                            
+                        } else {
+                            #item 8404
+                            set g_errmsg \
+                            	[ mc2 "unexpected 'is' prologue" ]
+                            #item 8395
+                            return 0
+                        }
+                    } else {
+                        #item 8400
+                        set g_errmsg \
+                        	[ mc2 "inconsistent return" ]
+                        #item 8399
+                        return 0
+                        #item 8404
+                        set g_errmsg \
+                        	[ mc2 "unexpected 'is' prologue" ]
+                        #item 8395
+                        return 0
+                    }
+                } else {
+                    #item 8370
+                    if {$is_part == ""} {
+                        
+                    } else {
+                        #item 8405
+                        set g_errmsg \
+                        	[ mc2 "unexpected 'is' prologue" ]
+                        #item 8372
+                        return 0
+                    }
+                }
+            }
+        }
+    } else {
+        #item 83320002
+        if {$type == "type"} {
+            #item 8359
+            if {$props(placement) == "private"} {
+                
+            } else {
+                #item 8376
+                if {$with_part == ""} {
+                    #item 8374
+                    if {$is_part == ""} {
+                        
+                    } else {
+                        #item 8406
+                        set g_errmsg \
+                        	[ mc2 "unexpected 'is' prologue" ]
+                        #item 8361
+                        return 0
+                    }
+                } else {
+                    #item 8407
+                    set g_errmsg \
+                    	[ mc2 "unexpected 'with' prologue" ]
+                    #item 8377
+                    return 0
+                    #item 8406
+                    set g_errmsg \
+                    	[ mc2 "unexpected 'is' prologue" ]
+                    #item 8361
+                    return 0
+                }
+            }
+        } else {
+            #item 83320003
+            if {$type == "declare"} {
+                
+            } else {
+                #item 83320004
+                error "Unexpected switch value: $type"
+            }
+            #item 8341
+            if {[ is_null $body ]} {
+                #item 8345
+                set g_errmsg \
+                	[ mc2 "cannot be empty" ]
+                #item 8343
+                return 0
+            }
+        }
+    }
+    #item 8340
+    return 1
 }
 
 proc when_line { cond_text } {
