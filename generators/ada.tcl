@@ -4927,12 +4927,24 @@ proc valid_component { component } {
                 } else {
                     #item 8370
                     if {$is_part == ""} {
-                        
+                        #item 8408
+                        if {[ is_null $body ]} {
+                            
+                        } else {
+                            #item 8410
+                            set g_errmsg [ mc2 "must be empty" ]
+                            #item 8409
+                            return 0
+                        }
                     } else {
                         #item 8405
                         set g_errmsg \
                         	[ mc2 "unexpected 'is' prologue" ]
                         #item 8372
+                        return 0
+                        #item 8410
+                        set g_errmsg [ mc2 "must be empty" ]
+                        #item 8409
                         return 0
                     }
                 }
@@ -4978,12 +4990,11 @@ proc valid_component { component } {
                 #item 83320004
                 error "Unexpected switch value: $type"
             }
-            #item 8341
+            #item 8411
             if {[ is_null $body ]} {
-                #item 8345
-                set g_errmsg \
-                	[ mc2 "cannot be empty" ]
-                #item 8343
+                #item 8413
+                set g_errmsg [ mc2 "cannot be empty" ]
+                #item 8412
                 return 0
             }
         }
