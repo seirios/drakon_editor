@@ -1079,7 +1079,7 @@ proc filter_components_core { components flt_type flt_subtype flt_access } {
         #item 6405
         lassign \
         $signature \
-        type prop_list parameters returns
+        type prop_list
         #item 6399
         array set props $prop_list
         #item 7211
@@ -1122,6 +1122,33 @@ proc filter_subprograms { components access } {
     #item 6424
     return [ filter_components_core \
     	$components subprogram "" $access ]
+}
+
+proc filter_subprograms_kind { components cur_access cur_kind } {
+    #item 8228
+    set result {}
+    foreach component $components {
+        #item 8224
+        lassign \
+        $component \
+        diagram_id name signature body is_part with_part
+        #item 8225
+        lassign \
+        $signature \
+        type prop_list
+        #item 8223
+        array set props $prop_list
+        #item 8236
+        set kind [ classify_subprogram \
+        	$body $is_part $props(abstract) $props(separate) ]
+        #item 8231
+        if {(($type == "subprogram") && ($props(access) == $cur_access)) && ($kind == $cur_kind)} {
+            #item 8230
+            lappend result $component
+        }
+    }
+    #item 8232
+    return $result
 }
 
 proc filter_types { components subtype access } {
@@ -1441,29 +1468,23 @@ proc gen_component { db component print_body } {
     set result {}
     #item 68140001
     if {$type == "subprogram"} {
-        #item 6821
-        if {[ omit_subprogram_body $component ]
-&& $print_body} {
-            
-        } else {
-            #item 6824
-            set result [ gen_subprogram \
-            	1 \
-            	$props(subtype) \
-            	$props(abstract) \
-            	$props(access) \
-            	$props(overriding) \
-            	$props(separate) \
-            	$props(name) \
-            	$returns \
-            	$parameters \
-            	$body $is_part $with_part \
-            	$print_body \
-            	$spec_header \
-            	$spec_footer \
-            	$body_header \
-            	$body_footer ]
-        }
+        #item 6824
+        set result [ gen_subprogram \
+        	1 \
+        	$props(subtype) \
+        	$props(abstract) \
+        	$props(access) \
+        	$props(overriding) \
+        	$props(separate) \
+        	$props(name) \
+        	$returns \
+        	$parameters \
+        	$body $is_part $with_part \
+        	$print_body \
+        	$spec_header \
+        	$spec_footer \
+        	$body_header \
+        	$body_footer ]
     } else {
         #item 68140002
         if {$type == "type"} {
@@ -1600,98 +1621,292 @@ proc gen_subprogram { depth type abstract access overriding separate name return
     	$abstract $separate ]
     #item 5514
     if {$print_body} {
-        #item 5515
-        lappend_notempty \
-        	result $body_header
-    } else {
-        #item 5516
-        lappend_notempty \
-        	result $spec_header
-    }
-    #item 5539
-    if {$overriding == ""} {
-        
-    } else {
-        #item 5542
-        if {$overriding == "not"} {
-            #item 5545
-            lappend result "not overriding"
-        } else {
-            #item 5544
-            lappend result "overriding"
-        }
-    }
-    #item 5467
-    append line "$type"
-    #item 5473
-    append line " $name"
-    #item 5508
-    set param_count [ llength $parameters ]
-    #item 5468
-    if {$param_count == 0} {
-        
-    } else {
-        #item 5474
-        append line " \("
-        #item 5486
-        lappend result $line
-        #item 54770001
-        set i 0
-        while { 1 } {
-            #item 54770002
-            if {$i < $param_count} {
+        #item 8202
+        if {($access == "body") || ($kind == "subprogram" ||
+$kind == "exprfunc")} {
+            #item 5515
+            lappend_notempty \
+            	result $body_header
+            #item 5539
+            if {$overriding == ""} {
                 
             } else {
-                break
+                #item 5542
+                if {$overriding == "not"} {
+                    #item 5545
+                    lappend result "not overriding"
+                } else {
+                    #item 5544
+                    lappend result "overriding"
+                }
             }
-            #item 5480
-            set parameter_info [ lindex $parameters $i ]
-            set parameter [ lindex $parameter_info 0 ]
-            #item 5478
-            set line "${indent}$parameter"
-            #item 5481
-            if {$i == $param_count - 1} {
+            #item 5467
+            append line "$type"
+            #item 5473
+            append line " $name"
+            #item 5508
+            set param_count [ llength $parameters ]
+            #item 5468
+            if {$param_count == 0} {
                 
             } else {
-                #item 5482
-                append line ";"
+                #item 5474
+                append line " \("
+                #item 5486
+                lappend result $line
+                #item 54770001
+                set i 0
+                while { 1 } {
+                    #item 54770002
+                    if {$i < $param_count} {
+                        
+                    } else {
+                        break
+                    }
+                    #item 5480
+                    set parameter_info [ lindex $parameters $i ]
+                    set parameter [ lindex $parameter_info 0 ]
+                    #item 5478
+                    set line "${indent}$parameter"
+                    #item 5481
+                    if {$i == $param_count - 1} {
+                        
+                    } else {
+                        #item 5482
+                        append line ";"
+                    }
+                    #item 5488
+                    lappend result $line
+                    #item 54770003
+                    incr i
+                }
+                #item 5479
+                set line "\)"
             }
-            #item 5488
+            #item 5510
+            if {$type == "function"} {
+                #item 5513
+                append line " return $returns"
+            }
+            #item 5537
             lappend result $line
-            #item 54770003
-            incr i
-        }
-        #item 5479
-        set line "\)"
-    }
-    #item 5510
-    if {$type == "function"} {
-        #item 5513
-        append line " return $returns"
-    }
-    #item 5537
-    lappend result $line
-    #item 5549
-    if {[ handle_is_with result \
+            #item 5549
+            if {[ handle_is_with result \
 	$kind $body $is_part $with_part \
 	$access $depth $print_body ]} {
-        #item 6447
-        lappend_indent result \
-        	$body $indent
-        #item 5505
-        lappend result "end $name"
-    }
-    #item 5547
-    add_last_char result ";"
-    #item 5525
-    if {$print_body} {
-        #item 5526
-        lappend_notempty \
-        	result $body_footer
+                #item 6447
+                lappend_indent result \
+                	$body $indent
+                #item 8256
+                if {$kind == "subprogram"} {
+                    #item 5505
+                    lappend result "end $name"
+                }
+            }
+            #item 5547
+            add_last_char result ";"
+            #item 5525
+            if {$print_body} {
+                #item 5526
+                lappend_notempty \
+                	result $body_footer
+            } else {
+                #item 5527
+                lappend_notempty \
+                	result $spec_footer
+            }
+        } else {
+            
+        }
     } else {
-        #item 5527
-        lappend_notempty \
-        	result $spec_footer
+        #item 8209
+        if {$kind == "exprfunc"} {
+            #item 8237
+            if {[ llength $is_part ] == 0} {
+                
+            } else {
+                #item 5539
+                if {$overriding == ""} {
+                    
+                } else {
+                    #item 5542
+                    if {$overriding == "not"} {
+                        #item 5545
+                        lappend result "not overriding"
+                    } else {
+                        #item 5544
+                        lappend result "overriding"
+                    }
+                }
+                #item 5467
+                append line "$type"
+                #item 5473
+                append line " $name"
+                #item 5508
+                set param_count [ llength $parameters ]
+                #item 5468
+                if {$param_count == 0} {
+                    
+                } else {
+                    #item 5474
+                    append line " \("
+                    #item 5486
+                    lappend result $line
+                    #item 54770001
+                    set i 0
+                    while { 1 } {
+                        #item 54770002
+                        if {$i < $param_count} {
+                            
+                        } else {
+                            break
+                        }
+                        #item 5480
+                        set parameter_info [ lindex $parameters $i ]
+                        set parameter [ lindex $parameter_info 0 ]
+                        #item 5478
+                        set line "${indent}$parameter"
+                        #item 5481
+                        if {$i == $param_count - 1} {
+                            
+                        } else {
+                            #item 5482
+                            append line ";"
+                        }
+                        #item 5488
+                        lappend result $line
+                        #item 54770003
+                        incr i
+                    }
+                    #item 5479
+                    set line "\)"
+                }
+                #item 5510
+                if {$type == "function"} {
+                    #item 5513
+                    append line " return $returns"
+                }
+                #item 5537
+                lappend result $line
+                #item 5549
+                if {[ handle_is_with result \
+	$kind $body $is_part $with_part \
+	$access $depth $print_body ]} {
+                    #item 6447
+                    lappend_indent result \
+                    	$body $indent
+                    #item 8256
+                    if {$kind == "subprogram"} {
+                        #item 5505
+                        lappend result "end $name"
+                    }
+                }
+                #item 5547
+                add_last_char result ";"
+                #item 5525
+                if {$print_body} {
+                    #item 5526
+                    lappend_notempty \
+                    	result $body_footer
+                } else {
+                    #item 5527
+                    lappend_notempty \
+                    	result $spec_footer
+                }
+            }
+        } else {
+            #item 5516
+            lappend_notempty \
+            	result $spec_header
+            #item 5539
+            if {$overriding == ""} {
+                
+            } else {
+                #item 5542
+                if {$overriding == "not"} {
+                    #item 5545
+                    lappend result "not overriding"
+                } else {
+                    #item 5544
+                    lappend result "overriding"
+                }
+            }
+            #item 5467
+            append line "$type"
+            #item 5473
+            append line " $name"
+            #item 5508
+            set param_count [ llength $parameters ]
+            #item 5468
+            if {$param_count == 0} {
+                
+            } else {
+                #item 5474
+                append line " \("
+                #item 5486
+                lappend result $line
+                #item 54770001
+                set i 0
+                while { 1 } {
+                    #item 54770002
+                    if {$i < $param_count} {
+                        
+                    } else {
+                        break
+                    }
+                    #item 5480
+                    set parameter_info [ lindex $parameters $i ]
+                    set parameter [ lindex $parameter_info 0 ]
+                    #item 5478
+                    set line "${indent}$parameter"
+                    #item 5481
+                    if {$i == $param_count - 1} {
+                        
+                    } else {
+                        #item 5482
+                        append line ";"
+                    }
+                    #item 5488
+                    lappend result $line
+                    #item 54770003
+                    incr i
+                }
+                #item 5479
+                set line "\)"
+            }
+            #item 5510
+            if {$type == "function"} {
+                #item 5513
+                append line " return $returns"
+            }
+            #item 5537
+            lappend result $line
+            #item 5549
+            if {[ handle_is_with result \
+	$kind $body $is_part $with_part \
+	$access $depth $print_body ]} {
+                #item 6447
+                lappend_indent result \
+                	$body $indent
+                #item 8256
+                if {$kind == "subprogram"} {
+                    #item 5505
+                    lappend result "end $name"
+                }
+            }
+            #item 5547
+            add_last_char result ";"
+            #item 5525
+            if {$print_body} {
+                #item 5526
+                lappend_notempty \
+                	result $body_footer
+            } else {
+                #item 5527
+                lappend_notempty \
+                	result $spec_footer
+            }
+        }
     }
     #item 5546
     return $result
@@ -2307,12 +2522,18 @@ proc handle_is_with { result_var kind body is_part with_part access depth print_
     } else {
         #item 80230002
         if {$kind == "exprfunc"} {
-            #item 8049
-            lappend result "is"
-            #item 8077
-            lappend_indent result $body $indent
-            #item 8131
-            return 0
+            #item 8254
+            if {$print_body} {
+                #item 8049
+                lappend result "is"
+                #item 8131
+                return 1
+            } else {
+                #item 8247
+                lappend_notempty result $with_line
+                #item 8246
+                return 0
+            }
         } else {
             #item 80230003
             if {$kind == "nullproc"} {
@@ -2929,62 +3150,6 @@ proc nodetype { node } {
     } else {
         #item 6361
         return [ lindex $node 0 ]
-    }
-}
-
-proc omit_subprogram_body { component } {
-    #item 7292
-    lassign \
-    $component \
-    diagram_id name signature body is_part
-    #item 7293
-    lassign \
-    $signature \
-    type prop_list parameters returns
-    #item 7291
-    array set props $prop_list
-    #item 8121
-    if {$props(access) == "body"} {
-        #item 8125
-        return 0
-    }
-    #item 8099
-    set kind [ classify_subprogram \
-    	$body $is_part \
-    	$props(abstract) \
-    	$props(separate) ]
-    #item 81000001
-    if {$kind == "subprogram"} {
-        #item 8119
-        return 0
-    } else {
-        #item 81000002
-        if {$kind == "exprfunc"} {
-            #item 8118
-            return 1
-        } else {
-            #item 81000003
-            if {$kind == "nullproc"} {
-                #item 8117
-                return 1
-            } else {
-                #item 81000004
-                if {$kind == "abstract"} {
-                    #item 8115
-                    return 1
-                } else {
-                    #item 81000005
-                    if {$kind == "separate"} {
-                        
-                    } else {
-                        #item 81000006
-                        error "Unexpected switch value: $kind"
-                    }
-                    #item 8116
-                    return 1
-                }
-            }
-        }
     }
 }
 
@@ -3738,7 +3903,8 @@ proc print_body { db filename fhandle components header footer depth } {
     	[ filter_subprograms $components visible ] ]
     #item 6546
     set filtered [ concat $filtered \
-    	[ filter_subprograms $components private ] ]
+    	[ filter_subprograms_kind \
+    		$components subprogram private ] ]
     #item 6585
     set sorted [ sort_components $filtered ]
     foreach component $sorted {
@@ -3773,15 +3939,24 @@ proc print_component { db fhandle component part depth } {
     set result {}
     #item 64990001
     if {$type == "subprogram"} {
-        #item 8177
-        set print_body [ expr { $part == "body" } ]
+        #item 8205
+        set kind [ classify_subprogram \
+        	$body $is_part $props(abstract) $props(separate) ]
+        #item 8206
+        if {$kind == "exprfunc"} {
+            #item 8208
+            set print_body [ expr { $part == $props(access) } ]
+        } else {
+            #item 8177
+            set print_body [ expr { $part == "body" } ]
+        }
     } else {
         #item 64990002
         if {$type == "type"} {
             #item 6514
             set print_body [ expr { \
-            	( $props(access) == "private" && $part == "private" )
-            	|| $props(access) != "private" } ]
+            	$props(access) != "private" ||
+            	$part == "private" } ]
         } else {
             #item 64990003
             if {$type == "declaration"} {
@@ -4331,6 +4506,10 @@ proc print_spec { db filename fhandle components header footer depth } {
     #item 6548
     set filtered [ concat $filtered \
     	[ filter_types $components type private ] ]
+    #item 8214
+    set filtered [ concat $filtered \
+    	[ filter_subprograms_kind \
+    		$components private exprfunc ] ]
     #item 6549
     set filtered [ concat $filtered \
     	[ filter_types $components type visible ] ]
