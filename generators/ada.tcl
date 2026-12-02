@@ -558,7 +558,7 @@ proc classify_keywords { keywords default_list name } {
     return [ list $error_message $proplist ]
 }
 
-proc classify_subprogram { body is_part abstract separate } {
+proc classify_subprogram { body abstract separate } {
     #item 8137
     if {$abstract} {
         #item 8142
@@ -1054,8 +1054,7 @@ proc extract_signature { text name } {
     set prop_list [ array get props ]
     #item 2079
     return [ list $error_message \
-    [ gen::create_signature \
-    	$type $prop_list $parameters $returns ] ]
+    [ list $type $prop_list $parameters $returns ] ]
 }
 
 proc filter_components { components placement } {
@@ -1118,37 +1117,10 @@ proc filter_declarations { components placement } {
     	$components declaration "" $placement ]
 }
 
-proc filter_subprograms { components placement } {
+proc filter_subprograms { components subtype placement } {
     #item 6424
     return [ filter_components_core \
-    	$components subprogram "" $placement ]
-}
-
-proc filter_subprograms_kind { components flt_placement flt_kind } {
-    #item 8228
-    set result {}
-    foreach component $components {
-        #item 8224
-        lassign \
-        $component \
-        diagram_id name signature body is_part with_part
-        #item 8225
-        lassign \
-        $signature \
-        type prop_list
-        #item 8223
-        array set props $prop_list
-        #item 8236
-        set kind [ classify_subprogram \
-        	$body $is_part $props(abstract) $props(separate) ]
-        #item 8231
-        if {(($type == "subprogram") && ($props(placement) == $flt_placement)) && ($kind == $flt_kind)} {
-            #item 8230
-            lappend result $component
-        }
-    }
-    #item 8232
-    return $result
+    	$components subprogram $subtype $placement ]
 }
 
 proc filter_types { components subtype placement } {
@@ -1615,15 +1587,11 @@ proc gen_subprogram { depth type abstract placement overriding separate name ret
     #item 5538
     set indent \
     	[ gen::make_indent $depth ]
-    #item 8078
-    set kind [ classify_subprogram \
-    	$body $is_part \
-    	$abstract $separate ]
     #item 5514
     if {$print_body} {
         #item 8202
-        if {($placement == "body") || ($kind == "subprogram" ||
-$kind == "exprfunc")} {
+        if {($placement == "body") || ($type == "subprogram" ||
+$type == "exprfunc")} {
             #item 5515
             lappend_notempty \
             	result $body_header
@@ -1640,51 +1608,34 @@ $kind == "exprfunc")} {
                     lappend result "overriding"
                 }
             }
-            #item 5467
-            append line "$type"
+            #item 8259
+            if {$returns == ""} {
+                #item 8262
+                append line "procedure"
+            } else {
+                #item 5467
+                append line "function"
+            }
             #item 5473
             append line " $name"
-            #item 5508
-            set param_count [ llength $parameters ]
             #item 5468
-            if {$param_count == 0} {
+            if {[ llength $parameters ] == 0} {
                 
             } else {
                 #item 5474
                 append line " \("
                 #item 5486
                 lappend result $line
-                #item 54770001
-                set i 0
-                while { 1 } {
-                    #item 54770002
-                    if {$i < $param_count} {
-                        
-                    } else {
-                        break
-                    }
-                    #item 5480
-                    set parameter_info [ lindex $parameters $i ]
-                    set parameter [ lindex $parameter_info 0 ]
-                    #item 5478
-                    set line "${indent}$parameter"
-                    #item 5481
-                    if {$i == $param_count - 1} {
-                        
-                    } else {
-                        #item 5482
-                        append line ";"
-                    }
-                    #item 5488
-                    lappend result $line
-                    #item 54770003
-                    incr i
-                }
+                #item 8279
+                print_parameter_list \
+                	result $parameters $indent
                 #item 5479
                 set line "\)"
             }
             #item 5510
-            if {$type == "function"} {
+            if {$returns == ""} {
+                
+            } else {
                 #item 5513
                 append line " return $returns"
             }
@@ -1692,13 +1643,13 @@ $kind == "exprfunc")} {
             lappend result $line
             #item 5549
             if {[ handle_is_with result \
-	$kind $body $is_part $with_part \
+	$type $body $is_part $with_part \
 	$placement $depth $print_body ]} {
                 #item 6447
                 lappend_indent result \
                 	$body $indent
                 #item 8256
-                if {$kind == "subprogram"} {
+                if {$type == "subprogram"} {
                     #item 5505
                     lappend result "end $name"
                 }
@@ -1720,7 +1671,7 @@ $kind == "exprfunc")} {
         }
     } else {
         #item 8209
-        if {$kind == "exprfunc"} {
+        if {$type == "exprfunc"} {
             #item 8237
             if {[ llength $is_part ] == 0} {
                 
@@ -1738,51 +1689,34 @@ $kind == "exprfunc")} {
                         lappend result "overriding"
                     }
                 }
-                #item 5467
-                append line "$type"
+                #item 8259
+                if {$returns == ""} {
+                    #item 8262
+                    append line "procedure"
+                } else {
+                    #item 5467
+                    append line "function"
+                }
                 #item 5473
                 append line " $name"
-                #item 5508
-                set param_count [ llength $parameters ]
                 #item 5468
-                if {$param_count == 0} {
+                if {[ llength $parameters ] == 0} {
                     
                 } else {
                     #item 5474
                     append line " \("
                     #item 5486
                     lappend result $line
-                    #item 54770001
-                    set i 0
-                    while { 1 } {
-                        #item 54770002
-                        if {$i < $param_count} {
-                            
-                        } else {
-                            break
-                        }
-                        #item 5480
-                        set parameter_info [ lindex $parameters $i ]
-                        set parameter [ lindex $parameter_info 0 ]
-                        #item 5478
-                        set line "${indent}$parameter"
-                        #item 5481
-                        if {$i == $param_count - 1} {
-                            
-                        } else {
-                            #item 5482
-                            append line ";"
-                        }
-                        #item 5488
-                        lappend result $line
-                        #item 54770003
-                        incr i
-                    }
+                    #item 8279
+                    print_parameter_list \
+                    	result $parameters $indent
                     #item 5479
                     set line "\)"
                 }
                 #item 5510
-                if {$type == "function"} {
+                if {$returns == ""} {
+                    
+                } else {
                     #item 5513
                     append line " return $returns"
                 }
@@ -1790,13 +1724,13 @@ $kind == "exprfunc")} {
                 lappend result $line
                 #item 5549
                 if {[ handle_is_with result \
-	$kind $body $is_part $with_part \
+	$type $body $is_part $with_part \
 	$placement $depth $print_body ]} {
                     #item 6447
                     lappend_indent result \
                     	$body $indent
                     #item 8256
-                    if {$kind == "subprogram"} {
+                    if {$type == "subprogram"} {
                         #item 5505
                         lappend result "end $name"
                     }
@@ -1831,51 +1765,34 @@ $kind == "exprfunc")} {
                     lappend result "overriding"
                 }
             }
-            #item 5467
-            append line "$type"
+            #item 8259
+            if {$returns == ""} {
+                #item 8262
+                append line "procedure"
+            } else {
+                #item 5467
+                append line "function"
+            }
             #item 5473
             append line " $name"
-            #item 5508
-            set param_count [ llength $parameters ]
             #item 5468
-            if {$param_count == 0} {
+            if {[ llength $parameters ] == 0} {
                 
             } else {
                 #item 5474
                 append line " \("
                 #item 5486
                 lappend result $line
-                #item 54770001
-                set i 0
-                while { 1 } {
-                    #item 54770002
-                    if {$i < $param_count} {
-                        
-                    } else {
-                        break
-                    }
-                    #item 5480
-                    set parameter_info [ lindex $parameters $i ]
-                    set parameter [ lindex $parameter_info 0 ]
-                    #item 5478
-                    set line "${indent}$parameter"
-                    #item 5481
-                    if {$i == $param_count - 1} {
-                        
-                    } else {
-                        #item 5482
-                        append line ";"
-                    }
-                    #item 5488
-                    lappend result $line
-                    #item 54770003
-                    incr i
-                }
+                #item 8279
+                print_parameter_list \
+                	result $parameters $indent
                 #item 5479
                 set line "\)"
             }
             #item 5510
-            if {$type == "function"} {
+            if {$returns == ""} {
+                
+            } else {
                 #item 5513
                 append line " return $returns"
             }
@@ -1883,13 +1800,13 @@ $kind == "exprfunc")} {
             lappend result $line
             #item 5549
             if {[ handle_is_with result \
-	$kind $body $is_part $with_part \
+	$type $body $is_part $with_part \
 	$placement $depth $print_body ]} {
                 #item 6447
                 lappend_indent result \
                 	$body $indent
                 #item 8256
-                if {$kind == "subprogram"} {
+                if {$type == "subprogram"} {
                     #item 5505
                     lappend result "end $name"
                 }
@@ -2144,7 +2061,7 @@ proc generate_component { gdb diagram_id callbacks } {
     [ try_nogoto $gdb $diagram_id $callbacks $name ] \
     body is_part with_part
     #item 5619
-    if {$body == "" && $is_part == ""} {
+    if {$body == ""} {
         #item 5624
         if {$g_errmsg == ""} {
             #item 5626
@@ -2156,6 +2073,24 @@ proc generate_component { gdb diagram_id callbacks } {
         #item 5622
         complain_dia $name \
         "Failed code generation for diagram '$name'. $errmsg"
+    }
+    #item 8281
+    lassign \
+    $real_sign \
+    type prop_list parameters returns
+    #item 8282
+    if {$type == "subprogram"} {
+        #item 8280
+        array set props $prop_list
+        #item 8285
+        set subtype [ classify_subprogram \
+        	$body $props(abstract) $props(separate) ]
+        #item 8286
+        set props(subtype) $subtype
+        #item 8289
+        set prop_list [ array get props ]
+        set real_sign [ list \
+        	$type $prop_list $parameters $returns ]
     }
     #item 5611
     set component [ list \
@@ -2463,33 +2398,16 @@ proc glue_special { gdb diagram_id } {
     }
 }
 
-proc handle_is_with { result_var kind body is_part with_part placement depth print_body } {
+proc handle_is_with { result_var type body is_part with_part placement depth print_body } {
     #item 4509
     upvar 1 $result_var result
     #item 8073
     set indent [ gen::make_indent $depth ]
-    set next_depth [ expr { $depth + 1 } ]
     #item 8053
-    set with_line ""
-    #item 8054
-    if {[ llength $with_part ] == 0} {
-        
-    } else {
-        #item 8069
-        set lines {}
-        #item 8068
-        lappend lines "with"
-        #item 8074
-        increase_indent indent depth next_depth
-        #item 8071
-        lappend_indent lines $with_part $indent
-        #item 8075
-        decrease_indent indent depth next_depth
-        #item 8064
-        set with_line [ join $lines "\n" ]
-    }
+    set with_line [ with_line \
+    	$with_part $depth ]
     #item 80230001
-    if {$kind == "subprogram"} {
+    if {$type == "subprogram"} {
         #item 8065
         if {$print_body} {
             #item 8079
@@ -2521,7 +2439,7 @@ proc handle_is_with { result_var kind body is_part with_part placement depth pri
         }
     } else {
         #item 80230002
-        if {$kind == "exprfunc"} {
+        if {$type == "exprfunc"} {
             #item 8254
             if {$print_body} {
                 #item 8049
@@ -2536,7 +2454,7 @@ proc handle_is_with { result_var kind body is_part with_part placement depth pri
             }
         } else {
             #item 80230003
-            if {$kind == "nullproc"} {
+            if {$type == "nullproc"} {
                 #item 7993
                 lappend result "is null"
                 #item 8059
@@ -2545,7 +2463,7 @@ proc handle_is_with { result_var kind body is_part with_part placement depth pri
                 return 0
             } else {
                 #item 80230004
-                if {$kind == "separate"} {
+                if {$type == "separate"} {
                     #item 7995
                     lappend result "is separate"
                     #item 8061
@@ -2554,11 +2472,11 @@ proc handle_is_with { result_var kind body is_part with_part placement depth pri
                     return 0
                 } else {
                     #item 80230005
-                    if {$kind == "abstract"} {
+                    if {$type == "abstract"} {
                         
                     } else {
                         #item 80230006
-                        error "Unexpected switch value: $kind"
+                        error "Unexpected switch value: $type"
                     }
                     #item 7975
                     lappend result "is abstract"
@@ -2905,8 +2823,8 @@ proc is_empty_body { components header footer } {
     #item 4034
     if {($header == "") && ($footer == "")} {
         #item 4164
-        set visible [ filter_subprograms $components visible ]
-        set private [ filter_subprograms $components private ]
+        set visible [ filter_subprograms $components "" visible ]
+        set private [ filter_subprograms $components "" private ]
         set local [ filter_components $components body ]
         #item 7240
         set filtered [ concat $visible $private $local ]
@@ -3897,13 +3815,13 @@ proc print_body { db filename fhandle components header footer depth } {
     	[ filter_declarations $components body ] ]
     #item 6544
     set filtered [ concat $filtered \
-    	[ filter_subprograms $components body ] ]
+    	[ filter_subprograms $components "" body ] ]
     #item 6545
     set filtered [ concat $filtered \
-    	[ filter_subprograms $components visible ] ]
+    	[ filter_subprograms $components "" visible ] ]
     #item 6546
     set filtered [ concat $filtered \
-    	[ filter_subprograms_kind \
+    	[ filter_subprograms \
     		$components subprogram private ] ]
     #item 6585
     set sorted [ sort_components $filtered ]
@@ -3939,11 +3857,8 @@ proc print_component { db fhandle component part depth } {
     set result {}
     #item 64990001
     if {$type == "subprogram"} {
-        #item 8205
-        set kind [ classify_subprogram \
-        	$body $is_part $props(abstract) $props(separate) ]
         #item 8206
-        if {$kind == "exprfunc"} {
+        if {$props(subtype) == "exprfunc"} {
             #item 8208
             set print_body [ expr { $part == $props(placement) } ]
         } else {
@@ -4493,6 +4408,39 @@ $tnext == "ins_declare"} {
     return $result
 }
 
+proc print_parameter_list { result_var parameters indent } {
+    #item 8277
+    upvar 1 $result_var result
+    #item 8278
+    set param_count [ llength $parameters ]
+    #item 82690001
+    set i 0
+    while { 1 } {
+        #item 82690002
+        if {$i < $param_count} {
+            
+        } else {
+            break
+        }
+        #item 8271
+        set parameter_info [ lindex $parameters $i ]
+        set parameter [ lindex $parameter_info 0 ]
+        #item 8270
+        set line "${indent}$parameter"
+        #item 8272
+        if {$i == $param_count - 1} {
+            
+        } else {
+            #item 8273
+            append line ";"
+        }
+        #item 8276
+        lappend result $line
+        #item 82690003
+        incr i
+    }
+}
+
 proc print_spec { db filename fhandle components header footer depth } {
     #item 5332
     put_credits $fhandle
@@ -4508,8 +4456,8 @@ proc print_spec { db filename fhandle components header footer depth } {
     	[ filter_types $components type private ] ]
     #item 8214
     set filtered [ concat $filtered \
-    	[ filter_subprograms_kind \
-    		$components private exprfunc ] ]
+    	[ filter_subprograms \
+    		$components exprfunc private ] ]
     #item 6549
     set filtered [ concat $filtered \
     	[ filter_types $components type visible ] ]
@@ -4521,7 +4469,7 @@ proc print_spec { db filename fhandle components header footer depth } {
     	[ filter_types $components subtype visible ] ]
     #item 6551
     set filtered [ concat $filtered \
-    	[ filter_subprograms $components visible ] ]
+    	[ filter_subprograms $components "" visible ] ]
     #item 6577
     set sorted [ sort_components $filtered ]
     foreach component $sorted {
@@ -4552,7 +4500,7 @@ proc print_spec { db filename fhandle components header footer depth } {
         	[ filter_declarations $components private ] ]
         #item 6573
         set filtered [ concat $filtered \
-        	[ filter_subprograms $components private ] ]
+        	[ filter_subprograms $components "" private ] ]
         #item 6581
         set sorted [ sort_components $filtered ]
         foreach component $sorted {
@@ -4896,6 +4844,31 @@ proc when_line { cond_text } {
     set cond "${when_start}$cond_text${when_end}"
     #item 2508
     return $cond
+}
+
+proc with_line { with_part depth } {
+    #item 8295
+    set with_line ""
+    #item 8306
+    set indent [ gen::make_indent $depth ]
+    set next_depth [ expr { $depth + 1 } ]
+    #item 8296
+    if {[ llength $with_part ] == 0} {
+        
+    } else {
+        #item 8301
+        set lines {}
+        #item 8300
+        lappend lines "with"
+        #item 8303
+        increase_indent indent depth next_depth
+        #item 8302
+        lappend_indent lines $with_part $indent
+        #item 8299
+        set with_line [ join $lines "\n" ]
+    }
+    #item 8305
+    return $with_line
 }
 
 }
