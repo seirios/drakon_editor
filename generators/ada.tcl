@@ -1709,15 +1709,8 @@ proc gen_type { depth type abstract access limit tagtype name body is_part with_
         #item 5589
         lappend_notempty \
         	result $spec_header
-    }
-    #item 5555
-    append line "$type"
-    #item 5560
-    append line " $name"
-    #item 5581
-    append line " is"
-    #item 6436
-    if {$print_body} {
+        #item 5555
+        set line "$type $name is"
         #item 7047
         if {$abstract} {
             #item 5567
@@ -1728,7 +1721,7 @@ proc gen_type { depth type abstract access limit tagtype name body is_part with_
         	$limit $tagtype ]
         #item 6443
         lappend result $line
-        #item 6789
+        #item 8193
         if {[ is_null $body ]} {
             
         } else {
@@ -1749,6 +1742,8 @@ proc gen_type { depth type abstract access limit tagtype name body is_part with_
         if {[ llength $is_part ] == 0} {
             
         } else {
+            #item 8192
+            set line "$type $name is"
             #item 5569
             lappend result $line
             #item 6771
