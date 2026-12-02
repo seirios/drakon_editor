@@ -2312,28 +2312,12 @@ proc handle_is_with { result_var kind body is_part with_part access depth print_
     } else {
         #item 80230002
         if {$kind == "exprfunc"} {
-            #item 8129
-            if {$print_body} {
-                #item 8049
-                lappend result "is"
-                #item 8077
-                lappend_indent result $body $indent
-                #item 8132
-                if {$access == "body"} {
-                    #item 8058
-                    lappend_notempty result $with_line
-                    #item 8131
-                    return 0
-                } else {
-                    #item 8039
-                    return 0
-                }
-            } else {
-                #item 8058
-                lappend_notempty result $with_line
-                #item 8131
-                return 0
-            }
+            #item 8049
+            lappend result "is"
+            #item 8077
+            lappend_indent result $body $indent
+            #item 8131
+            return 0
         } else {
             #item 80230003
             if {$kind == "nullproc"} {
@@ -2982,7 +2966,7 @@ proc omit_subprogram_body { component } {
         #item 81000002
         if {$kind == "exprfunc"} {
             #item 8118
-            return 0
+            return 1
         } else {
             #item 81000003
             if {$kind == "nullproc"} {
@@ -2995,7 +2979,7 @@ proc omit_subprogram_body { component } {
                     return 1
                 } else {
                     #item 81000005
-                    if {$kind == "stub"} {
+                    if {$kind == "separate"} {
                         
                     } else {
                         #item 81000006
@@ -3794,7 +3778,7 @@ proc print_component { db fhandle component part depth } {
     set result {}
     #item 64990001
     if {$type == "subprogram"} {
-        #item 6512
+        #item 8177
         set print_body [ expr { $part == "body" } ]
     } else {
         #item 64990002
@@ -3824,7 +3808,8 @@ proc print_component { db fhandle component part depth } {
         
     } else {
         #item 8087
-        if {$name != $props(name)} {
+        if {$name != $props(name) ||
+$type == "declaration"} {
             #item 8090
             lprepend result $comment
         }
@@ -4012,11 +3997,17 @@ proc print_node_core { texts node callbacks depth } {
                                 #item 6998
                                 set lines [ get_text_lines \
                                 	$id $texts $tab_convert ]
-                                #item 6058
-                                set lines [ indent_group \
-                                	$lines "with" $depth "" ]
-                                #item 6132
-                                set result [ concat $result $lines ]
+                                #item 8168
+                                set comment [ commentator "Item $id" ]
+                                lprepend lines $comment
+                                #item 8166
+                                lappend result "with"
+                                #item 8169
+                                increase_indent indent depth next_depth
+                                #item 8167
+                                lappend_indent result $lines $indent
+                                #item 8170
+                                decrease_indent indent depth next_depth
                             } else {
                                 #item 59660007
                                 if {$_sw59660000_ == "end"} {
