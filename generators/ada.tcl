@@ -29,10 +29,10 @@ variable drn_kw_keyval {
 }
 
 array set drn_kw_mutex {
-	access  {private body}
-	subtype {type subtype declare}
-	tagtype {tagged interface}
-	limit   {limited synchronized task protected}
+	placement {private body}
+	subtype   {type subtype declare}
+	tagtype   {tagged interface}
+	limit     {limited synchronized task protected}
 }
 
 variable ada_keywords {
@@ -427,9 +427,9 @@ proc classify_keywords { keywords default_list name } {
     check_keywords_mutex $keywords \
     	$mutex_kw errors $name
     #item 7158
-    if {$access == ""} {
+    if {$placement == ""} {
         #item 7161
-        set access $default(access)
+        set placement $default(placement)
     }
     #item 7162
     if {$subtype == ""} {
@@ -817,7 +817,7 @@ proc extract_signature { text name } {
         set props($kw) ""
     }
     #item 7194
-    set props(access) "visible"
+    set props(placement) "visible"
     set props(subtype) $type
     foreach kw $drn_kw_bool {
         #item 4492
@@ -1058,20 +1058,20 @@ proc extract_signature { text name } {
     	$type $prop_list $parameters $returns ] ]
 }
 
-proc filter_components { components access } {
+proc filter_components { components placement } {
     #item 4153
     return [ filter_components_core \
-    	$components "" "" $access ]
+    	$components "" "" $placement ]
 }
 
-proc filter_components_core { components flt_type flt_subtype flt_access } {
+proc filter_components_core { components flt_type flt_subtype flt_placement } {
     #item 6396
     set result {}
     foreach component $components {
         #item 6423
         set cur_type $flt_type
         set cur_subtype $flt_subtype
-        set cur_access $flt_access
+        set cur_placement $flt_placement
         #item 6404
         lassign \
         $component \
@@ -1097,12 +1097,12 @@ proc filter_components_core { components flt_type flt_subtype flt_access } {
                 set cur_subtype $props(subtype)
             }
             #item 6416
-            if {$cur_access == ""} {
+            if {$cur_placement == ""} {
                 #item 6419
-                set cur_access $props(access)
+                set cur_placement $props(placement)
             }
             #item 6406
-            if {(($type == $cur_type) && ($props(subtype) == $cur_subtype)) && ($props(access) == $cur_access)} {
+            if {(($type == $cur_type) && ($props(subtype) == $cur_subtype)) && ($props(placement) == $cur_placement)} {
                 #item 6401
                 lappend result $component
             }
@@ -1112,19 +1112,19 @@ proc filter_components_core { components flt_type flt_subtype flt_access } {
     return $result
 }
 
-proc filter_declarations { components access } {
+proc filter_declarations { components placement } {
     #item 6601
     return [ filter_components_core \
-    	$components declaration "" $access ]
+    	$components declaration "" $placement ]
 }
 
-proc filter_subprograms { components access } {
+proc filter_subprograms { components placement } {
     #item 6424
     return [ filter_components_core \
-    	$components subprogram "" $access ]
+    	$components subprogram "" $placement ]
 }
 
-proc filter_subprograms_kind { components cur_access cur_kind } {
+proc filter_subprograms_kind { components flt_placement flt_kind } {
     #item 8228
     set result {}
     foreach component $components {
@@ -1142,7 +1142,7 @@ proc filter_subprograms_kind { components cur_access cur_kind } {
         set kind [ classify_subprogram \
         	$body $is_part $props(abstract) $props(separate) ]
         #item 8231
-        if {(($type == "subprogram") && ($props(access) == $cur_access)) && ($kind == $cur_kind)} {
+        if {(($type == "subprogram") && ($props(placement) == $flt_placement)) && ($kind == $flt_kind)} {
             #item 8230
             lappend result $component
         }
@@ -1151,10 +1151,10 @@ proc filter_subprograms_kind { components cur_access cur_kind } {
     return $result
 }
 
-proc filter_types { components subtype access } {
+proc filter_types { components subtype placement } {
     #item 6422
     return [ filter_components_core \
-    	$components type $subtype $access ]
+    	$components type $subtype $placement ]
 }
 
 proc find_if_end_impl { db parent_id ordinal path loops } {
@@ -1473,7 +1473,7 @@ proc gen_component { db component print_body } {
         	1 \
         	$props(subtype) \
         	$props(abstract) \
-        	$props(access) \
+        	$props(placement) \
         	$props(overriding) \
         	$props(separate) \
         	$props(name) \
@@ -1493,7 +1493,7 @@ proc gen_component { db component print_body } {
             	1 \
             	$props(subtype) \
             	$props(abstract) \
-            	$props(access) \
+            	$props(placement) \
             	$props(limit) \
             	$props(tagtype) \
             	$props(name) \
@@ -1608,7 +1608,7 @@ proc gen_special { db item_id type } {
     return [ list $result $next ]
 }
 
-proc gen_subprogram { depth type abstract access overriding separate name returns parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_subprogram { depth type abstract placement overriding separate name returns parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5466
     set result {}
     set line ""
@@ -1622,7 +1622,7 @@ proc gen_subprogram { depth type abstract access overriding separate name return
     #item 5514
     if {$print_body} {
         #item 8202
-        if {($access == "body") || ($kind == "subprogram" ||
+        if {($placement == "body") || ($kind == "subprogram" ||
 $kind == "exprfunc")} {
             #item 5515
             lappend_notempty \
@@ -1693,7 +1693,7 @@ $kind == "exprfunc")} {
             #item 5549
             if {[ handle_is_with result \
 	$kind $body $is_part $with_part \
-	$access $depth $print_body ]} {
+	$placement $depth $print_body ]} {
                 #item 6447
                 lappend_indent result \
                 	$body $indent
@@ -1791,7 +1791,7 @@ $kind == "exprfunc")} {
                 #item 5549
                 if {[ handle_is_with result \
 	$kind $body $is_part $with_part \
-	$access $depth $print_body ]} {
+	$placement $depth $print_body ]} {
                     #item 6447
                     lappend_indent result \
                     	$body $indent
@@ -1884,7 +1884,7 @@ $kind == "exprfunc")} {
             #item 5549
             if {[ handle_is_with result \
 	$kind $body $is_part $with_part \
-	$access $depth $print_body ]} {
+	$placement $depth $print_body ]} {
                 #item 6447
                 lappend_indent result \
                 	$body $indent
@@ -1912,7 +1912,7 @@ $kind == "exprfunc")} {
     return $result
 }
 
-proc gen_type { depth type abstract access limit tagtype name body is_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_type { depth type abstract placement limit tagtype name body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5554
     set result {}
     set line ""
@@ -2463,7 +2463,7 @@ proc glue_special { gdb diagram_id } {
     }
 }
 
-proc handle_is_with { result_var kind body is_part with_part access depth print_body } {
+proc handle_is_with { result_var kind body is_part with_part placement depth print_body } {
     #item 4509
     upvar 1 $result_var result
     #item 8073
@@ -2493,7 +2493,7 @@ proc handle_is_with { result_var kind body is_part with_part access depth print_
         #item 8065
         if {$print_body} {
             #item 8079
-            if {$access == "body"} {
+            if {$placement == "body"} {
                 #item 8082
                 lappend_notempty result $with_line
             }
@@ -3945,7 +3945,7 @@ proc print_component { db fhandle component part depth } {
         #item 8206
         if {$kind == "exprfunc"} {
             #item 8208
-            set print_body [ expr { $part == $props(access) } ]
+            set print_body [ expr { $part == $props(placement) } ]
         } else {
             #item 8177
             set print_body [ expr { $part == "body" } ]
@@ -3955,7 +3955,7 @@ proc print_component { db fhandle component part depth } {
         if {$type == "type"} {
             #item 6514
             set print_body [ expr { \
-            	$props(access) != "private" ||
+            	$props(placement) != "private" ||
             	$part == "private" } ]
         } else {
             #item 64990003
