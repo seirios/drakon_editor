@@ -16,9 +16,7 @@ variable drn_sections {
 }
 
 variable drn_kw_bool {
-	abstract
 	nested
-	separate
 }
 
 # keyword set_default_value
@@ -33,6 +31,7 @@ array set drn_kw_mutex {
 	subtype   {type subtype declare}
 	tagtype   {tagged interface}
 	limit     {limited synchronized task protected}
+	emptiness {abstract separate}
 }
 
 variable ada_keywords {
@@ -528,10 +527,12 @@ proc classify_keywords { keywords default_list name } {
                  "$name: declaration cannot be limited"
             }
             #item 7063
-            if {$abstract} {
+            if {$emptiness == ""} {
+                
+            } else {
                 #item 7066
                 lappend errors \
-                 "$name: declaration cannot be abstract"
+                 "$name: declaration cannot be empty"
             }
         }
     }
@@ -558,21 +559,21 @@ proc classify_keywords { keywords default_list name } {
     return [ list $error_message $proplist ]
 }
 
-proc classify_subprogram { body abstract separate } {
-    #item 8137
-    if {$abstract} {
+proc classify_subprogram { body emptiness } {
+    #item 83090001
+    if {$emptiness == "abstract"} {
         #item 8142
         return "abstract"
     } else {
-        #item 8143
-        if {$separate} {
+        #item 83090002
+        if {$emptiness == "separate"} {
             #item 8141
-            return "separate"
+            return "stub"
         } else {
             #item 8144
             if {[ is_null $body ]} {
                 #item 8147
-                return "nullproc"
+                return "null"
             } else {
                 #item 8150
                 if {[ is_expression $body ]} {
@@ -1444,10 +1445,8 @@ proc gen_component { db component print_body } {
         set result [ gen_subprogram \
         	1 \
         	$props(subtype) \
-        	$props(abstract) \
         	$props(placement) \
         	$props(overriding) \
-        	$props(separate) \
         	$props(name) \
         	$returns \
         	$parameters \
@@ -1464,8 +1463,8 @@ proc gen_component { db component print_body } {
             set result [ gen_type \
             	1 \
             	$props(subtype) \
-            	$props(abstract) \
             	$props(placement) \
+            	$props(emptiness) \
             	$props(limit) \
             	$props(tagtype) \
             	$props(name) \
@@ -1580,7 +1579,7 @@ proc gen_special { db item_id type } {
     return [ list $result $next ]
 }
 
-proc gen_subprogram { depth type abstract placement overriding separate name returns parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_subprogram { depth type placement overriding name returns parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5466
     set result {}
     set line ""
@@ -1829,7 +1828,7 @@ $type == "exprfunc")} {
     return $result
 }
 
-proc gen_type { depth type abstract placement limit tagtype name body is_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_type { depth type placement emptiness limit tagtype name body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5554
     set result {}
     set line ""
@@ -1844,7 +1843,7 @@ proc gen_type { depth type abstract placement limit tagtype name body is_part wi
         #item 5555
         set line "$type $name is"
         #item 7047
-        if {$abstract} {
+        if {$emptiness == "abstract"} {
             #item 5567
             append line " abstract"
         }
@@ -2084,11 +2083,12 @@ proc generate_component { gdb diagram_id callbacks } {
         array set props $prop_list
         #item 8285
         set subtype [ classify_subprogram \
-        	$body $props(abstract) $props(separate) ]
+        	$body $props(emptiness) ]
         #item 8286
         set props(subtype) $subtype
         #item 8289
         set prop_list [ array get props ]
+        #item 8307
         set real_sign [ list \
         	$type $prop_list $parameters $returns ]
     }
@@ -2454,7 +2454,7 @@ proc handle_is_with { result_var type body is_part with_part placement depth pri
             }
         } else {
             #item 80230003
-            if {$type == "nullproc"} {
+            if {$type == "null"} {
                 #item 7993
                 lappend result "is null"
                 #item 8059
@@ -2463,7 +2463,7 @@ proc handle_is_with { result_var type body is_part with_part placement depth pri
                 return 0
             } else {
                 #item 80230004
-                if {$type == "separate"} {
+                if {$type == "stub"} {
                     #item 7995
                     lappend result "is separate"
                     #item 8061
@@ -2845,9 +2845,7 @@ proc is_empty_body { components header footer } {
                 #item 7241
                 array set props $prop_list
                 #item 7244
-                if {($props(abstract)) || ([ is_null $body ])} {
-                    
-                } else {
+                if {($props(emptiness) == "") && (!([ is_null $body ]))} {
                     #item 4032
                     return 0
                 }
