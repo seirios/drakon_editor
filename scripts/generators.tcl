@@ -171,18 +171,10 @@ proc generate_preview { diagram_id } {
 	}
 
 	set db [ mwc::get_db ]
-
-	newfor::clear
-	graph::verify_one $db $diagram_id
-
-	if { [ graph::errors_occured ] } {
-		return [ list "Some errors found." "" ]
-	}
-
 	set gdb "gdb"
-	set code [ $cmd_code_preview $db $gdb $diagram_id ]
+	lassign [ $cmd_code_preview $db $gdb $diagram_id ] error_msg code
 
-	return [ list "" $code ]
+	return [ list $error_msg $code ]
 }
 
 proc p.do_generate { generator language { filename "" } } {
@@ -194,7 +186,7 @@ proc p.do_generate { generator language { filename "" } } {
 	}
 	$generator $db $gdb $filename
 	if { [ graph::errors_occured ] } {
-		mw::set_status "Errors occured."
+		mw::set_status "Errors occurred."
 		mw::get_errors
 	} else {
 		mw::set_status "Code generation for '$language' language complete."

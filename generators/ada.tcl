@@ -593,28 +593,48 @@ proc classify_subprogram { body emptiness } {
 }
 
 proc code_preview { db gdb diagram_id } {
+    #item 8813
+    variable g_gen
     #item 7285
-    set result ""
+    set error_msg ""
+    set code ""
+    #item 8841
+    newfor::clear
+    #item 8842
+    graph::verify_one $db $diagram_id
+    #item 8844
+    if {[ mwc::is_drakon $diagram_id ]} {
+        
+    } else {
+        #item 8851
+        return [ list "" "" ]
+    }
     #item 7282
     do_monkey_patch
     #item 7261
     set callbacks [ make_callbacks ]
-    #item 7266
-    if {[ mwc::is_drakon $diagram_id ]} {
-        #item 7269
-        gen::fix_graph_for_diagram \
-        	$gdb $callbacks 0 $diagram_id
-        #item 7263
-        set components [ generate_components \
-        	$db $gdb $callbacks ]
-        #item 7272
-        if {[ llength [ get_insertions $gdb $diagram_id ] ] == 0} {
+    #item 8840
+    gen::fix_graph_for_diagram \
+    	$gdb $callbacks 0 $diagram_id
+    #item 8811
+    if {[ graph::errors_occured ]} {
+        #item 8856
+        set error_msg \
+        	[ mc "Some errors occurred." ]
+    } else {
+        #item 8843
+        set insertions [ get_insertions \
+        	$gdb $diagram_id ]
+        #item 8845
+        if {[ llength $insertions ] == 0} {
             #item 7271
             set component [ generate_component \
             	$gdb $diagram_id $callbacks ]
-            #item 7259
+            #item 8812
             if {[ graph::errors_occured ]} {
-                
+                #item 8856
+                set error_msg \
+                	[ mc "Some errors occurred." ]
             } else {
                 #item 7278
                 set spec_text [ gen_component \
@@ -629,14 +649,62 @@ proc code_preview { db gdb diagram_id } {
                 	{ "=== print_body = 1 ===" } \
                 	$body_text ]
                 #item 7281
-                set result [ join $lines "\n" ]
+                set code [ join $lines "\n" ]
+            }
+        } else {
+            #item 8852
+            graph::verify_all $db
+            #item 8834
+            set diagrams [ $gdb eval { \
+            	select diagram_id from diagrams } ]
+            foreach dia_id $diagrams {
+                #item 8837
+                if {[ mwc::is_drakon $diagram_id ]} {
+                    #item 8848
+                    gen::fix_graph_for_diagram \
+                    	$gdb $callbacks 0 $dia_id
+                }
+            }
+            #item 8853
+            if {[ graph::errors_occured ]} {
+                #item 8856
+                set error_msg \
+                	[ mc "Some errors occurred." ]
+            } else {
+                #item 7271
+                set component [ generate_component \
+                	$gdb $diagram_id $callbacks ]
+                #item 8812
+                if {[ graph::errors_occured ]} {
+                    #item 8856
+                    set error_msg \
+                    	[ mc "Some errors occurred." ]
+                } else {
+                    #item 7278
+                    set spec_text [ gen_component \
+                    	$db $component 0 ]
+                    #item 7279
+                    set body_text [ gen_component \
+                    	$db $component 1 ]
+                    #item 7280
+                    set lines [ concat \
+                    	{ "=== print_body = 0 ===" } \
+                    	$spec_text \
+                    	{ "=== print_body = 1 ===" } \
+                    	$body_text ]
+                    #item 7281
+                    set code [ join $lines "\n" ]
+                }
             }
         }
     }
+    #item 8814
+    unset g_gen
+    array set g_gen {}
     #item 7283
     undo_monkey_patch
     #item 7284
-    return $result
+    return [ list $error_msg $code ]
 }
 
 proc commentator { line } {
@@ -1994,14 +2062,10 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
 }
 
 proc generate { db gdb filename } {
-    #item 5934
-    variable tdb
     #item 6659
     variable drn_sections
     #item 5909
     set error_message ""
-    #item 5933
-    set tdb $gdb
     #item 6661
     set depth 0
     #item 5911
@@ -2111,8 +2175,8 @@ proc generate_component { gdb diagram_id callbacks } {
     variable g_gen
     variable g_errmsg
     #item 5608
-    set extract_signature \
-    	[ gen::get_callback $callbacks signature ]
+    set extract_signature [ gen::get_callback \
+    	$callbacks signature ]
     set commentator [ gen::get_callback $callbacks comment ]
     #item 5609
     set start_info [ gen::get_start_info $gdb $diagram_id ]
@@ -3211,8 +3275,7 @@ proc monkey_patch_gen { direction } {
     	::gen::p.keywords \
     	::gen::p.replace_select_ifs \
     	::gen::fix_graph_stage_1 \
-    	::gen::p.glue_actions \
-    	::gen::print_node_core ]
+    	::gen::p.glue_actions ]
     #item 2282
     monkey_patch $direction $functions
 }
@@ -3309,27 +3372,335 @@ proc p.indentation { } {
     return "   "
 }
 
-proc p.inspect_tree { node name } {
-    #item 1640
+proc p.inspect_tree { node name depth } {
+    #item 8651
+    set result {}
+    #item 8654
+    set indent [ gen::make_indent $depth ]
+    set next_depth [ expr { $depth + 1 } ]
+    #item 8796
+    if {$name == ""} {
+        
+    } else {
+        #item 8748
+        lappend result "${indent}$name"
+    }
+    #item 8540
     set length [ llength $node ]
-    #item 3199
-    puts $name
-    #item 16410001
+    #item 85460001
     set i 1
     while { 1 } {
-        #item 16410002
+        #item 85460002
         if {$i < $length} {
             
         } else {
             break
         }
-        #item 1643
+        #item 8548
         set current [ lindex $node $i ]
-        #item 3200
-        puts "   $current"
-        #item 16410003
+        #item 8745
+        set type [ nodetype $current ]
+        #item 8746
+        set line "${indent}$type"
+        #item 85510001
+        if {$type == "action"} {
+            #item 8744
+            append line ": $current"
+            #item 8747
+            lappend result $line
+        } else {
+            #item 85510002
+            if {$type == "if"} {
+                #item 8562
+                set cond_item [ lindex $current 1 ]
+                set then_node [ lindex $current 3 ]
+                set else_node [ lindex $current 2 ]
+                #item 8749
+                append line ": $cond_item"
+                #item 8750
+                lappend result $line
+                #item 8564
+                set then [ p.inspect_tree \
+                	$then_node "then" $next_depth ]
+                #item 8751
+                set result [ concat $result $then ]
+                #item 8565
+                if {$else_node == "seq"} {
+                    
+                } else {
+                    #item 8585
+                    set else [ p.inspect_tree \
+                    	$else_node "else" $next_depth ]
+                    #item 8752
+                    set result [ concat $result $else ]
+                }
+            } else {
+                #item 85510003
+                if {$type == "loop"} {
+                    #item 8753
+                    lappend result $line
+                    #item 8591
+                    set name_node [ lindex $current 1 ]
+                    set name_item [ lindex $name_node 1 ]
+                    #item 8646
+                    set current [ lremove $current 1 ]
+                    #item 8643
+                    if {[ lindex [ lindex $current 1 ] 0 ] == "when"} {
+                        #item 8648
+                        set when_node [ list "seq" [ lindex $current 1 ] ]
+                        #item 8650
+                        set when [ p.inspect_tree \
+                        	$when_node "" $depth ]
+                        #item 8754
+                        set result [ concat $result $when ]
+                        #item 8647
+                        set current [ lremove $current 1 ]
+                    }
+                    #item 8561
+                    set body [ p.inspect_tree \
+                    	$current "" $next_depth ]
+                    #item 8598
+                    set result [ concat $result $body ]
+                } else {
+                    #item 85510004
+                    if {$type == "exit"} {
+                        #item 8569
+                        set cond_item [ lindex $current 1 ]
+                        set negate [ lindex $current 2 ]
+                        #item 8757
+                        append line ": $cond_item $negate"
+                        #item 8756
+                        lappend result $line
+                    } else {
+                        #item 85510005
+                        if {$type == "break"} {
+                            #item 8755
+                            lappend result $line
+                        } else {
+                            #item 85510006
+                            if {$type == "with"} {
+                                #item 8610
+                                set id [ lindex $current 1 ]
+                                #item 8758
+                                append line ": $id"
+                                #item 8759
+                                lappend result $line
+                            } else {
+                                #item 85510007
+                                if {$type == "is"} {
+                                    #item 8808
+                                    set id [ lindex $current 1 ]
+                                    #item 8809
+                                    append line ": $id"
+                                    #item 8810
+                                    lappend result $line
+                                } else {
+                                    #item 85510008
+                                    if {$type == "end"} {
+                                        #item 8613
+                                        set id [ lindex $current 1 ]
+                                        #item 8760
+                                        append line ": $id"
+                                        #item 8761
+                                        lappend result $line
+                                    } else {
+                                        #item 85510009
+                                        if {$type == "record"} {
+                                            #item 8623
+                                            set id [ lindex $current 1 ]
+                                            #item 8762
+                                            append line ": $id"
+                                            #item 8763
+                                            lappend result $line
+                                        } else {
+                                            #item 85510010
+                                            if {$type == "return"} {
+                                                #item 8633
+                                                set id [ lindex $current 1 ]
+                                                #item 8764
+                                                append line ": $id"
+                                                #item 8765
+                                                lappend result $line
+                                            } else {
+                                                #item 85510011
+                                                if {$type == "block"} {
+                                                    #item 8636
+                                                    set id [ lindex $current 1 ]
+                                                    #item 8801
+                                                    append line ": $id"
+                                                    #item 8767
+                                                    lappend result $line
+                                                    #item 8681
+                                                    set n 0
+                                                    while { 1 } {
+                                                        #item 8676
+                                                        set inext [ expr { $i + 1 } ]
+                                                        set next [ lindex $node $inext ]
+                                                        set tnext [ nodetype $next ]
+                                                        #item 8678
+                                                        if {$tnext == "declare"
+|| $tnext == "ins_declare"} {
+                                                            
+                                                        } else {
+                                                            break
+                                                        }
+                                                        #item 8725
+                                                        set id [ lindex $next 1 ]
+                                                        #item 8726
+                                                        incr n
+                                                        #item 8682
+                                                        set i $inext
+                                                        set current $next
+                                                    }
+                                                    #item 8799
+                                                    if {$n == 0} {
+                                                        
+                                                    } else {
+                                                        #item 8766
+                                                        lappend result "declare: $id"
+                                                    }
+                                                } else {
+                                                    #item 85510012
+                                                    if {$type == "ins_body"} {
+                                                        #item 8721
+                                                        set id [ lindex $current 1 ]
+                                                        #item 8768
+                                                        append line ": $id"
+                                                        #item 8769
+                                                        lappend result $line
+                                                    } else {
+                                                        #item 85510013
+                                                        if {$type == "label"} {
+                                                            #item 8731
+                                                            set id [ lindex $current 1 ]
+                                                            #item 8770
+                                                            append line ": $id"
+                                                            #item 8771
+                                                            lappend result $line
+                                                        } else {
+                                                            #item 85510014
+                                                            if {$type == "for"} {
+                                                                #item 8694
+                                                                set id [ lindex $current 1 ]
+                                                                #item 8772
+                                                                append line ": $id"
+                                                                #item 8773
+                                                                lappend result $line
+                                                            } else {
+                                                                #item 85510015
+                                                                if {$type == "when"} {
+                                                                    #item 8640
+                                                                    set id [ lindex $current 1 ]
+                                                                    #item 8774
+                                                                    append line ": $id"
+                                                                    #item 8775
+                                                                    lappend result $line
+                                                                } else {
+                                                                    #item 85510016
+                                                                    if {$type == "exception"} {
+                                                                        #item 8671
+                                                                        set id [ lindex $current 1 ]
+                                                                        #item 8776
+                                                                        append line ": $id"
+                                                                        #item 8777
+                                                                        lappend result $line
+                                                                    } else {
+                                                                        #item 85510017
+                                                                        if {$type == "exceptions"} {
+                                                                            #item 8660
+                                                                            set var_item [ lindex $current 1 ]
+                                                                            set cases [ lindex $current 2 ]
+                                                                            #item 8786
+                                                                            append line ": $var_item"
+                                                                            #item 8787
+                                                                            lappend result $line
+                                                                            #item 8664
+                                                                            set body [ p.inspect_tree \
+                                                                            	$cases "" $next_depth ]
+                                                                            #item 8665
+                                                                            set result [ concat $result $body ]
+                                                                        } else {
+                                                                            #item 85510018
+                                                                            if {$type == "selection"} {
+                                                                                #item 8571
+                                                                                set var_item [ lindex $current 1 ]
+                                                                                set cases [ lindex $current 2 ]
+                                                                                #item 8784
+                                                                                append line ": $var_item"
+                                                                                #item 8785
+                                                                                lappend result $line
+                                                                                #item 8575
+                                                                                set body [ p.inspect_tree \
+                                                                                	$cases "" $next_depth ]
+                                                                                #item 8582
+                                                                                set result [ concat $result $body ]
+                                                                            } else {
+                                                                                #item 85510019
+                                                                                if {$type == "case"} {
+                                                                                    #item 8578
+                                                                                    set cond_item [ lindex $current 1 ]
+                                                                                    set actions [ lindex $current 2 ]
+                                                                                    #item 8782
+                                                                                    append line ": $cond_item"
+                                                                                    #item 8783
+                                                                                    lappend result $line
+                                                                                    #item 8583
+                                                                                    set body [ p.inspect_tree \
+                                                                                    	$actions "" $next_depth ]
+                                                                                    #item 8584
+                                                                                    set result [ concat $result $body ]
+                                                                                } else {
+                                                                                    #item 85510020
+                                                                                    if {$type == "agg_paren"} {
+                                                                                        #item 8701
+                                                                                        set id [ lindex $current 1 ]
+                                                                                        #item 8778
+                                                                                        append line ": $id"
+                                                                                        #item 8779
+                                                                                        lappend result $line
+                                                                                    } else {
+                                                                                        #item 85510021
+                                                                                        if {$type == "agg_brack"} {
+                                                                                            #item 8706
+                                                                                            set id [ lindex $current 1 ]
+                                                                                            #item 8780
+                                                                                            append line ": $id"
+                                                                                            #item 8781
+                                                                                            lappend result $line
+                                                                                        } else {
+                                                                                            #item 8794
+                                                                                            lappend result $line
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        #item 85460003
         incr i
     }
+    #item 8802
+    if {$result == ""} {
+        #item 8805
+        set result [ list "${indent}null" ]
+    }
+    #item 8541
+    return $result
 }
 
 proc p.keywords { } {
@@ -3790,120 +4161,6 @@ proc parse_insertion { gdb item_id } {
     	$type $name $diagram_id ]
 }
 
-proc parse_prologue { tree } {
-    #item 8486
-    set error_item ""
-    set error_msg ""
-    #item 8456
-    set n_with 0
-    set with_node { seq }
-    #item 8459
-    set n_is 0
-    set is_node { seq }
-    while { 1 } {
-        #item 8454
-        set node [ lindex $tree 1 ]
-        #item 8455
-        set type [ lindex $node 0 ]
-        #item 84600001
-        if {$type == "with"} {
-            #item 8487
-            if {$n_with == 0} {
-                
-            } else {
-                #item 8523
-                set error_item [ lindex $node 1 ]
-                #item 8493
-                set error_msg \
-                	[ mc2 "Unexpected 'with' prologue." ]
-                break
-            }
-            #item 6207
-            set tree_len [ llength $tree ]
-            #item 62010001
-            set i 1
-            while { 1 } {
-                #item 62010002
-                if {$i < $tree_len} {
-                    
-                } else {
-                    break
-                }
-                #item 6208
-                set node [ lindex $tree $i ]
-                #item 6322
-                set type [ lindex $node 0 ]
-                #item 6203
-                if {$type == "with"} {
-                    
-                } else {
-                    break
-                }
-                #item 6209
-                lappend with_node [ lindex $node 1 ]
-                #item 6206
-                incr n_with
-                #item 62010003
-                incr i
-            }
-            #item 6210
-            set tree [ lremove_range $tree 1 $n_with ]
-        } else {
-            #item 84600002
-            if {($type == "is") || ($type == "ins_is")} {
-                
-            } else {
-                break
-            }
-            #item 8490
-            if {$n_is == 0} {
-                
-            } else {
-                #item 8524
-                set error_item [ lindex $node 1 ]
-                #item 8494
-                set error_msg \
-                	[ mc2 "Unexpected 'is' prologue." ]
-                break
-            }
-            #item 6164
-            set tree_len [ llength $tree ]
-            #item 61570001
-            set i 1
-            while { 1 } {
-                #item 61570002
-                if {$i < $tree_len} {
-                    
-                } else {
-                    break
-                }
-                #item 6165
-                set node [ lindex $tree $i ]
-                #item 6323
-                set type [ lindex $node 0 ]
-                #item 6159
-                if {$type == "is"
-|| $type == "ins_is"} {
-                    
-                } else {
-                    break
-                }
-                #item 6166
-                lappend is_node [ lindex $node 1 ]
-                #item 6162
-                incr n_is
-                #item 61570003
-                incr i
-            }
-            #item 6167
-            set tree [ lremove_range $tree 1 $n_is ]
-        }
-    }
-    #item 6154
-    return [ list $error_item $error_msg \
-    	$tree $is_node $with_node ]
-}
-
 proc parse_shelf { gdb item_id } {
     #item 7833
     set error_msg ""
@@ -4076,6 +4333,120 @@ proc preprocess_tokens { tokens } {
     }
     #item 3574
     return $result
+}
+
+proc preprocess_tree { tree } {
+    #item 8486
+    set error_item ""
+    set error_msg ""
+    #item 8456
+    set n_with 0
+    set with_node { seq }
+    #item 8459
+    set n_is 0
+    set is_node { seq }
+    while { 1 } {
+        #item 8454
+        set node [ lindex $tree 1 ]
+        #item 8455
+        set type [ lindex $node 0 ]
+        #item 84600001
+        if {$type == "with"} {
+            #item 8487
+            if {$n_with == 0} {
+                
+            } else {
+                #item 8523
+                set error_item [ lindex $node 1 ]
+                #item 8493
+                set error_msg \
+                	[ mc2 "Unexpected 'with' prologue." ]
+                break
+            }
+            #item 6207
+            set tree_len [ llength $tree ]
+            #item 62010001
+            set i 1
+            while { 1 } {
+                #item 62010002
+                if {$i < $tree_len} {
+                    
+                } else {
+                    break
+                }
+                #item 6208
+                set node [ lindex $tree $i ]
+                #item 6322
+                set type [ lindex $node 0 ]
+                #item 6203
+                if {$type == "with"} {
+                    
+                } else {
+                    break
+                }
+                #item 6209
+                lappend with_node [ lindex $node 1 ]
+                #item 6206
+                incr n_with
+                #item 62010003
+                incr i
+            }
+            #item 6210
+            set tree [ lremove_range $tree 1 $n_with ]
+        } else {
+            #item 84600002
+            if {($type == "is") || ($type == "ins_is")} {
+                
+            } else {
+                break
+            }
+            #item 8490
+            if {$n_is == 0} {
+                
+            } else {
+                #item 8524
+                set error_item [ lindex $node 1 ]
+                #item 8494
+                set error_msg \
+                	[ mc2 "Unexpected 'is' prologue." ]
+                break
+            }
+            #item 6164
+            set tree_len [ llength $tree ]
+            #item 61570001
+            set i 1
+            while { 1 } {
+                #item 61570002
+                if {$i < $tree_len} {
+                    
+                } else {
+                    break
+                }
+                #item 6165
+                set node [ lindex $tree $i ]
+                #item 6323
+                set type [ lindex $node 0 ]
+                #item 6159
+                if {$type == "is"
+|| $type == "ins_is"} {
+                    
+                } else {
+                    break
+                }
+                #item 6166
+                lappend is_node [ lindex $node 1 ]
+                #item 6162
+                incr n_is
+                #item 61570003
+                incr i
+            }
+            #item 6167
+            set tree [ lremove_range $tree 1 $n_is ]
+        }
+    }
+    #item 6154
+    return [ list $error_item $error_msg \
+    	$tree $is_node $with_node ]
 }
 
 proc presets_desc { } {
@@ -4691,7 +5062,7 @@ proc print_node_core { texts node callbacks depth } {
     #item 5956
     if {$result == ""} {
         #item 5959
-        set result [ list "$indent[ $pass ]" ]
+        set result [ list "${indent}[ $pass ]" ]
     }
     #item 5955
     return $result
@@ -5008,7 +5379,7 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     }
     #item 6152
     lassign \
-    [ parse_prologue $tree ] \
+    [ preprocess_tree $tree ] \
     error_item error_msg tree is_node with_node
     #item 8475
     if {$error_item == ""} {
@@ -5027,7 +5398,7 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     #item 6182
     if {[ llength $is_node ] > 1} {
         #item 6179
-        set is_part [ gen::print_node \
+        set is_part [ print_node_core \
         	$texts $is_node $callbacks 0 ]
     } else {
         #item 6185
@@ -5036,14 +5407,14 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     #item 6187
     if {[ llength $with_node ] > 1} {
         #item 6186
-        set with_part [ gen::print_node \
+        set with_part [ print_node_core \
         	$texts $with_node $callbacks 0 ]
     } else {
         #item 6189
         set with_part {}
     }
     #item 5668
-    set body [ gen::print_node \
+    set body [ print_node_core \
     	$texts $tree $callbacks 0 ]
     #item 5669
     return [ list $body $is_part $with_part ]
@@ -5291,10 +5662,6 @@ namespace eval gen {
 
 	proc fix_graph_stage_1_ada { gdb callbacks append_semicolon diagram_id } {
 		gen_ada::fix_graph_stage_1 $gdb $callbacks $diagram_id
-	}
-
-	proc print_node_core_ada { texts node callbacks depth break_var } {
-		gen_ada::print_node_core $texts $node $callbacks $depth
 	}
 }
 
