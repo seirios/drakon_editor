@@ -2,12 +2,13 @@ gen::add_generator "Ada" gen_ada::generate
 
 namespace eval gen_ada {
 
-variable tdb ""
-
+# generated components
 array set g_gen {}
 
+# error reporting
 variable g_errmsg ""
 
+# sections
 variable drn_sections {
 	spec_header
 	spec_footer
@@ -15,17 +16,19 @@ variable drn_sections {
 	body_footer
 }
 
+# parameter icon keywords
 variable drn_kw_bool {
 	nested
 }
 
-# keyword set_default_value
+## keyword set_default_value
 variable drn_kw_keyval {
 	name		""
 	order		0
 	overriding		yes
 }
 
+## mutually exclusive
 array set drn_kw_mutex {
 	placement {private body}
 	subtype   {type subtype declare}
@@ -34,6 +37,7 @@ array set drn_kw_mutex {
 	emptiness {abstract separate}
 }
 
+# Ada language
 variable ada_keywords {
 	abort
 	abs
@@ -640,17 +644,16 @@ proc commentator { line } {
     return "--  $line"
 }
 
-proc complain_dia { name message } {
-    #item 2798
-    variable tdb
-    #item 2799
-    set id \
-    [ $tdb onecolumn {
-        select diagram_id
-        from diagrams
-        where name = :name } ]
+proc complain_dia { diagram_id items message errmsg } {
+    #item 8482
+    if {$errmsg == ""} {
+        
+    } else {
+        #item 8485
+        append message " $errmsg"
+    }
     #item 2800
-    graph::p.error $id {} $message
+    graph::p.error $diagram_id $items $message
 }
 
 proc condition_lines { lines } {
@@ -1350,9 +1353,8 @@ $block_nesting == 0} {
                 	$db $next_id 0 ]
                 #item 7908
                 if {$next_id == ""} {
-                    #item 7912
-                    set g_errmsg \
-                    	[ mc2 "Block end not found." ]
+                    #item 8528
+                    set g_errmsg [ mc2 "Program error." ]
                     #item 7911
                     set result {}
                     break
@@ -1456,12 +1458,15 @@ proc gen_component { db component print_body } {
     } else {
         #item 68140002
         if {$type == "type"} {
+            #item 8450
+            set abstract [ expr \
+            	{ $props(emptiness) == "abstract" } ]
             #item 6826
             set result [ gen_type \
             	1 \
             	$props(subtype) \
             	$props(placement) \
-            	$props(emptiness) \
+            	$abstract \
             	$props(limit) \
             	$props(tagtype) \
             	$props(name) \
@@ -1500,9 +1505,7 @@ proc gen_insertion { db item_id type print_body } {
     #item 4793
     if {$insertion == ""} {
         #item 4796
-        set g_errmsg [ mc2 "Insertion not found:" ]
-        #item 7434
-        append g_errmsg " $name."
+        set g_errmsg [ mc2 "Program error." ]
         #item 4795
         set result {}
     } else {
@@ -1826,7 +1829,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
     return $result
 }
 
-proc gen_type { depth type placement emptiness limit tagtype name parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_type { depth type placement abstract limit tagtype name parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5554
     set result {}
     set line ""
@@ -1844,26 +1847,26 @@ proc gen_type { depth type placement emptiness limit tagtype name parameters bod
         set line $type
         #item 8426
         append line " $name"
-        #item 8424
-        if {[ llength $parameters ] == 0} {
-            
-        } else {
-            #item 8440
-            append line " \("
-            #item 8442
-            lappend result $line
-            #item 8443
-            print_parameter_list \
-            	result $parameters $indent
-            #item 8441
-            set line "\)"
-        }
-        #item 8439
-        append line " is"
         #item 8436
         if {$view == "full"} {
+            #item 8424
+            if {[ llength $parameters ] == 0} {
+                
+            } else {
+                #item 8440
+                append line " \("
+                #item 8442
+                lappend result $line
+                #item 8443
+                print_parameter_list \
+                	result $parameters $indent
+                #item 8441
+                set line "\)"
+            }
+            #item 8439
+            append line " is"
             #item 7047
-            if {$emptiness == "abstract"} {
+            if {$abstract} {
                 #item 5567
                 append line " abstract"
             }
@@ -1881,6 +1884,8 @@ proc gen_type { depth type placement emptiness limit tagtype name parameters bod
                 	$body $indent
             }
         } else {
+            #item 8451
+            append line " is"
             #item 5569
             lappend result $line
             #item 6771
@@ -1916,26 +1921,26 @@ proc gen_type { depth type placement emptiness limit tagtype name parameters bod
             set line $type
             #item 8426
             append line " $name"
-            #item 8424
-            if {[ llength $parameters ] == 0} {
-                
-            } else {
-                #item 8440
-                append line " \("
-                #item 8442
-                lappend result $line
-                #item 8443
-                print_parameter_list \
-                	result $parameters $indent
-                #item 8441
-                set line "\)"
-            }
-            #item 8439
-            append line " is"
             #item 8436
             if {$view == "full"} {
+                #item 8424
+                if {[ llength $parameters ] == 0} {
+                    
+                } else {
+                    #item 8440
+                    append line " \("
+                    #item 8442
+                    lappend result $line
+                    #item 8443
+                    print_parameter_list \
+                    	result $parameters $indent
+                    #item 8441
+                    set line "\)"
+                }
+                #item 8439
+                append line " is"
                 #item 7047
-                if {$emptiness == "abstract"} {
+                if {$abstract} {
                     #item 5567
                     append line " abstract"
                 }
@@ -1953,6 +1958,8 @@ proc gen_type { depth type placement emptiness limit tagtype name parameters bod
                     	$body $indent
                 }
             } else {
+                #item 8451
+                append line " is"
                 #item 5569
                 lappend result $line
                 #item 6771
@@ -2024,59 +2031,64 @@ proc generate { db gdb filename } {
                 	$gdb $callbacks 0 $diagram_id
             }
         }
-        #item 5901
-        set components [ generate_components \
-        	$db $gdb $callbacks ]
-        #item 5874
+        #item 8501
         if {[ graph::errors_occured ]} {
             
         } else {
-            #item 5910
-            lassign \
-            [ gen::scan_file_description $db $drn_sections ] \
-            spec_header spec_footer body_header body_footer
-            #item 5944
-            set tab_convert [ gen::get_callback $callbacks tab_convert ]
-            foreach section $drn_sections {
-                #item 5943
-                set $section [ gen::tab_convert $tab_convert \
-                	[ set $section ] ]
-            }
-            #item 5930
-            if {[ is_empty_spec \
-	$components $spec_header $spec_footer ]} {
+            #item 5901
+            set components [ generate_components \
+            	$db $gdb $callbacks ]
+            #item 5874
+            if {[ graph::errors_occured ]} {
                 
             } else {
-                #item 6660
-                set depth 1
-                #item 5922
-                set spec_filename [ replace_extension $filename "ads" ]
-                #item 5928
-                set sfile \
-                [open_files [ list $spec_filename ] "w"]
-                #item 5923
-                catch {
-                    print_spec $db $spec_filename $sfile $components \
-                	$spec_header $spec_footer $depth
-                } error_message
-                #item 5924
-                close_files [ list $sfile ]
-            }
-            #item 5925
-            if {($error_message == "") && (!([ is_empty_body \
+                #item 5910
+                lassign \
+                [ gen::scan_file_description $db $drn_sections ] \
+                spec_header spec_footer body_header body_footer
+                #item 5944
+                set tab_convert [ gen::get_callback $callbacks tab_convert ]
+                foreach section $drn_sections {
+                    #item 5943
+                    set $section [ gen::tab_convert $tab_convert \
+                    	[ set $section ] ]
+                }
+                #item 5930
+                if {[ is_empty_spec \
+	$components $spec_header $spec_footer ]} {
+                    
+                } else {
+                    #item 6660
+                    set depth 1
+                    #item 5922
+                    set spec_filename [ replace_extension $filename "ads" ]
+                    #item 5928
+                    set sfile \
+                    [open_files [ list $spec_filename ] "w"]
+                    #item 5923
+                    catch {
+                        print_spec $db $spec_filename $sfile $components \
+                    	$spec_header $spec_footer $depth
+                    } error_message
+                    #item 5924
+                    close_files [ list $sfile ]
+                }
+                #item 5925
+                if {($error_message == "") && (!([ is_empty_body \
 	$components $body_header $body_footer ]))} {
-                #item 5888
-                set body_filename [ replace_extension $filename "adb" ]
-                #item 5929
-                set bfile \
-                [open_files [ list $body_filename ] "w"]
-                #item 5889
-                catch {
-                    print_body $db $body_filename $bfile $components \
-                	$body_header $body_footer $depth
-                } error_message
-                #item 5890
-                close_files [ list $bfile ]
+                    #item 5888
+                    set body_filename [ replace_extension $filename "adb" ]
+                    #item 5929
+                    set bfile \
+                    [open_files [ list $body_filename ] "w"]
+                    #item 5889
+                    catch {
+                        print_body $db $body_filename $bfile $components \
+                    	$body_header $body_footer $depth
+                    } error_message
+                    #item 5890
+                    close_files [ list $bfile ]
+                }
             }
         }
     }
@@ -2096,7 +2108,8 @@ proc generate_component { gdb diagram_id callbacks } {
     variable g_gen
     variable g_errmsg
     #item 5608
-    set extract_signature [ gen::get_callback $callbacks signature ]
+    set extract_signature \
+    	[ gen::get_callback $callbacks signature ]
     set commentator [ gen::get_callback $callbacks comment ]
     #item 5609
     set start_info [ gen::get_start_info $gdb $diagram_id ]
@@ -2104,19 +2117,50 @@ proc generate_component { gdb diagram_id callbacks } {
     lassign \
     $start_info \
     start_icon params_icon name params_text start_item
-    #item 7429
-    set g_gen($name) {}
     #item 7327
     set insertions [ get_insertions $gdb $diagram_id ]
-    foreach ins_name $insertions {
+    foreach ins_id $insertions {
+        #item 8516
+        set ins_name [ gen::p.vertex_text $gdb $ins_id ]
         #item 7424
         if {[ info exists g_gen($ins_name) ]} {
             
         } else {
             #item 7421
-            set ins_id [ get_diagram_id $gdb $ins_name ]
+            set ins_dia [ get_diagram_id $gdb $ins_name ]
+            #item 8519
+            if {$ins_dia == $diagram_id} {
+                #item 8522
+                set ins_item [ gen::p.vertex_item \
+                	$gdb $ins_id ]
+                #item 8521
+                complain_dia $diagram_id $ins_item \
+                	[ mc2 "Recursive insertion:" ] $ins_name
+                #item 8520
+                return ""
+                #item 8517
+                set ins_item [ gen::p.vertex_item \
+                	$gdb $ins_id ]
+                #item 8514
+                complain_dia $diagram_id $ins_item \
+                	[ mc2 "Failed insertion:" ] $ins_name
+                #item 8512
+                return ""
+            }
             #item 7422
-            generate_component $gdb $ins_id $callbacks
+            set component [ generate_component \
+            	$gdb $ins_dia $callbacks ]
+            #item 8509
+            if {$component == ""} {
+                #item 8517
+                set ins_item [ gen::p.vertex_item \
+                	$gdb $ins_id ]
+                #item 8514
+                complain_dia $diagram_id $ins_item \
+                	[ mc2 "Failed insertion:" ] $ins_name
+                #item 8512
+                return ""
+            }
         }
     }
     #item 5610
@@ -2127,9 +2171,14 @@ proc generate_component { gdb diagram_id callbacks } {
     errorMessage real_sign
     #item 5614
     if {$errorMessage != ""} {
+        #item 8515
+        set params_item [ gen::p.vertex_item \
+        	$gdb $params_icon ]
         #item 7433
-        complain_dia $name \
-        "Invalid signature. $errorMessage"
+        complain_dia $diagram_id $params_item \
+        	[ mc2 "Invalid signature." ] $errorMessage
+        #item 8504
+        return ""
     }
     #item 5618
     set tree ""
@@ -2143,14 +2192,17 @@ proc generate_component { gdb diagram_id callbacks } {
         #item 5624
         if {$g_errmsg == ""} {
             #item 5626
-            set errmsg "Too complex for nogoto generator."
+            set errmsg \
+            	[ mc2 "Too complex for nogoto generator." ]
         } else {
             #item 5627
             set errmsg $g_errmsg
         }
         #item 5622
-        complain_dia $name \
-        "Failed code generation for diagram '$name'. $errmsg"
+        complain_dia $diagram_id {} \
+        	[ mc2 "Failed code generation." ] $errmsg
+        #item 8502
+        return ""
     }
     #item 8281
     lassign \
@@ -2173,14 +2225,17 @@ proc generate_component { gdb diagram_id callbacks } {
     }
     #item 5611
     set component [ list \
-    	$diagram_id $name $real_sign $body $is_part $with_part ]
+    	$diagram_id $name $real_sign \
+    	$body $is_part $with_part ]
     #item 8320
     if {[ valid_component $component ]} {
         
     } else {
         #item 8323
-        complain_dia $name \
-        "Inconsistent diagram '$name'. $g_errmsg"
+        complain_dia $diagram_id {} \
+        	[ mc2 "Inconsistent diagram." ] $g_errmsg
+        #item 8503
+        return ""
     }
     #item 7324
     set g_gen($name) $component
@@ -2206,14 +2261,27 @@ proc generate_components { db gdb callbacks } {
     }
     #item 5644
     set result {}
+    
+    set normal_5640 1
     foreach diagram_id $diagram_ids {
         #item 5643
-        lappend result [ generate_component \
+        set component [ generate_component \
         	$gdb $diagram_id $callbacks ]
+        #item 8505
+        if {$component == ""} {
+            #item 8508
+            set result {}
+            set normal_5640 0
+            break
+        }
+        #item 8518
+        lappend result $component
     }
-    #item 7428
-    unset g_gen
-    array set g_gen {}
+    if {$normal_5640 == 1} {
+        #item 7428
+        unset g_gen
+        array set g_gen {}
+    }
     #item 5637
     return $result
 }
@@ -2337,7 +2405,7 @@ proc get_diagram_id { gdb name } {
 proc get_insertions { gdb diagram_id } {
     #item 7628
     return [ $gdb eval {
-    	select text
+    	select vertex_id
     	from vertices
     	where diagram_id = :diagram_id
     	and type in ('ins_is', 'ins_declare',
@@ -3673,7 +3741,9 @@ proc parse_insertion { gdb item_id } {
             if {$diagram_id == ""} {
                 #item 7816
                 set error_msg \
-                	[ mc2 "Unknown diagram." ]
+                	[ mc2 "Unknown diagram:" ]
+                #item 8527
+                append error_msg " $name"
             }
         } else {
             #item 77930002
@@ -3697,7 +3767,9 @@ proc parse_insertion { gdb item_id } {
                 if {$diagram_id == ""} {
                     #item 7816
                     set error_msg \
-                    	[ mc2 "Unknown diagram." ]
+                    	[ mc2 "Unknown diagram:" ]
+                    #item 8527
+                    append error_msg " $name"
                 }
             } else {
                 #item 7802
@@ -3711,8 +3783,8 @@ proc parse_insertion { gdb item_id } {
         	[ mc2 "Wrong insertion syntax." ]
     }
     #item 7791
-    return [ list \
-    	$error_msg $type $name $diagram_id ]
+    return [ list $error_msg \
+    	$type $name $diagram_id ]
 }
 
 proc parse_shelf { gdb item_id } {
@@ -3787,8 +3859,8 @@ proc parse_shelf { gdb item_id } {
         	[ mc2 "Invalid shelf syntax." ]
     }
     #item 7835
-    return [ list \
-    	$error_msg $type $text ]
+    return [ list $error_msg \
+    	$type $text ]
 }
 
 proc preprocess_tokens { tokens } {
@@ -4611,81 +4683,117 @@ proc print_spec { db filename fhandle components header footer depth } {
 }
 
 proc process_tree { tree } {
-    #item 6200
+    #item 8486
+    set error_item ""
+    set error_msg ""
+    #item 8456
     set n_with 0
     set with_node { seq }
-    #item 6207
-    set tree_len [ llength $tree ]
-    #item 62010001
-    set i 1
-    while { 1 } {
-        #item 62010002
-        if {$i < $tree_len} {
-            
-        } else {
-            break
-        }
-        #item 6208
-        set node [ lindex $tree $i ]
-        #item 6322
-        set type [ lindex $node 0 ]
-        #item 6203
-        if {$type == "with"} {
-            
-        } else {
-            break
-        }
-        #item 6206
-        incr n_with
-        #item 6209
-        lappend with_node [ lindex $node 1 ]
-        #item 62010003
-        incr i
-    }
-    #item 6211
-    if {$n_with > 0} {
-        #item 6210
-        set tree [ lremove_range $tree 1 $n_with ]
-    }
-    #item 6156
+    #item 8459
     set n_is 0
     set is_node { seq }
-    #item 6164
-    set tree_len [ llength $tree ]
-    #item 61570001
-    set i 1
     while { 1 } {
-        #item 61570002
-        if {$i < $tree_len} {
-            
-        } else {
-            break
-        }
-        #item 6165
-        set node [ lindex $tree $i ]
-        #item 6323
+        #item 8454
+        set node [ lindex $tree 1 ]
+        #item 8455
         set type [ lindex $node 0 ]
-        #item 6159
-        if {$type == "is"
-|| $type == "ins_is"} {
-            
+        #item 84600001
+        if {$type == "with"} {
+            #item 8487
+            if {$n_with == 0} {
+                
+            } else {
+                #item 8523
+                set error_item [ lindex $node 1 ]
+                #item 8493
+                set error_msg \
+                	[ mc2 "Unexpected 'with' prologue." ]
+                break
+            }
+            #item 6207
+            set tree_len [ llength $tree ]
+            #item 62010001
+            set i 1
+            while { 1 } {
+                #item 62010002
+                if {$i < $tree_len} {
+                    
+                } else {
+                    break
+                }
+                #item 6208
+                set node [ lindex $tree $i ]
+                #item 6322
+                set type [ lindex $node 0 ]
+                #item 6203
+                if {$type == "with"} {
+                    
+                } else {
+                    break
+                }
+                #item 6209
+                lappend with_node [ lindex $node 1 ]
+                #item 6206
+                incr n_with
+                #item 62010003
+                incr i
+            }
+            #item 6210
+            set tree [ lremove_range $tree 1 $n_with ]
         } else {
-            break
+            #item 84600002
+            if {($type == "is") || ($type == "ins_is")} {
+                
+            } else {
+                break
+            }
+            #item 8490
+            if {$n_is == 0} {
+                
+            } else {
+                #item 8524
+                set error_item [ lindex $node 1 ]
+                #item 8494
+                set error_msg \
+                	[ mc2 "Unexpected 'is' prologue." ]
+                break
+            }
+            #item 6164
+            set tree_len [ llength $tree ]
+            #item 61570001
+            set i 1
+            while { 1 } {
+                #item 61570002
+                if {$i < $tree_len} {
+                    
+                } else {
+                    break
+                }
+                #item 6165
+                set node [ lindex $tree $i ]
+                #item 6323
+                set type [ lindex $node 0 ]
+                #item 6159
+                if {$type == "is"
+|| $type == "ins_is"} {
+                    
+                } else {
+                    break
+                }
+                #item 6166
+                lappend is_node [ lindex $node 1 ]
+                #item 6162
+                incr n_is
+                #item 61570003
+                incr i
+            }
+            #item 6167
+            set tree [ lremove_range $tree 1 $n_is ]
         }
-        #item 6162
-        incr n_is
-        #item 6166
-        lappend is_node [ lindex $node 1 ]
-        #item 61570003
-        incr i
-    }
-    #item 6169
-    if {$n_is > 0} {
-        #item 6167
-        set tree [ lremove_range $tree 1 $n_is ]
     }
     #item 6154
-    return [ list $tree $is_node $with_node ]
+    return [ list $error_item $error_msg \
+    	$tree $is_node $with_node ]
 }
 
 proc put_credits { fhandle } {
@@ -4884,18 +4992,29 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     #item 5661
     if {$tree == ""} {
         #item 7431
-        complain_dia $name \
-        "Could not generate with nogoto. $g_errmsg"
-        #item 7432
-        set g_errmsg \
-        	[ mc2 "Some errors found." ]
+        complain_dia $diagram_id {} \
+        	[ mc2 "Could not generate with nogoto." ] $g_errmsg
+        #item 8481
+        set g_errmsg [ mc2 "Some errors found." ]
         #item 5665
         return ""
     }
     #item 6152
     lassign \
     [ process_tree $tree ] \
-    tree is_node with_node
+    error_item error_msg tree is_node with_node
+    #item 8475
+    if {$error_item == ""} {
+        
+    } else {
+        #item 8479
+        complain_dia $diagram_id $error_item \
+        	[ mc2 "Inconsistent diagram." ] $error_msg
+        #item 8480
+        set g_errmsg [ mc2 "Some errors found." ]
+        #item 8478
+        return ""
+    }
     #item 5667
     set texts [ gen::extract_texts $db ]
     #item 6182
@@ -4959,17 +5078,17 @@ proc valid_component { component } {
                 if {$returns == ""} {
                     #item 8403
                     set g_errmsg \
-                    	[ mc2 "inconsistent return" ]
+                    	[ mc2 "Inconsistent return." ]
                     #item 8402
                     return 0
                     #item 8388
                     set g_errmsg \
-                    	[ mc2 "unexpected 'with' prologue" ]
+                    	[ mc2 "Unexpected 'with' prologue." ]
                     #item 8387
                     return 0
                     #item 8383
                     set g_errmsg \
-                    	[ mc2 "unexpected 'is' prologue" ]
+                    	[ mc2 "Unexpected 'is' prologue." ]
                     #item 8382
                     return 0
                 } else {
@@ -4985,19 +5104,19 @@ proc valid_component { component } {
                             } else {
                                 #item 8383
                                 set g_errmsg \
-                                	[ mc2 "unexpected 'is' prologue" ]
+                                	[ mc2 "Unexpected 'is' prologue." ]
                                 #item 8382
                                 return 0
                             }
                         } else {
                             #item 8388
                             set g_errmsg \
-                            	[ mc2 "unexpected 'with' prologue" ]
+                            	[ mc2 "Unexpected 'with' prologue." ]
                             #item 8387
                             return 0
                             #item 8383
                             set g_errmsg \
-                            	[ mc2 "unexpected 'is' prologue" ]
+                            	[ mc2 "Unexpected 'is' prologue." ]
                             #item 8382
                             return 0
                         }
@@ -5012,21 +5131,21 @@ proc valid_component { component } {
                         if {$is_part == ""} {
                             
                         } else {
-                            #item 8404
+                            #item 8497
                             set g_errmsg \
-                            	[ mc2 "unexpected 'is' prologue" ]
+                            	[ mc2 "Unexpected 'is' prologue." ]
                             #item 8395
                             return 0
                         }
                     } else {
-                        #item 8400
+                        #item 8495
                         set g_errmsg \
-                        	[ mc2 "inconsistent return" ]
+                        	[ mc2 "Inconsistent return." ]
                         #item 8399
                         return 0
-                        #item 8404
+                        #item 8497
                         set g_errmsg \
-                        	[ mc2 "unexpected 'is' prologue" ]
+                        	[ mc2 "Unexpected 'is' prologue." ]
                         #item 8395
                         return 0
                     }
@@ -5038,18 +5157,18 @@ proc valid_component { component } {
                             
                         } else {
                             #item 8410
-                            set g_errmsg [ mc2 "must be empty" ]
+                            set g_errmsg [ mc2 "Must be empty." ]
                             #item 8409
                             return 0
                         }
                     } else {
-                        #item 8405
+                        #item 8498
                         set g_errmsg \
-                        	[ mc2 "unexpected 'is' prologue" ]
+                        	[ mc2 "Unexpected 'is' prologue." ]
                         #item 8372
                         return 0
                         #item 8410
-                        set g_errmsg [ mc2 "must be empty" ]
+                        set g_errmsg [ mc2 "Must be empty." ]
                         #item 8409
                         return 0
                     }
@@ -5069,21 +5188,21 @@ proc valid_component { component } {
                     if {$is_part == ""} {
                         
                     } else {
-                        #item 8406
+                        #item 8499
                         set g_errmsg \
-                        	[ mc2 "unexpected 'is' prologue" ]
+                        	[ mc2 "Unexpected 'is' prologue." ]
                         #item 8361
                         return 0
                     }
                 } else {
-                    #item 8407
+                    #item 8496
                     set g_errmsg \
-                    	[ mc2 "unexpected 'with' prologue" ]
+                    	[ mc2 "Unexpected 'with' prologue." ]
                     #item 8377
                     return 0
-                    #item 8406
+                    #item 8499
                     set g_errmsg \
-                    	[ mc2 "unexpected 'is' prologue" ]
+                    	[ mc2 "Unexpected 'is' prologue." ]
                     #item 8361
                     return 0
                 }
@@ -5099,7 +5218,7 @@ proc valid_component { component } {
             #item 8411
             if {[ is_null $body ]} {
                 #item 8413
-                set g_errmsg [ mc2 "cannot be empty" ]
+                set g_errmsg [ mc2 "Must not be empty." ]
                 #item 8412
                 return 0
             }
