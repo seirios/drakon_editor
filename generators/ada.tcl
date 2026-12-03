@@ -863,6 +863,14 @@ proc extract_signature { text name } {
                     }
                 }
             }
+            #item 8445
+            if {$returns == ""} {
+                
+            } else {
+                #item 8447
+                set error_message \
+                "$name: inconsistent return"
+            }
         }
     } else {
         #item 2068
@@ -933,6 +941,14 @@ proc extract_signature { text name } {
                             error "Unexpected switch value: $type"
                         }
                     }
+                }
+                #item 8445
+                if {$returns == ""} {
+                    
+                } else {
+                    #item 8447
+                    set error_message \
+                    "$name: inconsistent return"
                 }
             }
         } else {
@@ -1014,6 +1030,14 @@ proc extract_signature { text name } {
                                     error "Unexpected switch value: $type"
                                 }
                             }
+                        }
+                        #item 8445
+                        if {$returns == ""} {
+                            
+                        } else {
+                            #item 8447
+                            set error_message \
+                            "$name: inconsistent return"
                         }
                     }
                 }
@@ -1441,6 +1465,7 @@ proc gen_component { db component print_body } {
             	$props(limit) \
             	$props(tagtype) \
             	$props(name) \
+            	$parameters \
             	$body $is_part $with_part \
             	$print_body \
             	$spec_header \
@@ -1801,7 +1826,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
     return $result
 }
 
-proc gen_type { depth type placement emptiness limit tagtype name body is_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_type { depth type placement emptiness limit tagtype name parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5554
     set result {}
     set line ""
@@ -1813,41 +1838,49 @@ proc gen_type { depth type placement emptiness limit tagtype name body is_part w
         #item 5589
         lappend_notempty \
         	result $spec_header
-        #item 5555
-        set line "$type $name is"
-        #item 7047
-        if {$emptiness == "abstract"} {
-            #item 5567
-            append line " abstract"
-        }
-        #item 7094
-        append line [ handle_tagged_limited \
-        	$limit $tagtype ]
-        #item 6443
-        lappend result $line
-        #item 8193
-        if {[ is_null $body ]} {
+        #item 8418
+        set view "full"
+        #item 8431
+        set line $type
+        #item 8426
+        append line " $name"
+        #item 8424
+        if {[ llength $parameters ] == 0} {
             
         } else {
-            #item 6847
-            lappend_indent result \
-            	$body $indent
+            #item 8440
+            append line " \("
+            #item 8442
+            lappend result $line
+            #item 8443
+            print_parameter_list \
+            	result $parameters $indent
+            #item 8441
+            set line "\)"
         }
-        #item 5596
-        add_last_char result ";"
-        #item 6456
-        if {$print_body} {
-            #item 5595
-            lappend_notempty \
-            	result $spec_footer
-        }
-    } else {
-        #item 6792
-        if {[ llength $is_part ] == 0} {
-            
+        #item 8439
+        append line " is"
+        #item 8436
+        if {$view == "full"} {
+            #item 7047
+            if {$emptiness == "abstract"} {
+                #item 5567
+                append line " abstract"
+            }
+            #item 7094
+            append line [ handle_tagged_limited \
+            	$limit $tagtype ]
+            #item 6443
+            lappend result $line
+            #item 8193
+            if {[ is_null $body ]} {
+                
+            } else {
+                #item 6847
+                lappend_indent result \
+                	$body $indent
+            }
         } else {
-            #item 8192
-            set line "$type $name is"
             #item 5569
             lappend result $line
             #item 6771
@@ -1862,6 +1895,79 @@ proc gen_type { depth type placement emptiness limit tagtype name body is_part w
                 #item 8096
                 lappend_indent result \
                 	$with_part $indent
+            }
+        }
+        #item 5596
+        add_last_char result ";"
+        #item 6456
+        if {$print_body} {
+            #item 5595
+            lappend_notempty \
+            	result $spec_footer
+        }
+    } else {
+        #item 6792
+        if {[ llength $is_part ] == 0} {
+            
+        } else {
+            #item 8419
+            set view "partial"
+            #item 8431
+            set line $type
+            #item 8426
+            append line " $name"
+            #item 8424
+            if {[ llength $parameters ] == 0} {
+                
+            } else {
+                #item 8440
+                append line " \("
+                #item 8442
+                lappend result $line
+                #item 8443
+                print_parameter_list \
+                	result $parameters $indent
+                #item 8441
+                set line "\)"
+            }
+            #item 8439
+            append line " is"
+            #item 8436
+            if {$view == "full"} {
+                #item 7047
+                if {$emptiness == "abstract"} {
+                    #item 5567
+                    append line " abstract"
+                }
+                #item 7094
+                append line [ handle_tagged_limited \
+                	$limit $tagtype ]
+                #item 6443
+                lappend result $line
+                #item 8193
+                if {[ is_null $body ]} {
+                    
+                } else {
+                    #item 6847
+                    lappend_indent result \
+                    	$body $indent
+                }
+            } else {
+                #item 5569
+                lappend result $line
+                #item 6771
+                lappend_indent result \
+                	$is_part $indent
+                #item 8092
+                if {$with_part == ""} {
+                    
+                } else {
+                    #item 8095
+                    lappend result "with"
+                    #item 8096
+                    lappend_indent result \
+                    	$with_part $indent
+                }
             }
             #item 5596
             add_last_char result ";"
