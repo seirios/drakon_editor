@@ -2971,7 +2971,7 @@ proc do_goto_item { foo item } {
 	if { $count != 1 } {
 		return [ mc2 "Item \$trimmed not found" ]
 	}
-	switch_to_item $trimmed
+	switch_to_item $trimmed 1
 	return ""
 }
 
