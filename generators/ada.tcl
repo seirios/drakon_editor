@@ -558,9 +558,9 @@ proc classify_keywords { keywords default_list name } {
     }
     #item 2157
     set proplist [ array get props ]
-    set error_message [ join $errors "\n" ]
+    set error_msg [ join $errors "\n" ]
     #item 2158
-    return [ list $error_message $proplist ]
+    return [ list $error_msg $proplist ]
 }
 
 proc classify_subprogram { body emptiness } {
@@ -835,7 +835,7 @@ proc extract_signature { text name } {
     set props(order) 0
     set props(name) $name
     #item 4502
-    set error_message ""
+    set error_msg ""
     #item 2067
     set lines [ gen::separate_from_comments \
     	$text ]
@@ -871,8 +871,8 @@ proc extract_signature { text name } {
                 
             } else {
                 #item 8447
-                set error_message \
-                "$name: inconsistent return"
+                set error_msg \
+                	[ mc2 "Inconsistent return." ]
             }
         }
     } else {
@@ -910,8 +910,8 @@ proc extract_signature { text name } {
                         	$stripped ]
                     } else {
                         #item 2087
-                        set error_message \
-                        "$name: 'return' can only be the last line."
+                        set error_msg \
+                        	[ mc2 "'return' not on last line." ]
                     }
                     break
                 }
@@ -950,16 +950,16 @@ proc extract_signature { text name } {
                     
                 } else {
                     #item 8447
-                    set error_message \
-                    "$name: inconsistent return"
+                    set error_msg \
+                    	[ mc2 "Inconsistent return." ]
                 }
             }
         } else {
             #item 2095
             set start_index 1
             #item 2098
-            set alien_keywords \
-             [ find_not_belonging $first $keywords ]
+            set alien_keywords [ find_not_belonging \
+            	$first $keywords ]
             #item 2099
             if {[ llength $alien_keywords ] == 0} {
                 #item 7202
@@ -968,9 +968,9 @@ proc extract_signature { text name } {
                 lassign \
                 [ classify_keywords \
                 	$found_keywords $default_list $name ] \
-                error_message prop_list
+                error_msg prop_list
                 #item 2105
-                if {$error_message == ""} {
+                if {$error_msg == ""} {
                     #item 2106
                     array unset props
                     array set props $prop_list
@@ -999,8 +999,8 @@ proc extract_signature { text name } {
                                 	$stripped ]
                             } else {
                                 #item 2087
-                                set error_message \
-                                "$name: 'return' can only be the last line."
+                                set error_msg \
+                                	[ mc2 "'return' not on last line." ]
                             }
                             break
                         }
@@ -1039,22 +1039,25 @@ proc extract_signature { text name } {
                             
                         } else {
                             #item 8447
-                            set error_message \
-                            "$name: inconsistent return"
+                            set error_msg \
+                            	[ mc2 "Inconsistent return." ]
                         }
                     }
                 }
             } else {
                 #item 2100
-                set error_message \
-                    "$name: Unexpected keywords: $alien_keywords"
+                set error_msg \
+                    [ mc2 "Unknown keyword(s):" ]
+                #item 8529
+                append error_msg \
+                	 " $alien_keywords"
             }
         }
     }
     #item 2107
     set prop_list [ array get props ]
     #item 2079
-    return [ list $error_message \
+    return [ list $error_msg \
     [ list $type $prop_list $parameters $returns ] ]
 }
 
@@ -3371,8 +3374,8 @@ proc p.proc_insertion { gdb item_id diagram_id } {
         }
     } else {
         #item 4960
-        graph::p.error $diagram_id $item_id \
-        	$error_msg
+        graph::p.error $diagram_id \
+        	$item_id $error_msg
     }
 }
 
@@ -3392,8 +3395,8 @@ proc p.proc_shelf { gdb item_id diagram_id } {
         }
     } else {
         #item 7490
-        graph::p.error $diagram_id $item_id \
-        	$error_msg
+        graph::p.error $diagram_id \
+        	$item_id $error_msg
     }
 }
 
@@ -3787,6 +3790,120 @@ proc parse_insertion { gdb item_id } {
     	$type $name $diagram_id ]
 }
 
+proc parse_prologue { tree } {
+    #item 8486
+    set error_item ""
+    set error_msg ""
+    #item 8456
+    set n_with 0
+    set with_node { seq }
+    #item 8459
+    set n_is 0
+    set is_node { seq }
+    while { 1 } {
+        #item 8454
+        set node [ lindex $tree 1 ]
+        #item 8455
+        set type [ lindex $node 0 ]
+        #item 84600001
+        if {$type == "with"} {
+            #item 8487
+            if {$n_with == 0} {
+                
+            } else {
+                #item 8523
+                set error_item [ lindex $node 1 ]
+                #item 8493
+                set error_msg \
+                	[ mc2 "Unexpected 'with' prologue." ]
+                break
+            }
+            #item 6207
+            set tree_len [ llength $tree ]
+            #item 62010001
+            set i 1
+            while { 1 } {
+                #item 62010002
+                if {$i < $tree_len} {
+                    
+                } else {
+                    break
+                }
+                #item 6208
+                set node [ lindex $tree $i ]
+                #item 6322
+                set type [ lindex $node 0 ]
+                #item 6203
+                if {$type == "with"} {
+                    
+                } else {
+                    break
+                }
+                #item 6209
+                lappend with_node [ lindex $node 1 ]
+                #item 6206
+                incr n_with
+                #item 62010003
+                incr i
+            }
+            #item 6210
+            set tree [ lremove_range $tree 1 $n_with ]
+        } else {
+            #item 84600002
+            if {($type == "is") || ($type == "ins_is")} {
+                
+            } else {
+                break
+            }
+            #item 8490
+            if {$n_is == 0} {
+                
+            } else {
+                #item 8524
+                set error_item [ lindex $node 1 ]
+                #item 8494
+                set error_msg \
+                	[ mc2 "Unexpected 'is' prologue." ]
+                break
+            }
+            #item 6164
+            set tree_len [ llength $tree ]
+            #item 61570001
+            set i 1
+            while { 1 } {
+                #item 61570002
+                if {$i < $tree_len} {
+                    
+                } else {
+                    break
+                }
+                #item 6165
+                set node [ lindex $tree $i ]
+                #item 6323
+                set type [ lindex $node 0 ]
+                #item 6159
+                if {$type == "is"
+|| $type == "ins_is"} {
+                    
+                } else {
+                    break
+                }
+                #item 6166
+                lappend is_node [ lindex $node 1 ]
+                #item 6162
+                incr n_is
+                #item 61570003
+                incr i
+            }
+            #item 6167
+            set tree [ lremove_range $tree 1 $n_is ]
+        }
+    }
+    #item 6154
+    return [ list $error_item $error_msg \
+    	$tree $is_node $with_node ]
+}
+
 proc parse_shelf { gdb item_id } {
     #item 7833
     set error_msg ""
@@ -3843,7 +3960,10 @@ proc parse_shelf { gdb item_id } {
                         } else {
                             #item 7850
                             set error_msg \
-                            	[ mc2 "Invalid shelf type." ]
+                            	[ mc2 "Unknown shelf type:" ]
+                            #item 8530
+                            append error_msg \
+                            	" $type"
                         }
                     }
                 }
@@ -3932,8 +4052,9 @@ proc preprocess_tokens { tokens } {
                             lappend result $tok
                         } else {
                             #item 35870005
-                            if {($text == "<" && $lahtext == "<") ||
-	($text == ">" && $lahtext == ">")} {
+                            if {($text == "<" && $lahtext == "<")
+	|| ($text == ">" && $lahtext == ">")
+	|| ($text == "<" && $lahtext == ">")} {
                                 #item 3886
                                 incr i
                                 set tok [ list "delim" $text ]
@@ -4682,120 +4803,6 @@ proc print_spec { db filename fhandle components header footer depth } {
     	$fhandle $footer
 }
 
-proc process_tree { tree } {
-    #item 8486
-    set error_item ""
-    set error_msg ""
-    #item 8456
-    set n_with 0
-    set with_node { seq }
-    #item 8459
-    set n_is 0
-    set is_node { seq }
-    while { 1 } {
-        #item 8454
-        set node [ lindex $tree 1 ]
-        #item 8455
-        set type [ lindex $node 0 ]
-        #item 84600001
-        if {$type == "with"} {
-            #item 8487
-            if {$n_with == 0} {
-                
-            } else {
-                #item 8523
-                set error_item [ lindex $node 1 ]
-                #item 8493
-                set error_msg \
-                	[ mc2 "Unexpected 'with' prologue." ]
-                break
-            }
-            #item 6207
-            set tree_len [ llength $tree ]
-            #item 62010001
-            set i 1
-            while { 1 } {
-                #item 62010002
-                if {$i < $tree_len} {
-                    
-                } else {
-                    break
-                }
-                #item 6208
-                set node [ lindex $tree $i ]
-                #item 6322
-                set type [ lindex $node 0 ]
-                #item 6203
-                if {$type == "with"} {
-                    
-                } else {
-                    break
-                }
-                #item 6209
-                lappend with_node [ lindex $node 1 ]
-                #item 6206
-                incr n_with
-                #item 62010003
-                incr i
-            }
-            #item 6210
-            set tree [ lremove_range $tree 1 $n_with ]
-        } else {
-            #item 84600002
-            if {($type == "is") || ($type == "ins_is")} {
-                
-            } else {
-                break
-            }
-            #item 8490
-            if {$n_is == 0} {
-                
-            } else {
-                #item 8524
-                set error_item [ lindex $node 1 ]
-                #item 8494
-                set error_msg \
-                	[ mc2 "Unexpected 'is' prologue." ]
-                break
-            }
-            #item 6164
-            set tree_len [ llength $tree ]
-            #item 61570001
-            set i 1
-            while { 1 } {
-                #item 61570002
-                if {$i < $tree_len} {
-                    
-                } else {
-                    break
-                }
-                #item 6165
-                set node [ lindex $tree $i ]
-                #item 6323
-                set type [ lindex $node 0 ]
-                #item 6159
-                if {$type == "is"
-|| $type == "ins_is"} {
-                    
-                } else {
-                    break
-                }
-                #item 6166
-                lappend is_node [ lindex $node 1 ]
-                #item 6162
-                incr n_is
-                #item 61570003
-                incr i
-            }
-            #item 6167
-            set tree [ lremove_range $tree 1 $n_is ]
-        }
-    }
-    #item 6154
-    return [ list $error_item $error_msg \
-    	$tree $is_node $with_node ]
-}
-
 proc put_credits { fhandle } {
     #item 2813
     set version [ version_string ]
@@ -5001,7 +5008,7 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     }
     #item 6152
     lassign \
-    [ process_tree $tree ] \
+    [ parse_prologue $tree ] \
     error_item error_msg tree is_node with_node
     #item 8475
     if {$error_item == ""} {
