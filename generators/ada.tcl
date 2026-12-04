@@ -1986,74 +1986,83 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
         if {[ llength $is_part ] == 0} {
             
         } else {
-            #item 8419
-            set view "partial"
-            #item 8431
-            set line $type
-            #item 8426
-            append line " $name"
-            #item 8424
-            if {[ llength $parameters ] == 0} {
-                
+            #item 9141
+            set partial [ lindex $is_part 1 ]
+            #item 9136
+            if {[ lindex $partial 0 ] == $type} {
+                #item 9140
+                set result [ list \
+                	$partial ]
             } else {
-                #item 8440
-                append line " \("
-                #item 8442
-                lappend result $line
-                #item 8443
-                print_parameter_list \
-                	result $parameters $indent
-                #item 8441
-                set line "\)"
-            }
-            #item 9132
-            if {$view == "full"} {
-                #item 8439
-                append line " is"
-                #item 7047
-                if {$abstract} {
-                    #item 5567
-                    append line " abstract"
-                }
-                #item 7094
-                append line [ handle_tagged_limited \
-                	$limit $tagtype ]
-                #item 6443
-                lappend result $line
-                #item 8193
-                if {[ is_null $body ]} {
+                #item 8419
+                set view "partial"
+                #item 8431
+                set line $type
+                #item 8426
+                append line " $name"
+                #item 8424
+                if {[ llength $parameters ] == 0} {
                     
                 } else {
-                    #item 6847
-                    lappend_indent result \
-                    	$body $indent
+                    #item 8440
+                    append line " \("
+                    #item 8442
+                    lappend result $line
+                    #item 8443
+                    print_parameter_list \
+                    	result $parameters $indent
+                    #item 8441
+                    set line "\)"
                 }
-            } else {
-                #item 8451
-                append line " is"
-                #item 5569
-                lappend result $line
-                #item 6771
-                lappend_indent result \
-                	$is_part $indent
-                #item 8092
-                if {$with_part == ""} {
-                    
+                #item 9132
+                if {$view == "full"} {
+                    #item 8439
+                    append line " is"
+                    #item 7047
+                    if {$abstract} {
+                        #item 5567
+                        append line " abstract"
+                    }
+                    #item 7094
+                    append line [ handle_tagged_limited \
+                    	$limit $tagtype ]
+                    #item 6443
+                    lappend result $line
+                    #item 8193
+                    if {[ is_null $body ]} {
+                        
+                    } else {
+                        #item 6847
+                        lappend_indent result \
+                        	$body $indent
+                    }
                 } else {
-                    #item 8095
-                    lappend result "with"
-                    #item 8096
+                    #item 8451
+                    append line " is"
+                    #item 5569
+                    lappend result $line
+                    #item 6771
                     lappend_indent result \
-                    	$with_part $indent
+                    	$is_part $indent
+                    #item 8092
+                    if {$with_part == ""} {
+                        
+                    } else {
+                        #item 8095
+                        lappend result "with"
+                        #item 8096
+                        lappend_indent result \
+                        	$with_part $indent
+                    }
                 }
-            }
-            #item 5596
-            add_last_char result ";"
-            #item 6456
-            if {$print_body} {
-                #item 5595
-                lappend_notempty \
-                	result $spec_footer
+                #item 5596
+                add_last_char result ";"
+                #item 6456
+                if {$print_body} {
+                    #item 5595
+                    lappend_notempty \
+                    	result $spec_footer
+                }
             }
         }
     }
@@ -4600,7 +4609,7 @@ proc print_node_core { texts node callbacks depth } {
                         	$texts $name_item ]
                     }
                     #item 6134
-                    if {[ lindex [ lindex $current 1 ] 0 ] == "when"} {
+                    if {[ nodetype [ lindex $current 1 ] ] == "when"} {
                         #item 6139
                         set when_node [ list "seq" [ lindex $current 1 ] ]
                         #item 6138
