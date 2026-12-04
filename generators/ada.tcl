@@ -1918,22 +1918,22 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
         set line $type
         #item 8426
         append line " $name"
-        #item 8436
+        #item 8424
+        if {[ llength $parameters ] == 0} {
+            
+        } else {
+            #item 8440
+            append line " \("
+            #item 8442
+            lappend result $line
+            #item 8443
+            print_parameter_list \
+            	result $parameters $indent
+            #item 8441
+            set line "\)"
+        }
+        #item 9132
         if {$view == "full"} {
-            #item 8424
-            if {[ llength $parameters ] == 0} {
-                
-            } else {
-                #item 8440
-                append line " \("
-                #item 8442
-                lappend result $line
-                #item 8443
-                print_parameter_list \
-                	result $parameters $indent
-                #item 8441
-                set line "\)"
-            }
             #item 8439
             append line " is"
             #item 7047
@@ -1992,22 +1992,22 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
             set line $type
             #item 8426
             append line " $name"
-            #item 8436
+            #item 8424
+            if {[ llength $parameters ] == 0} {
+                
+            } else {
+                #item 8440
+                append line " \("
+                #item 8442
+                lappend result $line
+                #item 8443
+                print_parameter_list \
+                	result $parameters $indent
+                #item 8441
+                set line "\)"
+            }
+            #item 9132
             if {$view == "full"} {
-                #item 8424
-                if {[ llength $parameters ] == 0} {
-                    
-                } else {
-                    #item 8440
-                    append line " \("
-                    #item 8442
-                    lappend result $line
-                    #item 8443
-                    print_parameter_list \
-                    	result $parameters $indent
-                    #item 8441
-                    set line "\)"
-                }
                 #item 8439
                 append line " is"
                 #item 7047
