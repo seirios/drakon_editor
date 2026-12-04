@@ -1372,7 +1372,8 @@ proc lup { move_data } {
 	state reset
 
 	if { $drag_item != "" && ! $g_inside } {
-		switch_to_item $drag_item 1
+		center_on $drag_item 0.3
+		save_view
 	}
 }
 
