@@ -3041,6 +3041,233 @@ proc init_unit { unit filename } {
     return [ join $result "\n" ]
 }
 
+proc inspect_tree { node name depth print } {
+    #item 8924
+    set result ""
+    #item 8925
+    set indent [ gen::make_indent $depth ]
+    set next_depth [ expr { $depth + 1 } ]
+    #item 9005
+    if {$print && $name != ""} {
+        #item 8962
+        lappend result "${indent}$name"
+    }
+    #item 8862
+    set length [ llength $node ]
+    #item 88640001
+    set i 1
+    while { 1 } {
+        #item 88640002
+        if {$i < $length} {
+            
+        } else {
+            break
+        }
+        #item 8866
+        set current [ lindex $node $i ]
+        #item 8959
+        set type [ nodetype $current ]
+        #item 9126
+        if {$print} {
+            #item 8960
+            set line "${indent}$type"
+        }
+        #item 88690001
+        if {$type == "action"} {
+            #item 9099
+            if {$print} {
+                #item 8961
+                lappend result "$line: $current"
+            }
+        } else {
+            #item 88690002
+            if {$type == "if"} {
+                #item 8880
+                set cond_item [ lindex $current 1 ]
+                set then_node [ lindex $current 3 ]
+                set else_node [ lindex $current 2 ]
+                #item 8881
+                set then [ inspect_tree $then_node \
+                	"then" $next_depth $print ]
+                #item 8882
+                if {$else_node == "seq"} {
+                    #item 9098
+                    set else {}
+                } else {
+                    #item 8894
+                    set else [ inspect_tree $else_node \
+                    	"else" $next_depth $print ]
+                }
+                #item 9101
+                if {$print} {
+                    #item 8964
+                    lappend result "$line: $cond_item"
+                    #item 8966
+                    set result [ concat $result $then $else ]
+                }
+            } else {
+                #item 88690003
+                if {$type == "loop"} {
+                    #item 8897
+                    set name_node [ lindex $current 1 ]
+                    set name_item [ lindex $name_node 1 ]
+                    #item 8920
+                    set current [ lremove $current 1 ]
+                    #item 8917
+                    if {[ nodetype [ lindex $current 1 ] ] == "when"} {
+                        #item 8922
+                        set when_node [ list "seq" [ lindex $current 1 ] ]
+                        #item 8921
+                        set current [ lremove $current 1 ]
+                        #item 8923
+                        set when [ inspect_tree $when_node \
+                        	"" $depth $print ]
+                    } else {
+                        #item 9097
+                        set when {}
+                    }
+                    #item 8879
+                    set body [ inspect_tree $current \
+                    	"" $next_depth $print ]
+                    #item 9103
+                    if {$print} {
+                        #item 8967
+                        lappend result "$line: $name_node"
+                        #item 8898
+                        set result [ concat $result $when $body ]
+                    }
+                } else {
+                    #item 88690004
+                    if {($type == "exceptions") || ($type == "selection")} {
+                        #item 9055
+                        set var_item [ lindex $current 1 ]
+                        set cases [ lindex $current 2 ]
+                        #item 9056
+                        set body [ inspect_tree $cases \
+                        	"" $next_depth $print ]
+                        #item 9105
+                        if {$print} {
+                            #item 9059
+                            lappend result "$line: $var_item"
+                            #item 9057
+                            set result [ concat $result $body ]
+                        }
+                    } else {
+                        #item 88690006
+                        if {$type == "case"} {
+                            #item 9049
+                            set cond_item [ lindex $current 1 ]
+                            set actions [ lindex $current 2 ]
+                            #item 9051
+                            set body [ inspect_tree $actions \
+                            	"" $next_depth $print ]
+                            #item 9107
+                            if {$print} {
+                                #item 9058
+                                lappend result "$line: $cond_item"
+                                #item 9052
+                                set result [ concat $result $body ]
+                            }
+                        } else {
+                            #item 88690007
+                            if {$type == "block"} {
+                                #item 9063
+                                set id [ lindex $current 1 ]
+                                #item 9068
+                                set n 0
+                                while { 1 } {
+                                    #item 9064
+                                    set inext [ expr { $i + 1 } ]
+                                    set next [ lindex $node $inext ]
+                                    set tnext [ nodetype $next ]
+                                    #item 9065
+                                    if {$tnext == "declare"
+|| $tnext == "ins_declare"} {
+                                        
+                                    } else {
+                                        break
+                                    }
+                                    #item 9070
+                                    set id [ lindex $next 1 ]
+                                    #item 9071
+                                    incr n
+                                    #item 9069
+                                    set i $inext
+                                    set current $next
+                                }
+                                #item 9109
+                                if {$print} {
+                                    #item 9075
+                                    lappend result "$line: $id"
+                                    #item 9073
+                                    if {$n == 0} {
+                                        
+                                    } else {
+                                        #item 9072
+                                        lappend result "declare: $id"
+                                    }
+                                }
+                            } else {
+                                #item 88690008
+                                if {$type == "break"} {
+                                    #item 9111
+                                    if {$print} {
+                                        #item 9081
+                                        lappend result $line
+                                    }
+                                } else {
+                                    #item 88690009
+                                    if {$type == "exit"} {
+                                        #item 9084
+                                        set cond_item [ lindex $current 1 ]
+                                        set negate [ lindex $current 2 ]
+                                        #item 9113
+                                        if {$print} {
+                                            #item 9085
+                                            lappend result "$line: $cond_item $negate"
+                                        }
+                                    } else {
+                                        #item 88690010
+                                        if {(((((((((($type == "with") || ($type == "end")) || ($type == "record")) || ($type == "return")) || ($type == "ins_body")) || ($type == "label")) || ($type == "for")) || ($type == "when")) || ($type == "exception")) || ($type == "agg_paren")) || ($type == "agg_brack")} {
+                                            #item 8901
+                                            set id [ lindex $current 1 ]
+                                            #item 9115
+                                            if {$print} {
+                                                #item 8973
+                                                lappend result "$line: $id"
+                                            }
+                                        } else {
+                                            #item 9023
+                                            set id [ lindex $current 1 ]
+                                            #item 9117
+                                            if {$print} {
+                                                #item 9042
+                                                lappend result "$line: $id"
+                                            } else {
+                                                #item 9120
+                                                set result $id
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        #item 88640003
+        incr i
+    }
+    #item 9011
+    if {$print && $result == ""} {
+        #item 9014
+        set result [ list "${indent}null" ]
+    }
+    #item 8863
+    return $result
+}
+
 proc is_empty_body { components header footer } {
     #item 4034
     if {($header == "") && ($footer == "")} {
@@ -3370,337 +3597,6 @@ proc p.if_block_end { output depth } {
 proc p.indentation { } {
     #item 2846
     return "   "
-}
-
-proc p.inspect_tree { node name depth } {
-    #item 8651
-    set result {}
-    #item 8654
-    set indent [ gen::make_indent $depth ]
-    set next_depth [ expr { $depth + 1 } ]
-    #item 8796
-    if {$name == ""} {
-        
-    } else {
-        #item 8748
-        lappend result "${indent}$name"
-    }
-    #item 8540
-    set length [ llength $node ]
-    #item 85460001
-    set i 1
-    while { 1 } {
-        #item 85460002
-        if {$i < $length} {
-            
-        } else {
-            break
-        }
-        #item 8548
-        set current [ lindex $node $i ]
-        #item 8745
-        set type [ nodetype $current ]
-        #item 8746
-        set line "${indent}$type"
-        #item 85510001
-        if {$type == "action"} {
-            #item 8744
-            append line ": $current"
-            #item 8747
-            lappend result $line
-        } else {
-            #item 85510002
-            if {$type == "if"} {
-                #item 8562
-                set cond_item [ lindex $current 1 ]
-                set then_node [ lindex $current 3 ]
-                set else_node [ lindex $current 2 ]
-                #item 8749
-                append line ": $cond_item"
-                #item 8750
-                lappend result $line
-                #item 8564
-                set then [ p.inspect_tree \
-                	$then_node "then" $next_depth ]
-                #item 8751
-                set result [ concat $result $then ]
-                #item 8565
-                if {$else_node == "seq"} {
-                    
-                } else {
-                    #item 8585
-                    set else [ p.inspect_tree \
-                    	$else_node "else" $next_depth ]
-                    #item 8752
-                    set result [ concat $result $else ]
-                }
-            } else {
-                #item 85510003
-                if {$type == "loop"} {
-                    #item 8753
-                    lappend result $line
-                    #item 8591
-                    set name_node [ lindex $current 1 ]
-                    set name_item [ lindex $name_node 1 ]
-                    #item 8646
-                    set current [ lremove $current 1 ]
-                    #item 8643
-                    if {[ lindex [ lindex $current 1 ] 0 ] == "when"} {
-                        #item 8648
-                        set when_node [ list "seq" [ lindex $current 1 ] ]
-                        #item 8650
-                        set when [ p.inspect_tree \
-                        	$when_node "" $depth ]
-                        #item 8754
-                        set result [ concat $result $when ]
-                        #item 8647
-                        set current [ lremove $current 1 ]
-                    }
-                    #item 8561
-                    set body [ p.inspect_tree \
-                    	$current "" $next_depth ]
-                    #item 8598
-                    set result [ concat $result $body ]
-                } else {
-                    #item 85510004
-                    if {$type == "exit"} {
-                        #item 8569
-                        set cond_item [ lindex $current 1 ]
-                        set negate [ lindex $current 2 ]
-                        #item 8757
-                        append line ": $cond_item $negate"
-                        #item 8756
-                        lappend result $line
-                    } else {
-                        #item 85510005
-                        if {$type == "break"} {
-                            #item 8755
-                            lappend result $line
-                        } else {
-                            #item 85510006
-                            if {$type == "with"} {
-                                #item 8610
-                                set id [ lindex $current 1 ]
-                                #item 8758
-                                append line ": $id"
-                                #item 8759
-                                lappend result $line
-                            } else {
-                                #item 85510007
-                                if {$type == "is"} {
-                                    #item 8808
-                                    set id [ lindex $current 1 ]
-                                    #item 8809
-                                    append line ": $id"
-                                    #item 8810
-                                    lappend result $line
-                                } else {
-                                    #item 85510008
-                                    if {$type == "end"} {
-                                        #item 8613
-                                        set id [ lindex $current 1 ]
-                                        #item 8760
-                                        append line ": $id"
-                                        #item 8761
-                                        lappend result $line
-                                    } else {
-                                        #item 85510009
-                                        if {$type == "record"} {
-                                            #item 8623
-                                            set id [ lindex $current 1 ]
-                                            #item 8762
-                                            append line ": $id"
-                                            #item 8763
-                                            lappend result $line
-                                        } else {
-                                            #item 85510010
-                                            if {$type == "return"} {
-                                                #item 8633
-                                                set id [ lindex $current 1 ]
-                                                #item 8764
-                                                append line ": $id"
-                                                #item 8765
-                                                lappend result $line
-                                            } else {
-                                                #item 85510011
-                                                if {$type == "block"} {
-                                                    #item 8636
-                                                    set id [ lindex $current 1 ]
-                                                    #item 8801
-                                                    append line ": $id"
-                                                    #item 8767
-                                                    lappend result $line
-                                                    #item 8681
-                                                    set n 0
-                                                    while { 1 } {
-                                                        #item 8676
-                                                        set inext [ expr { $i + 1 } ]
-                                                        set next [ lindex $node $inext ]
-                                                        set tnext [ nodetype $next ]
-                                                        #item 8678
-                                                        if {$tnext == "declare"
-|| $tnext == "ins_declare"} {
-                                                            
-                                                        } else {
-                                                            break
-                                                        }
-                                                        #item 8725
-                                                        set id [ lindex $next 1 ]
-                                                        #item 8726
-                                                        incr n
-                                                        #item 8682
-                                                        set i $inext
-                                                        set current $next
-                                                    }
-                                                    #item 8799
-                                                    if {$n == 0} {
-                                                        
-                                                    } else {
-                                                        #item 8766
-                                                        lappend result "declare: $id"
-                                                    }
-                                                } else {
-                                                    #item 85510012
-                                                    if {$type == "ins_body"} {
-                                                        #item 8721
-                                                        set id [ lindex $current 1 ]
-                                                        #item 8768
-                                                        append line ": $id"
-                                                        #item 8769
-                                                        lappend result $line
-                                                    } else {
-                                                        #item 85510013
-                                                        if {$type == "label"} {
-                                                            #item 8731
-                                                            set id [ lindex $current 1 ]
-                                                            #item 8770
-                                                            append line ": $id"
-                                                            #item 8771
-                                                            lappend result $line
-                                                        } else {
-                                                            #item 85510014
-                                                            if {$type == "for"} {
-                                                                #item 8694
-                                                                set id [ lindex $current 1 ]
-                                                                #item 8772
-                                                                append line ": $id"
-                                                                #item 8773
-                                                                lappend result $line
-                                                            } else {
-                                                                #item 85510015
-                                                                if {$type == "when"} {
-                                                                    #item 8640
-                                                                    set id [ lindex $current 1 ]
-                                                                    #item 8774
-                                                                    append line ": $id"
-                                                                    #item 8775
-                                                                    lappend result $line
-                                                                } else {
-                                                                    #item 85510016
-                                                                    if {$type == "exception"} {
-                                                                        #item 8671
-                                                                        set id [ lindex $current 1 ]
-                                                                        #item 8776
-                                                                        append line ": $id"
-                                                                        #item 8777
-                                                                        lappend result $line
-                                                                    } else {
-                                                                        #item 85510017
-                                                                        if {$type == "exceptions"} {
-                                                                            #item 8660
-                                                                            set var_item [ lindex $current 1 ]
-                                                                            set cases [ lindex $current 2 ]
-                                                                            #item 8786
-                                                                            append line ": $var_item"
-                                                                            #item 8787
-                                                                            lappend result $line
-                                                                            #item 8664
-                                                                            set body [ p.inspect_tree \
-                                                                            	$cases "" $next_depth ]
-                                                                            #item 8665
-                                                                            set result [ concat $result $body ]
-                                                                        } else {
-                                                                            #item 85510018
-                                                                            if {$type == "selection"} {
-                                                                                #item 8571
-                                                                                set var_item [ lindex $current 1 ]
-                                                                                set cases [ lindex $current 2 ]
-                                                                                #item 8784
-                                                                                append line ": $var_item"
-                                                                                #item 8785
-                                                                                lappend result $line
-                                                                                #item 8575
-                                                                                set body [ p.inspect_tree \
-                                                                                	$cases "" $next_depth ]
-                                                                                #item 8582
-                                                                                set result [ concat $result $body ]
-                                                                            } else {
-                                                                                #item 85510019
-                                                                                if {$type == "case"} {
-                                                                                    #item 8578
-                                                                                    set cond_item [ lindex $current 1 ]
-                                                                                    set actions [ lindex $current 2 ]
-                                                                                    #item 8782
-                                                                                    append line ": $cond_item"
-                                                                                    #item 8783
-                                                                                    lappend result $line
-                                                                                    #item 8583
-                                                                                    set body [ p.inspect_tree \
-                                                                                    	$actions "" $next_depth ]
-                                                                                    #item 8584
-                                                                                    set result [ concat $result $body ]
-                                                                                } else {
-                                                                                    #item 85510020
-                                                                                    if {$type == "agg_paren"} {
-                                                                                        #item 8701
-                                                                                        set id [ lindex $current 1 ]
-                                                                                        #item 8778
-                                                                                        append line ": $id"
-                                                                                        #item 8779
-                                                                                        lappend result $line
-                                                                                    } else {
-                                                                                        #item 85510021
-                                                                                        if {$type == "agg_brack"} {
-                                                                                            #item 8706
-                                                                                            set id [ lindex $current 1 ]
-                                                                                            #item 8780
-                                                                                            append line ": $id"
-                                                                                            #item 8781
-                                                                                            lappend result $line
-                                                                                        } else {
-                                                                                            #item 8794
-                                                                                            lappend result $line
-                                                                                        }
-                                                                                    }
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        #item 85460003
-        incr i
-    }
-    #item 8802
-    if {$result == ""} {
-        #item 8805
-        set result [ list "${indent}null" ]
-    }
-    #item 8541
-    return $result
 }
 
 proc p.keywords { } {
@@ -4398,6 +4294,19 @@ proc preprocess_tree { tree } {
             if {($type == "is") || ($type == "ins_is")} {
                 
             } else {
+                #item 9121
+                set print 0
+                #item 8533
+                set error_item [ inspect_tree \
+                	$tree "" 0 $print ]
+                #item 9122
+                if {$error_item == ""} {
+                    
+                } else {
+                    #item 9125
+                    set error_msg \
+                    	[ mc2 "Invalid item." ]
+                }
                 break
             }
             #item 8490
@@ -4694,11 +4603,11 @@ proc print_node_core { texts node callbacks depth } {
                     if {[ lindex [ lindex $current 1 ] 0 ] == "when"} {
                         #item 6139
                         set when_node [ list "seq" [ lindex $current 1 ] ]
+                        #item 6138
+                        set current [ lremove $current 1 ]
                         #item 6141
                         set when [ print_node_core \
                         	$texts $when_node $callbacks $depth ]
-                        #item 6138
-                        set current [ lremove $current 1 ]
                     } else {
                         #item 6140
                         set when ""
