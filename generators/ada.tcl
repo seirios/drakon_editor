@@ -2036,7 +2036,7 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
             #item 9141
             set partial [ lindex $is_part 1 ]
             #item 9136
-            if {[ lindex $partial 0 ] == $type} {
+            if {[ lindex $partial 0 ] == "type"} {
                 #item 9140
                 set result [ list \
                 	$partial ]
@@ -5438,43 +5438,55 @@ proc valid_component { component } {
                     	[ mc2 "Inconsistent return." ]
                     #item 8402
                     return 0
-                    #item 8388
-                    set g_errmsg \
-                    	[ mc2 "Unexpected 'with' prologue." ]
-                    #item 8387
-                    return 0
                     #item 8383
                     set g_errmsg \
                     	[ mc2 "Unexpected 'is' prologue." ]
                     #item 8382
                     return 0
+                    #item 8388
+                    set g_errmsg \
+                    	[ mc2 "Unexpected 'with' prologue." ]
+                    #item 8387
+                    return 0
                 } else {
                     #item 8380
                     if {$props(placement) == "private"} {
-                        
-                    } else {
-                        #item 8386
-                        if {$with_part == ""} {
-                            #item 8384
-                            if {$is_part == ""} {
+                        #item 9189
+                        if {$is_part == ""} {
+                            #item 8386
+                            if {$with_part == ""} {
                                 
                             } else {
-                                #item 8383
+                                #item 8388
                                 set g_errmsg \
-                                	[ mc2 "Unexpected 'is' prologue." ]
-                                #item 8382
+                                	[ mc2 "Unexpected 'with' prologue." ]
+                                #item 8387
+                                return 0
+                            }
+                        }
+                    } else {
+                        #item 8384
+                        if {$is_part == ""} {
+                            #item 8386
+                            if {$with_part == ""} {
+                                
+                            } else {
+                                #item 8388
+                                set g_errmsg \
+                                	[ mc2 "Unexpected 'with' prologue." ]
+                                #item 8387
                                 return 0
                             }
                         } else {
-                            #item 8388
-                            set g_errmsg \
-                            	[ mc2 "Unexpected 'with' prologue." ]
-                            #item 8387
-                            return 0
                             #item 8383
                             set g_errmsg \
                             	[ mc2 "Unexpected 'is' prologue." ]
                             #item 8382
+                            return 0
+                            #item 8388
+                            set g_errmsg \
+                            	[ mc2 "Unexpected 'with' prologue." ]
+                            #item 8387
                             return 0
                         }
                     }
@@ -5541,30 +5553,42 @@ proc valid_component { component } {
             if {$_sw91740000_ == "type"} {
                 #item 8359
                 if {$props(placement) == "private"} {
-                    
-                } else {
-                    #item 8376
-                    if {$with_part == ""} {
-                        #item 8374
-                        if {$is_part == ""} {
+                    #item 9188
+                    if {$is_part == ""} {
+                        #item 8376
+                        if {$with_part == ""} {
                             
                         } else {
-                            #item 8499
+                            #item 8496
                             set g_errmsg \
-                            	[ mc2 "Unexpected 'is' prologue." ]
-                            #item 8361
+                            	[ mc2 "Unexpected 'with' prologue." ]
+                            #item 8377
+                            return 0
+                        }
+                    }
+                } else {
+                    #item 8374
+                    if {$is_part == ""} {
+                        #item 8376
+                        if {$with_part == ""} {
+                            
+                        } else {
+                            #item 8496
+                            set g_errmsg \
+                            	[ mc2 "Unexpected 'with' prologue." ]
+                            #item 8377
                             return 0
                         }
                     } else {
-                        #item 8496
-                        set g_errmsg \
-                        	[ mc2 "Unexpected 'with' prologue." ]
-                        #item 8377
-                        return 0
                         #item 8499
                         set g_errmsg \
                         	[ mc2 "Unexpected 'is' prologue." ]
                         #item 8361
+                        return 0
+                        #item 8496
+                        set g_errmsg \
+                        	[ mc2 "Unexpected 'with' prologue." ]
+                        #item 8377
                         return 0
                     }
                 }
@@ -5576,28 +5600,28 @@ proc valid_component { component } {
                     #item 91740003
                     error "Unexpected switch value: $_sw91740000_"
                 }
-                #item 9184
-                if {$with_part == ""} {
-                    #item 9182
-                    if {$is_part == ""} {
+                #item 9182
+                if {$is_part == ""} {
+                    #item 9184
+                    if {$with_part == ""} {
                         
                     } else {
-                        #item 9187
+                        #item 9186
                         set g_errmsg \
-                        	[ mc2 "Unexpected 'is' prologue." ]
-                        #item 9181
+                        	[ mc2 "Unexpected 'with' prologue." ]
+                        #item 9185
                         return 0
                     }
                 } else {
-                    #item 9186
-                    set g_errmsg \
-                    	[ mc2 "Unexpected 'with' prologue." ]
-                    #item 9185
-                    return 0
                     #item 9187
                     set g_errmsg \
                     	[ mc2 "Unexpected 'is' prologue." ]
                     #item 9181
+                    return 0
+                    #item 9186
+                    set g_errmsg \
+                    	[ mc2 "Unexpected 'with' prologue." ]
+                    #item 9185
                     return 0
                 }
             }
