@@ -1387,14 +1387,14 @@ proc gen_block { db item_id type } {
         set text [ get_node_text $db $item_id ]
         #item 9151
         set type [ lindex $text 0 ]
-        #item 7701
+        #item 92130001
         if {$type == "return"} {
             #item 7718
             set text [ lrange $text 1 end ]
             #item 7719
             set_node_text $db $item_id $text
             #item 7700
-            set result [ list "return" $item_id ]
+            set result [ list $type $item_id ]
             #item 7891
             set block_nesting 0
             #item 7767
@@ -1434,11 +1434,10 @@ $block_nesting == 0} {
                 }
             }
         } else {
-            #item 9144
+            #item 92130002
             if {$type == "record"} {
                 #item 9150
-                set result [ list \
-                	"recordblock" $item_id ]
+                set result [ list $type $item_id ]
                 #item 7891
                 set block_nesting 0
                 #item 7767
@@ -2587,8 +2586,8 @@ proc glue_special { gdb diagram_id } {
     	select vertex_id
     	from vertices
     	where diagram_id = :diagram_id
-    	and type in ('when', 'agg_paren',
-    		'agg_brack', 'record',
+    	and type in ('when',
+    		'agg_paren', 'agg_brack',
     		'exception', 'declare',
     		'with', 'is')
     } ]
@@ -2619,35 +2618,29 @@ proc glue_special { gdb diagram_id } {
                         set commentator gen_ada::blank
                     } else {
                         #item 50170004
-                        if {$type == "record"} {
-                            #item 5026
+                        if {$type == "exception"} {
+                            #item 6316
                             set line_end ""
                         } else {
                             #item 50170005
-                            if {$type == "exception"} {
-                                #item 6316
+                            if {$type == "declare"} {
+                                #item 5027
                                 set line_end ""
                             } else {
                                 #item 50170006
-                                if {$type == "declare"} {
-                                    #item 5027
-                                    set line_end ""
+                                if {$type == "with"} {
+                                    #item 6266
+                                    set line_end ","
                                 } else {
                                     #item 50170007
-                                    if {$type == "with"} {
-                                        #item 6266
-                                        set line_end ","
+                                    if {$type == "is"} {
+                                        
                                     } else {
                                         #item 50170008
-                                        if {$type == "is"} {
-                                            
-                                        } else {
-                                            #item 50170009
-                                            error "Unexpected switch value: $type"
-                                        }
-                                        #item 6319
-                                        set line_end ""
+                                        error "Unexpected switch value: $type"
                                     }
+                                    #item 6319
+                                    set line_end ""
                                 }
                             }
                         }
@@ -3284,7 +3277,7 @@ proc inspect_tree { node name depth print } {
                                         }
                                     } else {
                                         #item 88690010
-                                        if {((((((((((($type == "with") || ($type == "end")) || ($type == "record")) || ($type == "recordblock")) || ($type == "return")) || ($type == "ins_body")) || ($type == "label")) || ($type == "for")) || ($type == "when")) || ($type == "exception")) || ($type == "agg_paren")) || ($type == "agg_brack")} {
+                                        if {(((((((((($type == "with") || ($type == "end")) || ($type == "record")) || ($type == "return")) || ($type == "ins_body")) || ($type == "label")) || ($type == "for")) || ($type == "when")) || ($type == "exception")) || ($type == "agg_paren")) || ($type == "agg_brack")} {
                                             #item 8901
                                             set id [ lindex $current 1 ]
                                             #item 9115
@@ -4156,7 +4149,7 @@ proc parse_shelf { gdb item_id } {
                         set text $primary
                     } else {
                         #item 78510004
-                        if {(((((($type == "declare") || ($type == "for")) || ($type == "when")) || ($type == "record")) || ($type == "exception")) || ($type == "with")) || ($type == "is")} {
+                        if {((((($type == "for") || ($type == "when")) || ($type == "exception")) || ($type == "declare")) || ($type == "with")) || ($type == "is")} {
                             #item 7870
                             if {$primary == ""} {
                                 #item 7872
@@ -4726,19 +4719,24 @@ proc print_node_core { texts node callbacks depth } {
                                     #item 6066
                                     set end_text [ gen::get_text_lines \
                                     	$texts $id ]
-                                    #item 6064
-                                    if {$end_text == ""} {
-                                        #item 6065
-                                        set loopname ""
+                                    #item 92010001
+                                    if {$end_text == "record"} {
+                                        #item 9212
+                                        set loopname " $end_text"
                                     } else {
-                                        #item 6063
-                                        set loopname [ lindex $end_text 0 ]
-                                        set loopname " $loopname"
+                                        #item 92010002
+                                        if {$end_text == ""} {
+                                            #item 6065
+                                            set loopname ";"
+                                        } else {
+                                            #item 9211
+                                            set loopname " $end_text;"
+                                        }
                                     }
                                     #item 6121
                                     decrease_indent indent depth next_depth
                                     #item 6062
-                                    lappend result "${indent}end${loopname};"
+                                    lappend result "${indent}end${loopname}"
                                 } else {
                                     #item 59660008
                                     if {$_sw59660000_ == "return"} {
@@ -4761,261 +4759,228 @@ proc print_node_core { texts node callbacks depth } {
                                     } else {
                                         #item 59660009
                                         if {$_sw59660000_ == "record"} {
-                                            #item 6080
+                                            #item 9169
                                             set id [ lindex $current 1 ]
-                                            #item 6369
+                                            #item 9170
                                             set comment [ commentator "Item $id" ]
-                                            #item 6269
-                                            set lines [ get_text_lines \
-                                            	$id $texts $tab_convert ]
-                                            #item 6092
-                                            set first [ lindex $lines 0 ]
-                                            #item 6088
-                                            if {$first == "null"} {
-                                                #item 6371
-                                                lappend result "${indent}$comment"
-                                                #item 6091
-                                                lappend result "${indent}null record"
-                                            } else {
-                                                #item 6370
-                                                lprepend lines $comment
-                                                #item 6082
-                                                lappend result "${indent}record"
-                                                #item 6085
-                                                increase_indent indent depth next_depth
-                                                #item 6384
-                                                lappend_indent result $lines $indent
-                                                #item 6259
-                                                decrease_indent indent depth next_depth
-                                                #item 6087
-                                                lappend result "${indent}end record"
-                                            }
+                                            #item 9171
+                                            lappend result "${indent}$comment"
+                                            #item 9168
+                                            lappend result "${indent}record"
+                                            #item 9167
+                                            increase_indent indent depth next_depth
                                         } else {
                                             #item 59660010
-                                            if {$_sw59660000_ == "recordblock"} {
-                                                #item 9169
+                                            if {$_sw59660000_ == "block"} {
+                                                #item 6119
                                                 set id [ lindex $current 1 ]
-                                                #item 9170
-                                                set comment [ commentator "Item $id" ]
-                                                #item 9171
-                                                lappend result "${indent}$comment"
-                                                #item 9168
-                                                lappend result "${indent}record"
-                                                #item 9167
+                                                #item 7725
+                                                set name [ gen::get_text_lines \
+                                                	$texts $id ]
+                                                #item 6366
+                                                set declare_lines {}
+                                                while { 1 } {
+                                                    #item 6349
+                                                    set inext [ expr { $i + 1 } ]
+                                                    set next [ lindex $node $inext ]
+                                                    set tnext [ nodetype $next ]
+                                                    #item 6363
+                                                    if {$tnext == "declare"
+|| $tnext == "ins_declare"} {
+                                                        
+                                                    } else {
+                                                        break
+                                                    }
+                                                    #item 7730
+                                                    set id [ lindex $next 1 ]
+                                                    #item 6992
+                                                    set lines [ get_text_lines \
+                                                    	$id $texts $tab_convert ]
+                                                    #item 6320
+                                                    set comment [ commentator "Item $id" ]
+                                                    lprepend lines $comment
+                                                    #item 7731
+                                                    set declare_lines [ concat \
+                                                    	$declare_lines $lines ]
+                                                    #item 6368
+                                                    set i $inext
+                                                    set current $next
+                                                }
+                                                #item 7752
+                                                set lines [ block_lines \
+                                                	$name $declare_lines $depth ]
+                                                #item 7754
+                                                set result [ concat $result $lines ]
+                                                #item 6288
                                                 increase_indent indent depth next_depth
                                             } else {
                                                 #item 59660011
-                                                if {$_sw59660000_ == "block"} {
-                                                    #item 6119
+                                                if {$_sw59660000_ == "ins_body"} {
+                                                    #item 7034
                                                     set id [ lindex $current 1 ]
-                                                    #item 7725
-                                                    set name [ gen::get_text_lines \
-                                                    	$texts $id ]
-                                                    #item 6366
-                                                    set declare_lines {}
-                                                    while { 1 } {
-                                                        #item 6349
-                                                        set inext [ expr { $i + 1 } ]
-                                                        set next [ lindex $node $inext ]
-                                                        set tnext [ nodetype $next ]
-                                                        #item 6363
-                                                        if {$tnext == "declare"
-|| $tnext == "ins_declare"} {
-                                                            
-                                                        } else {
-                                                            break
-                                                        }
-                                                        #item 7730
-                                                        set id [ lindex $next 1 ]
-                                                        #item 6992
-                                                        set lines [ get_text_lines \
-                                                        	$id $texts $tab_convert ]
-                                                        #item 6320
-                                                        set comment [ commentator "Item $id" ]
-                                                        lprepend lines $comment
-                                                        #item 7731
-                                                        set declare_lines [ concat \
-                                                        	$declare_lines $lines ]
-                                                        #item 6368
-                                                        set i $inext
-                                                        set current $next
-                                                    }
-                                                    #item 7752
-                                                    set lines [ block_lines \
-                                                    	$name $declare_lines $depth ]
-                                                    #item 7754
-                                                    set result [ concat $result $lines ]
-                                                    #item 6288
-                                                    increase_indent indent depth next_depth
+                                                    #item 7035
+                                                    set lines [ get_text_lines \
+                                                    	$id $texts $tab_convert ]
+                                                    #item 7036
+                                                    lappend_indent result $lines $indent
                                                 } else {
                                                     #item 59660012
-                                                    if {$_sw59660000_ == "ins_body"} {
-                                                        #item 7034
+                                                    if {$_sw59660000_ == "label"} {
+                                                        #item 7886
                                                         set id [ lindex $current 1 ]
-                                                        #item 7035
-                                                        set lines [ get_text_lines \
-                                                        	$id $texts $tab_convert ]
-                                                        #item 7036
-                                                        lappend_indent result $lines $indent
+                                                        #item 7887
+                                                        set label [ gen::get_text_lines \
+                                                        	$texts $id ]
+                                                        #item 7889
+                                                        set comment [ commentator "Item $id" ]
+                                                        #item 7890
+                                                        lappend result "${indent}$comment"
+                                                        #item 7888
+                                                        lappend result "${indent}<<$label>>"
                                                     } else {
                                                         #item 59660013
-                                                        if {$_sw59660000_ == "label"} {
-                                                            #item 7886
+                                                        if {$_sw59660000_ == "for"} {
+                                                            #item 6856
                                                             set id [ lindex $current 1 ]
-                                                            #item 7887
-                                                            set label [ gen::get_text_lines \
-                                                            	$texts $id ]
-                                                            #item 7889
+                                                            #item 6993
+                                                            set lines [ get_text_lines \
+                                                            	$id $texts $tab_convert ]
+                                                            #item 6859
+                                                            set lines [ indent_group \
+                                                            	$lines "for" $depth "" ]
+                                                            #item 6861
                                                             set comment [ commentator "Item $id" ]
-                                                            #item 7890
-                                                            lappend result "${indent}$comment"
-                                                            #item 7888
-                                                            lappend result "${indent}<<$label>>"
+                                                            lprepend lines $comment
+                                                            #item 6862
+                                                            add_last_char result ";"
+                                                            #item 6860
+                                                            lappend_indent result $lines "#"
                                                         } else {
                                                             #item 59660014
-                                                            if {$_sw59660000_ == "for"} {
-                                                                #item 6856
+                                                            if {$_sw59660000_ == "when"} {
+                                                                #item 6124
                                                                 set id [ lindex $current 1 ]
-                                                                #item 6993
+                                                                #item 6994
                                                                 set lines [ get_text_lines \
                                                                 	$id $texts $tab_convert ]
-                                                                #item 6859
+                                                                #item 6131
                                                                 set lines [ indent_group \
-                                                                	$lines "for" $depth "" ]
-                                                                #item 6861
-                                                                set comment [ commentator "Item $id" ]
-                                                                lprepend lines $comment
-                                                                #item 6862
-                                                                add_last_char result ";"
-                                                                #item 6860
-                                                                lappend_indent result $lines "#"
+                                                                	$lines "when" $next_depth "" ]
+                                                                #item 6133
+                                                                set result [ concat $result $lines ]
                                                             } else {
                                                                 #item 59660015
-                                                                if {$_sw59660000_ == "when"} {
-                                                                    #item 6124
+                                                                if {$_sw59660000_ == "exception"} {
+                                                                    #item 6300
                                                                     set id [ lindex $current 1 ]
-                                                                    #item 6994
+                                                                    #item 6995
                                                                     set lines [ get_text_lines \
                                                                     	$id $texts $tab_convert ]
-                                                                    #item 6131
-                                                                    set lines [ indent_group \
-                                                                    	$lines "when" $next_depth "" ]
-                                                                    #item 6133
-                                                                    set result [ concat $result $lines ]
+                                                                    #item 6372
+                                                                    set comment [ commentator "Item $id" ]
+                                                                    lprepend lines $comment
+                                                                    #item 6313
+                                                                    decrease_indent indent depth next_depth
+                                                                    #item 6307
+                                                                    lappend result "${indent}exception"
+                                                                    #item 6310
+                                                                    increase_indent indent depth next_depth
+                                                                    #item 6389
+                                                                    lappend_indent result $lines $indent
                                                                 } else {
                                                                     #item 59660016
-                                                                    if {$_sw59660000_ == "exception"} {
-                                                                        #item 6300
-                                                                        set id [ lindex $current 1 ]
-                                                                        #item 6995
-                                                                        set lines [ get_text_lines \
-                                                                        	$id $texts $tab_convert ]
-                                                                        #item 6372
-                                                                        set comment [ commentator "Item $id" ]
-                                                                        lprepend lines $comment
-                                                                        #item 6313
+                                                                    if {$_sw59660000_ == "exceptions"} {
+                                                                        #item 6277
+                                                                        set var_item [ lindex $current 1 ]
+                                                                        set cases [ lindex $current 2 ]
+                                                                        #item 6278
+                                                                        set comm_item [ trim_item_id $var_item ]
+                                                                        set comment [ commentator "Item $comm_item" ]
+                                                                        #item 6289
                                                                         decrease_indent indent depth next_depth
-                                                                        #item 6307
+                                                                        #item 6279
+                                                                        lappend result "${indent}$comment"
+                                                                        #item 6280
                                                                         lappend result "${indent}exception"
-                                                                        #item 6310
+                                                                        #item 6290
                                                                         increase_indent indent depth next_depth
-                                                                        #item 6389
-                                                                        lappend_indent result $lines $indent
+                                                                        #item 6281
+                                                                        set body [ print_node_core \
+                                                                        	$texts $cases $callbacks $depth ]
+                                                                        #item 6282
+                                                                        set result [ concat $result $body ]
                                                                     } else {
                                                                         #item 59660017
-                                                                        if {$_sw59660000_ == "exceptions"} {
-                                                                            #item 6277
+                                                                        if {$_sw59660000_ == "selection"} {
+                                                                            #item 5993
                                                                             set var_item [ lindex $current 1 ]
                                                                             set cases [ lindex $current 2 ]
-                                                                            #item 6278
+                                                                            #item 5995
+                                                                            set var_text [ gen::get_text_lines \
+                                                                            	$texts $var_item ]
+                                                                            #item 6037
                                                                             set comm_item [ trim_item_id $var_item ]
                                                                             set comment [ commentator "Item $comm_item" ]
-                                                                            #item 6289
-                                                                            decrease_indent indent depth next_depth
-                                                                            #item 6279
+                                                                            #item 6036
                                                                             lappend result "${indent}$comment"
-                                                                            #item 6280
-                                                                            lappend result "${indent}exception"
-                                                                            #item 6290
-                                                                            increase_indent indent depth next_depth
-                                                                            #item 6281
+                                                                            #item 5994
+                                                                            lappend result "${indent}case $var_text is"
+                                                                            #item 5997
                                                                             set body [ print_node_core \
                                                                             	$texts $cases $callbacks $depth ]
-                                                                            #item 6282
+                                                                            #item 6004
                                                                             set result [ concat $result $body ]
+                                                                            #item 5996
+                                                                            lappend result "${indent}end case;"
                                                                         } else {
                                                                             #item 59660018
-                                                                            if {$_sw59660000_ == "selection"} {
-                                                                                #item 5993
-                                                                                set var_item [ lindex $current 1 ]
-                                                                                set cases [ lindex $current 2 ]
-                                                                                #item 5995
-                                                                                set var_text [ gen::get_text_lines \
-                                                                                	$texts $var_item ]
-                                                                                #item 6037
-                                                                                set comm_item [ trim_item_id $var_item ]
-                                                                                set comment [ commentator "Item $comm_item" ]
-                                                                                #item 6036
-                                                                                lappend result "${indent}$comment"
-                                                                                #item 5994
-                                                                                lappend result "${indent}case $var_text is"
-                                                                                #item 5997
+                                                                            if {$_sw59660000_ == "case"} {
+                                                                                #item 6000
+                                                                                set cond_item [ lindex $current 1 ]
+                                                                                set actions [ lindex $current 2 ]
+                                                                                #item 6001
+                                                                                set cond_text [ gen::get_text_lines \
+                                                                                	$texts $cond_item ]
+                                                                                #item 6002
+                                                                                set when_text [ when_line $cond_text ]
+                                                                                #item 6003
+                                                                                lappend result "${indent}$when_text"
+                                                                                #item 6005
                                                                                 set body [ print_node_core \
-                                                                                	$texts $cases $callbacks $depth ]
-                                                                                #item 6004
+                                                                                	$texts $actions $callbacks $next_depth ]
+                                                                                #item 6006
                                                                                 set result [ concat $result $body ]
-                                                                                #item 5996
-                                                                                lappend result "${indent}end case;"
                                                                             } else {
                                                                                 #item 59660019
-                                                                                if {$_sw59660000_ == "case"} {
-                                                                                    #item 6000
-                                                                                    set cond_item [ lindex $current 1 ]
-                                                                                    set actions [ lindex $current 2 ]
-                                                                                    #item 6001
-                                                                                    set cond_text [ gen::get_text_lines \
-                                                                                    	$texts $cond_item ]
-                                                                                    #item 6002
-                                                                                    set when_text [ when_line $cond_text ]
-                                                                                    #item 6003
-                                                                                    lappend result "${indent}$when_text"
-                                                                                    #item 6005
-                                                                                    set body [ print_node_core \
-                                                                                    	$texts $actions $callbacks $next_depth ]
-                                                                                    #item 6006
-                                                                                    set result [ concat $result $body ]
+                                                                                if {$_sw59660000_ == "agg_paren"} {
+                                                                                    #item 6947
+                                                                                    set id [ lindex $current 1 ]
+                                                                                    #item 6996
+                                                                                    set lines [ get_text_lines \
+                                                                                    	$id $texts $tab_convert ]
+                                                                                    #item 6946
+                                                                                    set lines [ parenthesis_aggregate \
+                                                                                    	$lines 0 ]
+                                                                                    #item 6949
+                                                                                    lappend_indent result $lines $indent
                                                                                 } else {
                                                                                     #item 59660020
-                                                                                    if {$_sw59660000_ == "agg_paren"} {
-                                                                                        #item 6947
-                                                                                        set id [ lindex $current 1 ]
-                                                                                        #item 6996
-                                                                                        set lines [ get_text_lines \
-                                                                                        	$id $texts $tab_convert ]
-                                                                                        #item 6946
-                                                                                        set lines [ parenthesis_aggregate \
-                                                                                        	$lines 0 ]
-                                                                                        #item 6949
-                                                                                        lappend_indent result $lines $indent
+                                                                                    if {$_sw59660000_ == "agg_brack"} {
+                                                                                        
                                                                                     } else {
                                                                                         #item 59660021
-                                                                                        if {$_sw59660000_ == "agg_brack"} {
-                                                                                            
-                                                                                        } else {
-                                                                                            #item 59660022
-                                                                                            error "Unexpected switch value: $_sw59660000_"
-                                                                                        }
-                                                                                        #item 6959
-                                                                                        set id [ lindex $current 1 ]
-                                                                                        #item 6997
-                                                                                        set lines [ get_text_lines \
-                                                                                        	$id $texts $tab_convert ]
-                                                                                        #item 6958
-                                                                                        set lines [ bracket_aggregate \
-                                                                                        	$lines 0 ]
-                                                                                        #item 6961
-                                                                                        lappend_indent result $lines $indent
+                                                                                        error "Unexpected switch value: $_sw59660000_"
                                                                                     }
+                                                                                    #item 6959
+                                                                                    set id [ lindex $current 1 ]
+                                                                                    #item 6997
+                                                                                    set lines [ get_text_lines \
+                                                                                    	$id $texts $tab_convert ]
+                                                                                    #item 6958
+                                                                                    set lines [ bracket_aggregate \
+                                                                                    	$lines 0 ]
+                                                                                    #item 6961
+                                                                                    lappend_indent result $lines $indent
                                                                                 }
                                                                             }
                                                                         }
