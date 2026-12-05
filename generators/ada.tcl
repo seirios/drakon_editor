@@ -1645,20 +1645,31 @@ proc gen_loop { db item_id } {
     set item [ nogoto::gen_loop $db $item_id "" ]
     #item 4746
     set node [ lindex $item 0 ]
+    #item 9263
+    set next [ lindex $item 1 ]
     #item 4744
     set node [ if_break_to_exit_when $node ]
     #item 4747
     lassign \
     [ remove_dummy_case $node ] \
     node name_id
+    #item 9265
+    set when_node [ lindex $node 1 ]
+    #item 9266
+    if {[ lindex $when_node 0 ] == "when"} {
+        
+    } else {
+        #item 9269
+        set pos [ lrange $node 1 end ]
+        set pre [ list "loop" [ list "when" "" ] ]
+        set node [ concat $pre $pos ]
+    }
     #item 4748
     set pos [ lrange $node 1 end ]
     set pre [ list "loop" [ list "name" $name_id ] ]
     set node [ concat $pre $pos ]
     #item 4745
-    set item [ list $node [ lindex $item 1 ] ]
-    #item 4741
-    return $item
+    return [ list $node $next ]
 }
 
 proc gen_selection { db item_id } {
@@ -2513,6 +2524,39 @@ proc generate_item { db item_id parent_loop } {
             }
         }
     }
+}
+
+proc get_declare_lines { texts tab_convert node i current } {
+    #item 9256
+    set result {}
+    while { 1 } {
+        #item 9252
+        set inext [ expr { $i + 1 } ]
+        set next [ lindex $node $inext ]
+        set tnext [ nodetype $next ]
+        #item 9253
+        if {$tnext == "declare"
+|| $tnext == "ins_declare"} {
+            
+        } else {
+            break
+        }
+        #item 9259
+        set id [ lindex $next 1 ]
+        #item 9258
+        set lines [ get_text_lines \
+        	$id $texts $tab_convert ]
+        #item 9251
+        set comment [ commentator "Item $id" ]
+        lprepend lines $comment
+        #item 9260
+        set result [ concat $result $lines ]
+        #item 9257
+        set i $inext
+        set current $next
+    }
+    #item 9261
+    return [ list $i $current $result ]
 }
 
 proc get_diagram_id { gdb name } {
@@ -3509,21 +3553,27 @@ proc make_callbacks { } {
 }
 
 proc make_indent { depth } {
-    #item 1877
-    set indent ""
-    #item 18790001
-    set i 0
-    while { 1 } {
-        #item 18790002
-        if {$i < $depth} {
-            
-        } else {
-            break
+    #item 9222
+    if {$depth < 0} {
+        #item 9225
+        set indent "#"
+    } else {
+        #item 1877
+        set indent ""
+        #item 18790001
+        set i 0
+        while { 1 } {
+            #item 18790002
+            if {$i < $depth} {
+                
+            } else {
+                break
+            }
+            #item 1881
+            append indent [ p.indentation ]
+            #item 18790003
+            incr i
         }
-        #item 1881
-        append indent [ p.indentation ]
-        #item 18790003
-        incr i
     }
     #item 1878
     return $indent
@@ -3855,7 +3905,6 @@ proc p.rewire_loop_any { gdb start end scheme } {
     gen::p.link $gdb $check_id 1 $after_loop
     gen::p.link $gdb $check_id 2 $loop_body
     
-    # loop!
     gen::p.link $gdb $endloop_id 1 $check_id
     #item 1630
     $gdb eval {
@@ -4602,33 +4651,33 @@ proc print_node_core { texts node callbacks depth } {
             if {$_sw59660000_ == "if"} {
                 #item 5982
                 set cond_item [ lindex $current 1 ]
+                set then_node [ lindex $current 3 ]
+                set else_node [ lindex $current 2 ]
                 #item 6999
                 set lines [ get_text_lines \
                 	$cond_item $texts $tab_convert ]
-                #item 5983
-                set cond_lines [ condition_lines $lines ]
+                set lines [ condition_lines $lines ]
                 #item 6380
                 set comment [ commentator "Item $cond_item" ]
-                lprepend cond_lines $comment
-                #item 6386
-                lappend_indent result $cond_lines $indent
+                lprepend lines $comment
                 #item 5985
-                set then_node [ lindex $current 3 ]
-                set else_node [ lindex $current 2 ]
                 set then [ print_node_core \
                 	$texts $then_node $callbacks $next_depth ]
-                set result [ concat $result $then ]
                 #item 5986
                 if {$else_node == "seq"} {
-                    
+                    #item 9243
+                    set else ""
                 } else {
                     #item 6007
-                    lappend result "$indent[ $else_start ]"
                     set else [ print_node_core \
                     	$texts $else_node $callbacks $next_depth ]
-                    #item 6008
-                    set result [ concat $result $else ]
+                    #item 9271
+                    lprepend else "${indent}[ $else_start ]"
                 }
+                #item 6386
+                lappend_indent result $lines $indent
+                #item 6008
+                set result [ concat $result $then $else ]
                 #item 5989
                 $if_close result $depth
             } else {
@@ -4636,9 +4685,11 @@ proc print_node_core { texts node callbacks depth } {
                 if {$_sw59660000_ == "loop"} {
                     #item 6014
                     set name_node [ lindex $current 1 ]
+                    set when_node [ lindex $current 2 ]
+                    set current [ lremove_range $current 1 2 ]
+                    #item 9270
                     set name_item [ lindex $name_node 1 ]
-                    #item 6137
-                    set current [ lremove $current 1 ]
+                    set when_item [ lindex $when_node 1 ]
                     #item 6016
                     if {$name_item == ""} {
                         #item 6020
@@ -4649,17 +4700,15 @@ proc print_node_core { texts node callbacks depth } {
                         	$texts $name_item ]
                     }
                     #item 6134
-                    if {[ nodetype [ lindex $current 1 ] ] == "when"} {
+                    if {$when_item == ""} {
+                        #item 6140
+                        set when ""
+                    } else {
                         #item 6139
-                        set when_node [ list "seq" [ lindex $current 1 ] ]
-                        #item 6138
-                        set current [ lremove $current 1 ]
+                        set when_node [ list "seq" $when_node ]
                         #item 6141
                         set when [ print_node_core \
                         	$texts $when_node $callbacks $depth ]
-                    } else {
-                        #item 6140
-                        set when ""
                     }
                     #item 5981
                     set body [ print_node_core \
@@ -4678,20 +4727,20 @@ proc print_node_core { texts node callbacks depth } {
                         #item 7004
                         set lines [ get_text_lines \
                         	$cond_item $texts $tab_convert ]
-                        #item 5992
                         set lines [ exit_lines \
                         	$lines $negate $depth ]
                         #item 6039
                         set comment [ commentator "Item $cond_item" ]
-                        #item 6038
-                        lappend result "${indent}$comment"
+                        lprepend lines "${indent}$comment"
                         #item 6009
                         set result [ concat $result $lines ]
                     } else {
                         #item 59660005
                         if {$_sw59660000_ == "break"} {
-                            #item 6012
-                            lappend result "${indent}exit;"
+                            #item 9231
+                            set header [ list "exit;" ]
+                            #item 9232
+                            lappend_indent result $header $indent
                         } else {
                             #item 59660006
                             if {$_sw59660000_ == "with"} {
@@ -4703,8 +4752,10 @@ proc print_node_core { texts node callbacks depth } {
                                 #item 8168
                                 set comment [ commentator "Item $id" ]
                                 lprepend lines $comment
-                                #item 8166
-                                lappend result "with"
+                                #item 9244
+                                set header [ list "with" ]
+                                #item 9245
+                                lappend_indent result $header $indent
                                 #item 8169
                                 increase_indent indent depth next_depth
                                 #item 8167
@@ -4733,10 +4784,12 @@ proc print_node_core { texts node callbacks depth } {
                                             set loopname " $end_text;"
                                         }
                                     }
+                                    #item 9233
+                                    set footer [ list "end${loopname}" ]
                                     #item 6121
                                     decrease_indent indent depth next_depth
-                                    #item 6062
-                                    lappend result "${indent}end${loopname}"
+                                    #item 9234
+                                    lappend_indent result $footer $indent
                                 } else {
                                     #item 59660008
                                     if {$_sw59660000_ == "return"} {
@@ -4745,13 +4798,12 @@ proc print_node_core { texts node callbacks depth } {
                                         #item 9162
                                         set lines [ get_text_lines \
                                         	$id $texts $tab_convert ]
-                                        #item 9163
-                                        set comment [ commentator "Item $id" ]
                                         #item 9159
                                         set lines [ indent_group \
                                         	$lines "return" $depth " do" ]
-                                        #item 9164
-                                        lappend result $comment
+                                        #item 9163
+                                        set comment [ commentator "Item $id" ]
+                                        lprepend lines $comment
                                         #item 9160
                                         set result [ concat $result $lines ]
                                         #item 9161
@@ -4763,10 +4815,10 @@ proc print_node_core { texts node callbacks depth } {
                                             set id [ lindex $current 1 ]
                                             #item 9170
                                             set comment [ commentator "Item $id" ]
-                                            #item 9171
-                                            lappend result "${indent}$comment"
-                                            #item 9168
-                                            lappend result "${indent}record"
+                                            #item 9235
+                                            set header [ list $comment "record" ]
+                                            #item 9236
+                                            lappend_indent result $header $indent
                                             #item 9167
                                             increase_indent indent depth next_depth
                                         } else {
@@ -4777,35 +4829,11 @@ proc print_node_core { texts node callbacks depth } {
                                                 #item 7725
                                                 set name [ gen::get_text_lines \
                                                 	$texts $id ]
-                                                #item 6366
-                                                set declare_lines {}
-                                                while { 1 } {
-                                                    #item 6349
-                                                    set inext [ expr { $i + 1 } ]
-                                                    set next [ lindex $node $inext ]
-                                                    set tnext [ nodetype $next ]
-                                                    #item 6363
-                                                    if {$tnext == "declare"
-|| $tnext == "ins_declare"} {
-                                                        
-                                                    } else {
-                                                        break
-                                                    }
-                                                    #item 7730
-                                                    set id [ lindex $next 1 ]
-                                                    #item 6992
-                                                    set lines [ get_text_lines \
-                                                    	$id $texts $tab_convert ]
-                                                    #item 6320
-                                                    set comment [ commentator "Item $id" ]
-                                                    lprepend lines $comment
-                                                    #item 7731
-                                                    set declare_lines [ concat \
-                                                    	$declare_lines $lines ]
-                                                    #item 6368
-                                                    set i $inext
-                                                    set current $next
-                                                }
+                                                #item 9262
+                                                lassign \
+                                                [get_declare_lines $texts $tab_convert \
+                                                	$node $i $current] \
+                                                i current declare_lines
                                                 #item 7752
                                                 set lines [ block_lines \
                                                 	$name $declare_lines $depth ]
@@ -4833,10 +4861,10 @@ proc print_node_core { texts node callbacks depth } {
                                                         	$texts $id ]
                                                         #item 7889
                                                         set comment [ commentator "Item $id" ]
-                                                        #item 7890
-                                                        lappend result "${indent}$comment"
-                                                        #item 7888
-                                                        lappend result "${indent}<<$label>>"
+                                                        #item 9229
+                                                        set header [ list $comment "<<$label>>" ]
+                                                        #item 9230
+                                                        lappend_indent result $header $indent
                                                     } else {
                                                         #item 59660013
                                                         if {$_sw59660000_ == "for"} {
@@ -4879,10 +4907,12 @@ proc print_node_core { texts node callbacks depth } {
                                                                     #item 6372
                                                                     set comment [ commentator "Item $id" ]
                                                                     lprepend lines $comment
+                                                                    #item 9220
+                                                                    set header [ list "exception" ]
                                                                     #item 6313
                                                                     decrease_indent indent depth next_depth
-                                                                    #item 6307
-                                                                    lappend result "${indent}exception"
+                                                                    #item 9221
+                                                                    lappend_indent result $header $indent
                                                                     #item 6310
                                                                     increase_indent indent depth next_depth
                                                                     #item 6389
@@ -4896,17 +4926,17 @@ proc print_node_core { texts node callbacks depth } {
                                                                         #item 6278
                                                                         set comm_item [ trim_item_id $var_item ]
                                                                         set comment [ commentator "Item $comm_item" ]
-                                                                        #item 6289
-                                                                        decrease_indent indent depth next_depth
-                                                                        #item 6279
-                                                                        lappend result "${indent}$comment"
-                                                                        #item 6280
-                                                                        lappend result "${indent}exception"
-                                                                        #item 6290
-                                                                        increase_indent indent depth next_depth
+                                                                        #item 9227
+                                                                        set header [ list $comment "exception" ]
                                                                         #item 6281
                                                                         set body [ print_node_core \
                                                                         	$texts $cases $callbacks $depth ]
+                                                                        #item 6289
+                                                                        decrease_indent indent depth next_depth
+                                                                        #item 9228
+                                                                        lappend_indent result $header $indent
+                                                                        #item 6290
+                                                                        increase_indent indent depth next_depth
                                                                         #item 6282
                                                                         set result [ concat $result $body ]
                                                                     } else {
@@ -4916,22 +4946,24 @@ proc print_node_core { texts node callbacks depth } {
                                                                             set var_item [ lindex $current 1 ]
                                                                             set cases [ lindex $current 2 ]
                                                                             #item 5995
-                                                                            set var_text [ gen::get_text_lines \
+                                                                            set var [ gen::get_text_lines \
                                                                             	$texts $var_item ]
                                                                             #item 6037
                                                                             set comm_item [ trim_item_id $var_item ]
                                                                             set comment [ commentator "Item $comm_item" ]
-                                                                            #item 6036
-                                                                            lappend result "${indent}$comment"
-                                                                            #item 5994
-                                                                            lappend result "${indent}case $var_text is"
+                                                                            #item 9237
+                                                                            set header [ list $comment "case $var is" ]
                                                                             #item 5997
                                                                             set body [ print_node_core \
                                                                             	$texts $cases $callbacks $depth ]
+                                                                            #item 9239
+                                                                            set footer [ list "end case;" ]
+                                                                            #item 9238
+                                                                            lappend_indent result $header $indent
                                                                             #item 6004
                                                                             set result [ concat $result $body ]
-                                                                            #item 5996
-                                                                            lappend result "${indent}end case;"
+                                                                            #item 9240
+                                                                            lappend_indent result $footer $indent
                                                                         } else {
                                                                             #item 59660018
                                                                             if {$_sw59660000_ == "case"} {
@@ -4943,11 +4975,13 @@ proc print_node_core { texts node callbacks depth } {
                                                                                 	$texts $cond_item ]
                                                                                 #item 6002
                                                                                 set when_text [ when_line $cond_text ]
-                                                                                #item 6003
-                                                                                lappend result "${indent}$when_text"
+                                                                                #item 9241
+                                                                                set header [ list "$when_text" ]
                                                                                 #item 6005
                                                                                 set body [ print_node_core \
                                                                                 	$texts $actions $callbacks $next_depth ]
+                                                                                #item 9242
+                                                                                lappend_indent result $header $indent
                                                                                 #item 6006
                                                                                 set result [ concat $result $body ]
                                                                             } else {
