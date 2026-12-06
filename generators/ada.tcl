@@ -7,6 +7,7 @@ array set g_gen {}
 
 # error reporting
 variable g_errmsg ""
+variable g_erritem ""
 
 # sections
 variable drn_sections {
@@ -274,7 +275,7 @@ proc bracket_aggregate { lines maxlen } {
     aggregate $lines $maxlen "\[" "\]"
 }
 
-proc case_tree_to_case_list { db node extra } {
+proc case_tree_to_case_list { node extra } {
     #item 9301
     set result {}
     #item 93360000
@@ -292,7 +293,7 @@ proc case_tree_to_case_list { db node extra } {
         	"case" $cond_item $then_node ]
         #item 9299
         set else [ case_tree_to_case_list \
-        	$db $else_node $extra ]
+        	$else_node $extra ]
         #item 9300
         set result [ concat $result $else ]
     } else {
@@ -310,22 +311,30 @@ proc case_tree_to_case_list { db node extra } {
         #item 9312
         set other_nodes \
         	[ concat $other_nodes $extra ]
-        #item 9302
-        if {[ nodetype $first_node ] == "case"} {
+        #item 93830000
+        set _sw93830000_ [ nodetype $first_node ]
+        #item 93830001
+        if {$_sw93830000_ == "case"} {
             #item 9310
-            return [ case_tree_to_case_list \
-            	$db $first_node $other_nodes ]
+            set case [ case_tree_to_case_list \
+            	$first_node $other_nodes ]
+            #item 9364
+            return $case
         } else {
-            #item 9352
-            set text [ get_node_text $db $first_node ]
-            #item 9354
-            if {$text == ""} {
-                
-            } else {
+            #item 93830002
+            if {$_sw93830000_ == "action"} {
                 #item 9308
                 lappend result [ list \
                 	"case" $first_node \
                 	[ concat {seq} $other_nodes ] ]
+            } else {
+                #item 93830003
+                if {$_sw93830000_ == "dummy"} {
+                    
+                } else {
+                    #item 93830004
+                    error "Unexpected switch value: $_sw93830000_"
+                }
             }
         }
     }
@@ -1669,6 +1678,9 @@ proc gen_loop { db item_id } {
 }
 
 proc gen_selection { db item_id } {
+    #item 9380
+    variable g_errmsg
+    variable g_erritem
     #item 4728
     set next0 [ nogoto::get_next_node $db $item_id 0 ]
     #item 6270
@@ -1677,10 +1689,22 @@ proc gen_selection { db item_id } {
     set inner [ generate_item $db $next0 "" ]
     set tree [ lindex $inner 0 ]
     set next [ lindex $inner 1 ]
-    #item 9345
-    set tree [ list "seq" $tree ]
     #item 4733
-    set cases [ case_tree_to_case_list $db $tree {} ]
+    set cases [ case_tree_to_case_list $tree {} ]
+    #item 9367
+    set has_empty 0
+    foreach case $cases {
+        #item 9371
+        set id [ lindex $case 1 ]
+        #item 9370
+        set cond [ get_node_text $db $id ]
+        #item 9372
+        if {$cond == ""} {
+            #item 9375
+            set has_empty 1
+            break
+        }
+    }
     #item 9348
     lprepend cases "seq"
     #item 6271
@@ -1688,13 +1712,22 @@ proc gen_selection { db item_id } {
         #item 6274
         set result [ list "exceptions" $item_id $cases ]
     } else {
-        #item 4727
-        set result [ list "selection" $item_id $cases ]
+        #item 9376
+        if {$has_empty} {
+            #item 9379
+            set g_errmsg \
+            	[ mc2 "Invalid empty case in selection." ]
+            #item 9381
+            set g_erritem [ trim_item_id $item_id ]
+            #item 9378
+            set result {}
+        } else {
+            #item 4727
+            set result [ list "selection" $item_id $cases ]
+        }
     }
     #item 4730
-    set item [ list $result $next ]
-    #item 4731
-    return $item
+    return [ list $result $next ]
 }
 
 proc gen_special { db item_id type } {
@@ -3797,12 +3830,11 @@ proc p.replace_select_ifs { gdb select ordinals callbacks } {
         set const [ gen::p.link_const $gdb $select $ordinal ]
         set dst [ gen::p.link_dst $gdb $select $ordinal ]
         #item 2334
-        if {$i == $last && \
-	($const == "" || $const == "others")} {
+        if {$i == $last && $const == "others"} {
             #item 2663
             incr item_id
             set others_id [ gen::p.insert_vertex \
-            	$gdb $diagram_id $item_id action "others" "" 0 ]
+            	$gdb $diagram_id $item_id "action" "others" "" 0 ]
             #item 2337
             gen::p.link $gdb $parent 1 $others_id
             gen::p.link $gdb $others_id 1 $dst
@@ -3818,7 +3850,7 @@ proc p.replace_select_ifs { gdb select ordinals callbacks } {
                 #item 2352
                 incr item_id
                 set others_id [ gen::p.insert_vertex \
-                	$gdb $diagram_id $item_id "action" "" "" 0 ]
+                	$gdb $diagram_id $item_id "dummy" "" "" 0 ]
                 #item 2353
                 gen::p.link $gdb $case_id 2 $dst
                 gen::p.link $gdb $case_id 1 $others_id
@@ -3849,12 +3881,12 @@ proc p.rewire_loop { gdb start callbacks } {
     set text [ gen::p.vertex_text $gdb $start ]
     set item_id [ gen::p.vertex_item $gdb $start ]
     #item 16000001
-    if {[ string first "for " $text ] != -1} {
+    if {[ str_contains $text "for" ]} {
         #item 1599
         p.rewire_loop_any $gdb $start $end $text
     } else {
         #item 16000002
-        if {[ string first "while " $text ] != -1} {
+        if {[ str_contains $text "while" ]} {
             #item 3865
             p.rewire_loop_any $gdb $start $end $text
         } else {
@@ -4036,7 +4068,7 @@ proc package_name { filename } {
     #item 1895
     set name [ string toupper $name 0 ]
     #item 18970001
-    set index [ string first _ $name]
+    set index [ string first _ $name ]
     while { 1 } {
         #item 18970002
         if {$index != -1} {
@@ -4050,7 +4082,7 @@ proc package_name { filename } {
         set index [ string first _ $name $index+1 ]
     }
     #item 18930001
-    set index [ string first - $name]
+    set index [ string first - $name ]
     while { 1 } {
         #item 18930002
         if {$index != -1} {
@@ -4967,17 +4999,22 @@ proc print_node_core { texts node callbacks depth } {
                                                                                 #item 6001
                                                                                 set cond_text [ gen::get_text_lines \
                                                                                 	$texts $cond_item ]
-                                                                                #item 6002
-                                                                                set when_text [ when_line $cond_text ]
-                                                                                #item 9241
-                                                                                set header [ list "$when_text" ]
-                                                                                #item 6005
-                                                                                set body [ print_node_core \
-                                                                                	$texts $actions $callbacks $next_depth ]
-                                                                                #item 9242
-                                                                                lappend_indent result $header $indent
-                                                                                #item 6006
-                                                                                set result [ concat $result $body ]
+                                                                                #item 9361
+                                                                                if {$cond_text == ""} {
+                                                                                    
+                                                                                } else {
+                                                                                    #item 6002
+                                                                                    set when_text [ when_line $cond_text ]
+                                                                                    #item 9241
+                                                                                    set header [ list "$when_text" ]
+                                                                                    #item 6005
+                                                                                    set body [ print_node_core \
+                                                                                    	$texts $actions $callbacks $next_depth ]
+                                                                                    #item 9242
+                                                                                    lappend_indent result $header $indent
+                                                                                    #item 6006
+                                                                                    set result [ concat $result $body ]
+                                                                                }
                                                                             } else {
                                                                                 #item 59660019
                                                                                 if {$_sw59660000_ == "agg_paren"} {
@@ -5328,6 +5365,7 @@ proc trim_item_id { str } {
 proc try_nogoto { gdb diagram_id callbacks name } {
     #item 7326
     variable g_errmsg
+    variable g_erritem
     #item 5655
     set db "gen-body"
     #item 5656
@@ -5346,7 +5384,7 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     #item 5661
     if {$tree == ""} {
         #item 7431
-        complain_dia $diagram_id {} \
+        complain_dia $diagram_id $g_erritem \
         	[ mc2 "Could not generate with nogoto." ] $g_errmsg
         #item 8481
         set g_errmsg [ mc2 "Some errors found." ]
