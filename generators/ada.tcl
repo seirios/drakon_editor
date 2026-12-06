@@ -5088,8 +5088,12 @@ proc print_spec { db filename fhandle components header footer depth } {
     	[ filter_types $components type private ] ]
     #item 8214
     set filtered [ concat $filtered \
-    	[ filter_subprograms \
-    		$components exprfunc private ] ]
+    	[ filter_subprograms $components \
+    		exprfunc private ] ]
+    #item 9360
+    set filtered [ concat $filtered \
+    	[ filter_subprograms $components \
+    		exprfunc body ] ]
     #item 6549
     set filtered [ concat $filtered \
     	[ filter_types $components type visible ] ]
@@ -5443,7 +5447,7 @@ proc valid_component { component } {
                     return 0
                 } else {
                     #item 8380
-                    if {$props(placement) == "private"} {
+                    if {$props(placement) != "visible"} {
                         #item 9189
                         if {$is_part == ""} {
                             #item 8386
