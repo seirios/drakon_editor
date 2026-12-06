@@ -274,66 +274,62 @@ proc bracket_aggregate { lines maxlen } {
     aggregate $lines $maxlen "\[" "\]"
 }
 
-proc case_tree_to_case_list { node extra } {
-    #item 2726
+proc case_tree_to_case_list { db node extra } {
+    #item 9301
     set result {}
-    #item 27190000
-    set _sw27190000_ [ lindex $node 0 ]
-    #item 27190001
-    if {$_sw27190000_ == "case"} {
-        #item 2713
+    #item 93360000
+    set _sw93360000_ [ nodetype $node ]
+    #item 93360001
+    if {$_sw93360000_ == "case"} {
+        #item 9296
         set cond_item [ lindex $node 1 ]
         set then_node [ lindex $node 3 ]
         set else_node [ lindex $node 2 ]
-        #item 2742
-        if {$then_node == "seq"} {
-            #item 2762
-            lappend result [ list "case" $cond_item \
-            	[ concat {seq} $extra ] ]
-        } else {
-            #item 3144
-            set then_node \
-            	[ concat $then_node $extra ]
-            #item 2722
-            lappend result \
-            	[ list "case" $cond_item $then_node ]
-            #item 2724
-            set else [ case_tree_to_case_list \
-            	$else_node $extra ]
-            #item 2725
-            set result [ concat $result $else ]
-        }
+        #item 9313
+        set then_node [ concat $then_node $extra ]
+        #item 9298
+        lappend result [ list \
+        	"case" $cond_item $then_node ]
+        #item 9299
+        set else [ case_tree_to_case_list \
+        	$db $else_node $extra ]
+        #item 9300
+        set result [ concat $result $else ]
     } else {
-        #item 27190002
-        if {$_sw27190000_ == "seq"} {
+        #item 93360002
+        if {$_sw93360000_ == "seq"} {
             
         } else {
-            #item 27190003
-            error "Unexpected switch value: $_sw27190000_"
+            #item 93360003
+            error "Unexpected switch value: $_sw93360000_"
         }
-        #item 2731
+        #item 9306
         set first_node [ lindex $node 1 ]
-        #item 2741
+        #item 9311
         set other_nodes [ lrange $node 2 end ]
-        #item 3143
+        #item 9312
         set other_nodes \
         	[ concat $other_nodes $extra ]
-        #item 2727
-        if {[ lindex $first_node 0 ] == "case"} {
-            #item 2739
-            set inner [ case_tree_to_case_list \
-            	$first_node $other_nodes ]
-            #item 2730
-            return $inner
+        #item 9302
+        if {[ nodetype $first_node ] == "case"} {
+            #item 9310
+            return [ case_tree_to_case_list \
+            	$db $first_node $other_nodes ]
         } else {
-            #item 2737
-            set cond_item [ lindex $node 1 ]
-            #item 2736
-            lappend result [ list "case" $cond_item \
-            	[ concat {seq} $other_nodes ] ]
+            #item 9352
+            set text [ get_node_text $db $first_node ]
+            #item 9354
+            if {$text == ""} {
+                
+            } else {
+                #item 9308
+                lappend result [ list \
+                	"case" $first_node \
+                	[ concat {seq} $other_nodes ] ]
+            }
         }
     }
-    #item 2695
+    #item 9290
     return $result
 }
 
@@ -1681,10 +1677,12 @@ proc gen_selection { db item_id } {
     set inner [ generate_item $db $next0 "" ]
     set tree [ lindex $inner 0 ]
     set next [ lindex $inner 1 ]
+    #item 9345
+    set tree [ list "seq" $tree ]
     #item 4733
-    set cases [ case_tree_to_case_list $tree {} ]
-    #item 4734
-    set cases [ concat {seq} $cases ]
+    set cases [ case_tree_to_case_list $db $tree {} ]
+    #item 9348
+    lprepend cases "seq"
     #item 6271
     if {[ string tolower $text ] == "exception"} {
         #item 6274
@@ -3768,18 +3766,16 @@ proc p.proc_shelf { gdb item_id diagram_id } {
 
 proc p.replace_select_ifs { gdb select ordinals callbacks } {
     #item 2330
-    set diagram_id \
-    	[ gen::p.vertex_diagram $gdb $select ]
-    set select_item \
-    	[ gen::p.vertex_item $gdb $select ]
+    set diagram_id [ gen::p.vertex_diagram $gdb $select ]
+    set select_item [ gen::p.vertex_item $gdb $select ]
     set select_icon_number $select_item
-    set select_text \
-    	[ gen::p.vertex_text $gdb $select ]
+    set select_text [ gen::p.vertex_text $gdb $select ]
     #item 2331
     set item_id [ expr { $select_item * 1000 } ]
     #item 2537
     set sel_id [ gen::p.insert_vertex \
-    	$gdb $diagram_id $item_id "selection" $select_text "" 0 ]
+    	$gdb $diagram_id $item_id \
+    	"selection" $select_text "" 0 ]
     #item 2538
     gen::p.relink $gdb $select $sel_id
     #item 2354
@@ -3798,10 +3794,8 @@ proc p.replace_select_ifs { gdb select ordinals callbacks } {
         }
         #item 2333
         set ordinal [ lindex $ordinals $i ]
-        set const \
-        	[ gen::p.link_const $gdb $select $ordinal ]
-        set dst \
-        	[ gen::p.link_dst $gdb $select $ordinal ]
+        set const [ gen::p.link_const $gdb $select $ordinal ]
+        set dst [ gen::p.link_dst $gdb $select $ordinal ]
         #item 2334
         if {$i == $last && \
 	($const == "" || $const == "others")} {
@@ -3824,7 +3818,7 @@ proc p.replace_select_ifs { gdb select ordinals callbacks } {
                 #item 2352
                 incr item_id
                 set others_id [ gen::p.insert_vertex \
-                	$gdb $diagram_id $item_id "action" "others" "" 0 ]
+                	$gdb $diagram_id $item_id "action" "" "" 0 ]
                 #item 2353
                 gen::p.link $gdb $case_id 2 $dst
                 gen::p.link $gdb $case_id 1 $others_id
