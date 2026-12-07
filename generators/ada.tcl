@@ -648,9 +648,9 @@ proc code_preview { db gdb diagram_id } {
                 	$db $component 1 ]
                 #item 7280
                 set lines [ concat \
-                	{ "=== print_body = 0 ===" } \
+                	{ "=== spec ===" } \
                 	$spec_text \
-                	{ "=== print_body = 1 ===" } \
+                	{ "=== body ===" } \
                 	$body_text ]
                 #item 7281
                 set code [ join $lines "\n" ]
@@ -692,9 +692,9 @@ proc code_preview { db gdb diagram_id } {
                     	$db $component 1 ]
                     #item 7280
                     set lines [ concat \
-                    	{ "=== print_body = 0 ===" } \
+                    	{ "=== spec ===" } \
                     	$spec_text \
-                    	{ "=== print_body = 1 ===" } \
+                    	{ "=== body ===" } \
                     	$body_text ]
                     #item 7281
                     set code [ join $lines "\n" ]
@@ -2005,7 +2005,7 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
     if {$print_body} {
         #item 5589
         lappend_notempty \
-        	result $spec_header
+        	result $body_header
         #item 8418
         set view "full"
         #item 8431
@@ -2073,6 +2073,10 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
         if {$print_body} {
             #item 5595
             lappend_notempty \
+            	result $body_footer
+        } else {
+            #item 9434
+            lappend_notempty \
             	result $spec_footer
         }
     } else {
@@ -2082,11 +2086,13 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
         } else {
             #item 9141
             set partial [ lindex $decl_part 1 ]
+            #item 9435
+            lappend_notempty \
+            	result $spec_header
             #item 9136
             if {[ lindex $partial 0 ] == "type"} {
                 #item 9140
-                set result [ list \
-                	$partial ]
+                lappend result $partial
             } else {
                 #item 8419
                 set view "partial"
@@ -2149,14 +2155,18 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                         	$with_part $indent
                     }
                 }
-                #item 5596
-                add_last_char result ";"
-                #item 6456
-                if {$print_body} {
-                    #item 5595
-                    lappend_notempty \
-                    	result $spec_footer
-                }
+            }
+            #item 5596
+            add_last_char result ";"
+            #item 6456
+            if {$print_body} {
+                #item 5595
+                lappend_notempty \
+                	result $body_footer
+            } else {
+                #item 9434
+                lappend_notempty \
+                	result $spec_footer
             }
         }
     }
@@ -4595,7 +4605,8 @@ proc print_component { db fhandle component part depth } {
     #item 8083
     set comment [ commentator "Diagram $name" ]
     #item 6833
-    set result [ gen_component $db $component $print_body ]
+    set result [ gen_component \
+    	$db $component $print_body ]
     #item 8084
     if {$result == ""} {
         
