@@ -1625,11 +1625,23 @@ proc gen_insertion { db item_id type print_body } {
         #item 4795
         set result {}
     } else {
-        #item 6905
-        set ins_body [ gen_component \
-        	"" $insertion $print_body ]
-        #item 5236
-        set text [ join $ins_body "\n" ]
+        #item 94050001
+        if {$print_body == 2} {
+            #item 9414
+            set ins_spec [ gen_component "" $insertion 0 ]
+            #item 9415
+            set ins_body [ gen_component "" $insertion 1 ]
+            #item 9416
+            set ins_all [ concat $ins_spec $ins_body ]
+            #item 9413
+            set text [ join $ins_all "\n" ]
+        } else {
+            #item 6905
+            set ins_body [ gen_component \
+            	"" $insertion $print_body ]
+            #item 5236
+            set text [ join $ins_body "\n" ]
+        }
         #item 5232
         set_node_text $db $item_id $text
         #item 5233
@@ -2479,46 +2491,83 @@ proc generate_item { db item_id parent_loop } {
                         	$db $item_id ]
                     } else {
                         #item 46430006
-                        if {$type == "ins_body"} {
+                        if {$type == "ins"} {
                             #item 7223
-                            set print_body 1
+                            set print_body 0
+                            #item 9433
+                            set type "insertion"
                             #item 4666
                             return [ gen_insertion \
                             	$db $item_id $type $print_body ]
                         } else {
                             #item 46430007
-                            if {$type == "ins_declare"} {
-                                #item 7219
-                                set print_body 0
+                            if {$type == "ins_body"} {
+                                #item 9431
+                                set print_body 1
+                                #item 9433
+                                set type "insertion"
                                 #item 4666
                                 return [ gen_insertion \
                                 	$db $item_id $type $print_body ]
                             } else {
                                 #item 46430008
-                                if {$type == "ins_declare_body"} {
-                                    #item 7232
-                                    set type "ins_declare"
-                                    #item 7235
-                                    set print_body 1
+                                if {$type == "ins_all"} {
+                                    #item 9432
+                                    set print_body 2
+                                    #item 9433
+                                    set type "insertion"
                                     #item 4666
                                     return [ gen_insertion \
                                     	$db $item_id $type $print_body ]
                                 } else {
                                     #item 46430009
-                                    if {$type == "blockstart"} {
-                                        #item 7633
-                                        return [ gen_block \
-                                        	$db $item_id $type ]
+                                    if {$type == "ins_declare"} {
+                                        #item 7219
+                                        set print_body 0
+                                        #item 7232
+                                        set type "declare"
+                                        #item 4666
+                                        return [ gen_insertion \
+                                        	$db $item_id $type $print_body ]
                                     } else {
                                         #item 46430010
-                                        if {$type == "blockend"} {
-                                            #item 7634
-                                            return [ gen_block \
-                                            	$db $item_id $type ]
+                                        if {$type == "ins_declare_body"} {
+                                            #item 7235
+                                            set print_body 1
+                                            #item 7232
+                                            set type "declare"
+                                            #item 4666
+                                            return [ gen_insertion \
+                                            	$db $item_id $type $print_body ]
                                         } else {
-                                            #item 4669
-                                            return [ gen_special \
-                                            	$db $item_id $type ]
+                                            #item 46430011
+                                            if {$type == "ins_declare_all"} {
+                                                #item 9404
+                                                set print_body 2
+                                                #item 7232
+                                                set type "declare"
+                                                #item 4666
+                                                return [ gen_insertion \
+                                                	$db $item_id $type $print_body ]
+                                            } else {
+                                                #item 46430012
+                                                if {$type == "blockstart"} {
+                                                    #item 7633
+                                                    return [ gen_block \
+                                                    	$db $item_id $type ]
+                                                } else {
+                                                    #item 46430013
+                                                    if {$type == "blockend"} {
+                                                        #item 7634
+                                                        return [ gen_block \
+                                                        	$db $item_id $type ]
+                                                    } else {
+                                                        #item 4669
+                                                        return [ gen_special \
+                                                        	$db $item_id $type ]
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -2540,8 +2589,7 @@ proc get_declare_lines { texts tab_convert node i current } {
         set next [ lindex $node $inext ]
         set tnext [ nodetype $next ]
         #item 9253
-        if {$tnext == "declare"
-|| $tnext == "ins_declare"} {
+        if {$tnext == "declare"} {
             
         } else {
             break
@@ -2579,9 +2627,9 @@ proc get_insertions { gdb diagram_id } {
     	select vertex_id
     	from vertices
     	where diagram_id = :diagram_id
-    	and type in ('ins_body',
-    		'ins_declare',
-    		'ins_declare_body')
+    	and type in ('ins', 'ins_body', 'ins_all',
+    		'ins_declare', 'ins_declare_body',
+    		'ins_declare_all')
     } ]
 }
 
@@ -3266,8 +3314,7 @@ proc inspect_tree { node name depth print } {
                                     set next [ lindex $node $inext ]
                                     set tnext [ nodetype $next ]
                                     #item 9065
-                                    if {$tnext == "declare"
-|| $tnext == "ins_declare"} {
+                                    if {$tnext == "declare"} {
                                         
                                     } else {
                                         break
@@ -3313,7 +3360,7 @@ proc inspect_tree { node name depth print } {
                                         }
                                     } else {
                                         #item 88690010
-                                        if {((((((((($type == "with") || ($type == "end")) || ($type == "record")) || ($type == "return")) || ($type == "ins_body")) || ($type == "label")) || ($type == "for")) || ($type == "when")) || ($type == "agg_paren")) || ($type == "agg_brack")} {
+                                        if {((((((((($type == "with") || ($type == "end")) || ($type == "record")) || ($type == "return")) || ($type == "insertion")) || ($type == "label")) || ($type == "for")) || ($type == "when")) || ($type == "agg_paren")) || ($type == "agg_brack")} {
                                             #item 8901
                                             set id [ lindex $current 1 ]
                                             #item 9115
@@ -4084,53 +4131,61 @@ proc parse_insertion { gdb item_id } {
         #item 7803
         set type [ lindex $text 1 ]
         #item 77930001
-        if {$type == "body"} {
-            #item 7804
-            set type "ins_$type"
-            #item 7792
-            set name [ lindex $text 2 ]
-            #item 7813
-            set diagram_id [ get_diagram_id \
-            	$gdb $name ]
-            #item 7814
-            if {$diagram_id == ""} {
-                #item 7816
-                set error_msg \
-                	[ mc2 "Unknown diagram:" ]
-                #item 8527
-                append error_msg " $name"
-            }
-        } else {
-            #item 77930002
-            if {$type == "declare"} {
-                #item 7806
-                if {[ lindex $text 2 ] == "body"} {
-                    #item 7810
-                    set type "ins_${type}_body"
+        if {$type == "declare"} {
+            #item 93900000
+            set _sw93900000_ [ lindex $text 2 ]
+            #item 93900001
+            if {$_sw93900000_ == "body"} {
+                #item 7810
+                set type "ins_declare_body"
+                #item 7809
+                set name [ lindex $text 3 ]
+            } else {
+                #item 93900002
+                if {$_sw93900000_ == "all"} {
+                    #item 9389
+                    set type "ins_declare_all"
                     #item 7809
                     set name [ lindex $text 3 ]
                 } else {
-                    #item 7804
-                    set type "ins_$type"
-                    #item 7792
+                    #item 9398
+                    set type "ins_declare"
+                    #item 9399
                     set name [ lindex $text 2 ]
                 }
-                #item 7813
-                set diagram_id [ get_diagram_id \
-                	$gdb $name ]
-                #item 7814
-                if {$diagram_id == ""} {
-                    #item 7816
-                    set error_msg \
-                    	[ mc2 "Unknown diagram:" ]
-                    #item 8527
-                    append error_msg " $name"
-                }
-            } else {
-                #item 7802
-                set error_msg \
-                	[ mc2 "Invalid insertion type." ]
             }
+        } else {
+            #item 77930002
+            if {$type == "body"} {
+                #item 9420
+                set type "ins_body"
+                #item 9399
+                set name [ lindex $text 2 ]
+            } else {
+                #item 77930003
+                if {$type == "all"} {
+                    #item 9424
+                    set type "ins_all"
+                    #item 9399
+                    set name [ lindex $text 2 ]
+                } else {
+                    #item 7804
+                    set type "ins"
+                    #item 9400
+                    set name [ lindex $text 1 ]
+                }
+            }
+        }
+        #item 7813
+        set diagram_id [ get_diagram_id \
+        	$gdb $name ]
+        #item 7814
+        if {$diagram_id == ""} {
+            #item 7816
+            set error_msg \
+            	[ mc2 "Unknown diagram:" ]
+            #item 8527
+            append error_msg " $name"
         }
     } else {
         #item 7790
@@ -4324,8 +4379,8 @@ proc preprocess_tree { tree } {
     set n_with 0
     set with_node { seq }
     #item 8459
-    set n_is 0
-    set is_node { seq }
+    set n_decl 0
+    set decl_node { seq }
     while { 1 } {
         #item 8454
         set node [ lindex $tree 1 ]
@@ -4341,7 +4396,7 @@ proc preprocess_tree { tree } {
                 set error_item [ lindex $node 1 ]
                 #item 8493
                 set error_msg \
-                	[ mc2 "Unexpected 'with' prologue." ]
+                	[ mc2 "Invalid item." ]
                 break
             }
             #item 6207
@@ -4376,7 +4431,7 @@ proc preprocess_tree { tree } {
             set tree [ lremove_range $tree 1 $n_with ]
         } else {
             #item 84600002
-            if {($type == "declare") || ($type == "ins_declare")} {
+            if {$type == "declare"} {
                 
             } else {
                 #item 9121
@@ -4395,14 +4450,14 @@ proc preprocess_tree { tree } {
                 break
             }
             #item 8490
-            if {$n_is == 0} {
+            if {$n_decl == 0} {
                 
             } else {
                 #item 8524
                 set error_item [ lindex $node 1 ]
                 #item 8494
                 set error_msg \
-                	[ mc2 "Unexpected 'is' prologue." ]
+                	[ mc2 "Invalid item." ]
                 break
             }
             #item 6164
@@ -4421,26 +4476,25 @@ proc preprocess_tree { tree } {
                 #item 6323
                 set type [ lindex $node 0 ]
                 #item 6159
-                if {$type == "declare"
-|| $type == "ins_declare"} {
+                if {$type == "declare"} {
                     
                 } else {
                     break
                 }
                 #item 6166
-                lappend is_node [ lindex $node 1 ]
+                lappend decl_node [ lindex $node 1 ]
                 #item 6162
-                incr n_is
+                incr n_decl
                 #item 61570003
                 incr i
             }
             #item 6167
-            set tree [ lremove_range $tree 1 $n_is ]
+            set tree [ lremove_range $tree 1 $n_decl ]
         }
     }
     #item 6154
     return [ list $error_item $error_msg \
-    	$tree $is_node $with_node ]
+    	$tree $decl_node $with_node ]
 }
 
 proc presets_desc { } {
@@ -4830,7 +4884,7 @@ proc print_node_core { texts node callbacks depth } {
                                                 increase_indent indent depth next_depth
                                             } else {
                                                 #item 59660011
-                                                if {$_sw59660000_ == "ins_body"} {
+                                                if {$_sw59660000_ == "insertion"} {
                                                     #item 7034
                                                     set id [ lindex $current 1 ]
                                                     #item 7035
@@ -5330,7 +5384,7 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     #item 6152
     lassign \
     [ preprocess_tree $tree ] \
-    error_item error_msg tree is_node with_node
+    error_item error_msg tree decl_node with_node
     #item 8475
     if {$error_item == ""} {
         
@@ -5346,10 +5400,10 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     #item 5667
     set texts [ gen::extract_texts $db ]
     #item 6182
-    if {[ llength $is_node ] > 1} {
+    if {[ llength $decl_node ] > 1} {
         #item 6179
         set decl_part [ print_node_core \
-        	$texts $is_node $callbacks 0 ]
+        	$texts $decl_node $callbacks 0 ]
     } else {
         #item 6185
         set decl_part {}
@@ -5411,12 +5465,12 @@ proc valid_component { component } {
                     return 0
                     #item 8383
                     set g_errmsg \
-                    	[ mc2 "Unexpected 'is' prologue." ]
+                    	[ mc2 "Invalid item." ]
                     #item 8382
                     return 0
                     #item 8388
                     set g_errmsg \
-                    	[ mc2 "Unexpected 'with' prologue." ]
+                    	[ mc2 "Invalid item." ]
                     #item 8387
                     return 0
                 } else {
@@ -5430,7 +5484,7 @@ proc valid_component { component } {
                             } else {
                                 #item 8388
                                 set g_errmsg \
-                                	[ mc2 "Unexpected 'with' prologue." ]
+                                	[ mc2 "Invalid item." ]
                                 #item 8387
                                 return 0
                             }
@@ -5444,19 +5498,19 @@ proc valid_component { component } {
                             } else {
                                 #item 8388
                                 set g_errmsg \
-                                	[ mc2 "Unexpected 'with' prologue." ]
+                                	[ mc2 "Invalid item." ]
                                 #item 8387
                                 return 0
                             }
                         } else {
                             #item 8383
                             set g_errmsg \
-                            	[ mc2 "Unexpected 'is' prologue." ]
+                            	[ mc2 "Invalid item." ]
                             #item 8382
                             return 0
                             #item 8388
                             set g_errmsg \
-                            	[ mc2 "Unexpected 'with' prologue." ]
+                            	[ mc2 "Invalid item." ]
                             #item 8387
                             return 0
                         }
@@ -5473,7 +5527,7 @@ proc valid_component { component } {
                         } else {
                             #item 8497
                             set g_errmsg \
-                            	[ mc2 "Unexpected 'is' prologue." ]
+                            	[ mc2 "Invalid item." ]
                             #item 8395
                             return 0
                         }
@@ -5485,7 +5539,7 @@ proc valid_component { component } {
                         return 0
                         #item 8497
                         set g_errmsg \
-                        	[ mc2 "Unexpected 'is' prologue." ]
+                        	[ mc2 "Invalid item." ]
                         #item 8395
                         return 0
                     }
@@ -5504,7 +5558,7 @@ proc valid_component { component } {
                     } else {
                         #item 8498
                         set g_errmsg \
-                        	[ mc2 "Unexpected 'is' prologue." ]
+                        	[ mc2 "Invalid item." ]
                         #item 8372
                         return 0
                         #item 8410
@@ -5532,7 +5586,7 @@ proc valid_component { component } {
                         } else {
                             #item 8496
                             set g_errmsg \
-                            	[ mc2 "Unexpected 'with' prologue." ]
+                            	[ mc2 "Invalid item." ]
                             #item 8377
                             return 0
                         }
@@ -5546,19 +5600,19 @@ proc valid_component { component } {
                         } else {
                             #item 8496
                             set g_errmsg \
-                            	[ mc2 "Unexpected 'with' prologue." ]
+                            	[ mc2 "Invalid item." ]
                             #item 8377
                             return 0
                         }
                     } else {
                         #item 8499
                         set g_errmsg \
-                        	[ mc2 "Unexpected 'is' prologue." ]
+                        	[ mc2 "Invalid item." ]
                         #item 8361
                         return 0
                         #item 8496
                         set g_errmsg \
-                        	[ mc2 "Unexpected 'with' prologue." ]
+                        	[ mc2 "Invalid item." ]
                         #item 8377
                         return 0
                     }
@@ -5579,19 +5633,19 @@ proc valid_component { component } {
                     } else {
                         #item 9186
                         set g_errmsg \
-                        	[ mc2 "Unexpected 'with' prologue." ]
+                        	[ mc2 "Invalid item." ]
                         #item 9185
                         return 0
                     }
                 } else {
                     #item 9187
                     set g_errmsg \
-                    	[ mc2 "Unexpected 'is' prologue." ]
+                    	[ mc2 "Invalid item." ]
                     #item 9181
                     return 0
                     #item 9186
                     set g_errmsg \
-                    	[ mc2 "Unexpected 'with' prologue." ]
+                    	[ mc2 "Invalid item." ]
                     #item 9185
                     return 0
                 }
