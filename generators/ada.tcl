@@ -1538,7 +1538,7 @@ proc gen_component { db component print_body } {
     #item 6811
     lassign \
     $component \
-    diagram_id name signature body is_part with_part
+    diagram_id name signature body decl_part with_part
     #item 6812
     lassign \
     $signature \
@@ -1571,7 +1571,7 @@ proc gen_component { db component print_body } {
         	$props(name) \
         	$returns \
         	$parameters \
-        	$body $is_part $with_part \
+        	$body $decl_part $with_part \
         	$print_body \
         	$spec_header \
         	$spec_footer \
@@ -1593,7 +1593,7 @@ proc gen_component { db component print_body } {
             	$props(tagtype) \
             	$props(name) \
             	$parameters \
-            	$body $is_part $with_part \
+            	$body $decl_part $with_part \
             	$print_body \
             	$spec_header \
             	$spec_footer \
@@ -1739,7 +1739,7 @@ proc gen_special { db item_id type } {
     return [ list $result $next ]
 }
 
-proc gen_subprogram { depth type placement overriding name returns parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_subprogram { depth type placement overriding name returns parameters body decl_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5466
     set result {}
     set line ""
@@ -1802,7 +1802,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             lappend result $line
             #item 5549
             if {[ handle_is_with result \
-	$type $body $is_part $with_part \
+	$type $body $decl_part $with_part \
 	$placement $depth $print_body ]} {
                 #item 6447
                 lappend_indent result \
@@ -1832,7 +1832,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
         #item 8209
         if {$type == "exprfunc"} {
             #item 8237
-            if {[ llength $is_part ] == 0} {
+            if {[ llength $decl_part ] == 0} {
                 
             } else {
                 #item 5539
@@ -1883,7 +1883,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
                 lappend result $line
                 #item 5549
                 if {[ handle_is_with result \
-	$type $body $is_part $with_part \
+	$type $body $decl_part $with_part \
 	$placement $depth $print_body ]} {
                     #item 6447
                     lappend_indent result \
@@ -1959,7 +1959,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             lappend result $line
             #item 5549
             if {[ handle_is_with result \
-	$type $body $is_part $with_part \
+	$type $body $decl_part $with_part \
 	$placement $depth $print_body ]} {
                 #item 6447
                 lappend_indent result \
@@ -1988,7 +1988,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
     return $result
 }
 
-proc gen_type { depth type placement abstract limit tagtype name parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_type { depth type placement abstract limit tagtype name parameters body decl_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5554
     set result {}
     set line ""
@@ -2049,7 +2049,7 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
             lappend result $line
             #item 6771
             lappend_indent result \
-            	$is_part $indent
+            	$decl_part $indent
             #item 8092
             if {$with_part == ""} {
                 
@@ -2071,11 +2071,11 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
         }
     } else {
         #item 6792
-        if {[ llength $is_part ] == 0} {
+        if {[ llength $decl_part ] == 0} {
             
         } else {
             #item 9141
-            set partial [ lindex $is_part 1 ]
+            set partial [ lindex $decl_part 1 ]
             #item 9136
             if {[ lindex $partial 0 ] == "type"} {
                 #item 9140
@@ -2131,7 +2131,7 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                     lappend result $line
                     #item 6771
                     lappend_indent result \
-                    	$is_part $indent
+                    	$decl_part $indent
                     #item 8092
                     if {$with_part == ""} {
                         
@@ -2350,7 +2350,7 @@ proc generate_component { gdb diagram_id callbacks } {
     #item 5629
     lassign \
     [ try_nogoto $gdb $diagram_id $callbacks $name ] \
-    body is_part with_part
+    body decl_part with_part
     #item 5619
     if {$body == ""} {
         #item 5624
@@ -2390,7 +2390,7 @@ proc generate_component { gdb diagram_id callbacks } {
     #item 5611
     set component [ list \
     	$diagram_id $name $real_sign \
-    	$body $is_part $with_part ]
+    	$body $decl_part $with_part ]
     #item 8320
     if {[ valid_component $component ]} {
         
@@ -2737,7 +2737,7 @@ proc glue_special { gdb diagram_id } {
     }
 }
 
-proc handle_is_with { result_var type body is_part with_part placement depth print_body } {
+proc handle_is_with { result_var type body decl_part with_part placement depth print_body } {
     #item 4509
     upvar 1 $result_var result
     #item 8073
@@ -2755,7 +2755,7 @@ proc handle_is_with { result_var type body is_part with_part placement depth pri
                 lappend_notempty result $with_line
             }
             #item 8035
-            if {[ llength $is_part ] == 0} {
+            if {[ llength $decl_part ] == 0} {
                 #item 8043
                 lappend result "is begin"
                 #item 8038
@@ -2764,7 +2764,7 @@ proc handle_is_with { result_var type body is_part with_part placement depth pri
                 #item 8044
                 lappend result "is"
                 #item 8076
-                lappend_indent result $is_part $indent
+                lappend_indent result $decl_part $indent
                 #item 8048
                 lappend result "begin"
                 #item 7989
@@ -4527,7 +4527,7 @@ proc print_component { db fhandle component part depth } {
     #item 6488
     lassign \
     $component \
-    diagram_id name signature body is_part with_part
+    diagram_id name signature body decl_part with_part
     #item 6489
     lassign \
     $signature \
@@ -5380,11 +5380,11 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     #item 6182
     if {[ llength $is_node ] > 1} {
         #item 6179
-        set is_part [ print_node_core \
+        set decl_part [ print_node_core \
         	$texts $is_node $callbacks 0 ]
     } else {
         #item 6185
-        set is_part {}
+        set decl_part {}
     }
     #item 6187
     if {[ llength $with_node ] > 1} {
@@ -5399,7 +5399,7 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     set body [ print_node_core \
     	$texts $tree $callbacks 0 ]
     #item 5669
-    return [ list $body $is_part $with_part ]
+    return [ list $body $decl_part $with_part ]
 }
 
 proc undo_monkey_patch { } {
@@ -5417,7 +5417,7 @@ proc valid_component { component } {
     #item 8330
     lassign \
     $component \
-    diagram_id name signature body is_part with_part
+    diagram_id name signature body decl_part with_part
     #item 8331
     lassign \
     $signature \
@@ -5455,7 +5455,7 @@ proc valid_component { component } {
                     #item 8380
                     if {$props(placement) != "visible"} {
                         #item 9189
-                        if {$is_part == ""} {
+                        if {$decl_part == ""} {
                             #item 8386
                             if {$with_part == ""} {
                                 
@@ -5469,7 +5469,7 @@ proc valid_component { component } {
                         }
                     } else {
                         #item 8384
-                        if {$is_part == ""} {
+                        if {$decl_part == ""} {
                             #item 8386
                             if {$with_part == ""} {
                                 
@@ -5500,7 +5500,7 @@ proc valid_component { component } {
                     #item 8397
                     if {$returns == ""} {
                         #item 8393
-                        if {$is_part == ""} {
+                        if {$decl_part == ""} {
                             
                         } else {
                             #item 8497
@@ -5523,7 +5523,7 @@ proc valid_component { component } {
                     }
                 } else {
                     #item 8370
-                    if {$is_part == ""} {
+                    if {$decl_part == ""} {
                         #item 8408
                         if {[ is_null $body ]} {
                             
@@ -5557,7 +5557,7 @@ proc valid_component { component } {
                 #item 8359
                 if {$props(placement) == "private"} {
                     #item 9188
-                    if {$is_part == ""} {
+                    if {$decl_part == ""} {
                         #item 8376
                         if {$with_part == ""} {
                             
@@ -5571,7 +5571,7 @@ proc valid_component { component } {
                     }
                 } else {
                     #item 8374
-                    if {$is_part == ""} {
+                    if {$decl_part == ""} {
                         #item 8376
                         if {$with_part == ""} {
                             
@@ -5604,7 +5604,7 @@ proc valid_component { component } {
                     error "Unexpected switch value: $_sw91740000_"
                 }
                 #item 9182
-                if {$is_part == ""} {
+                if {$decl_part == ""} {
                     #item 9184
                     if {$with_part == ""} {
                         
