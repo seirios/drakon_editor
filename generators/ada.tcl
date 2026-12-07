@@ -2485,17 +2485,17 @@ proc generate_item { db item_id parent_loop } {
                         	$db $item_id ]
                     } else {
                         #item 46430006
-                        if {$type == "ins_declare"} {
-                            #item 7219
-                            set print_body 0
+                        if {$type == "ins_body"} {
+                            #item 7223
+                            set print_body 1
                             #item 4666
                             return [ gen_insertion \
                             	$db $item_id $type $print_body ]
                         } else {
                             #item 46430007
-                            if {$type == "ins_body"} {
-                                #item 7223
-                                set print_body 1
+                            if {$type == "ins_declare"} {
+                                #item 7219
+                                set print_body 0
                                 #item 4666
                                 return [ gen_insertion \
                                 	$db $item_id $type $print_body ]
@@ -2643,7 +2643,7 @@ proc glue_special { gdb diagram_id } {
     	where diagram_id = :diagram_id
     	and type in ('when',
     		'agg_paren', 'agg_brack',
-    		'declare', 'with', 'is')
+    		'declare', 'with')
     } ]
     foreach vertex_id $vertices {
         #item 4987
@@ -2678,19 +2678,13 @@ proc glue_special { gdb diagram_id } {
                         } else {
                             #item 50170005
                             if {$type == "with"} {
-                                #item 6266
-                                set line_end ","
+                                
                             } else {
                                 #item 50170006
-                                if {$type == "is"} {
-                                    
-                                } else {
-                                    #item 50170007
-                                    error "Unexpected switch value: $type"
-                                }
-                                #item 6319
-                                set line_end ""
+                                error "Unexpected switch value: $type"
                             }
+                            #item 6266
+                            set line_end ","
                         }
                         #item 6226
                         set commentator gen_ada::commentator
@@ -4226,7 +4220,7 @@ proc parse_shelf { gdb item_id } {
                         set text $primary
                     } else {
                         #item 78510004
-                        if {(((($type == "for") || ($type == "when")) || ($type == "declare")) || ($type == "with")) || ($type == "is")} {
+                        if {((($type == "for") || ($type == "when")) || ($type == "declare")) || ($type == "with")} {
                             #item 7870
                             if {$primary == ""} {
                                 #item 7872
@@ -4237,12 +4231,27 @@ proc parse_shelf { gdb item_id } {
                                 set text $primary
                             }
                         } else {
-                            #item 7850
-                            set error_msg \
-                            	[ mc2 "Unknown shelf type:" ]
-                            #item 8530
-                            append error_msg \
-                            	" $type"
+                            #item 78510008
+                            if {$type == "is"} {
+                                #item 9390
+                                set type "declare"
+                                #item 7870
+                                if {$primary == ""} {
+                                    #item 7872
+                                    set error_msg \
+                                    	[ mc2 "Invalid empty shelf." ]
+                                } else {
+                                    #item 7849
+                                    set text $primary
+                                }
+                            } else {
+                                #item 7850
+                                set error_msg \
+                                	[ mc2 "Unknown shelf type:" ]
+                                #item 8530
+                                append error_msg \
+                                	" $type"
+                            }
                         }
                     }
                 }
@@ -4417,7 +4426,7 @@ proc preprocess_tree { tree } {
             set tree [ lremove_range $tree 1 $n_with ]
         } else {
             #item 84600002
-            if {($type == "is") || ($type == "ins_declare")} {
+            if {($type == "declare") || ($type == "ins_declare")} {
                 
             } else {
                 #item 9121
@@ -4462,7 +4471,7 @@ proc preprocess_tree { tree } {
                 #item 6323
                 set type [ lindex $node 0 ]
                 #item 6159
-                if {$type == "is"
+                if {$type == "declare"
 || $type == "ins_declare"} {
                     
                 } else {
