@@ -4133,38 +4133,9 @@ proc parse_insertion { gdb item_id } {
                     append error_msg " $name"
                 }
             } else {
-                #item 77930003
-                if {$type == "is"} {
-                    #item 9389
-                    set type "declare"
-                    #item 7806
-                    if {[ lindex $text 2 ] == "body"} {
-                        #item 7810
-                        set type "ins_${type}_body"
-                        #item 7809
-                        set name [ lindex $text 3 ]
-                    } else {
-                        #item 7804
-                        set type "ins_$type"
-                        #item 7792
-                        set name [ lindex $text 2 ]
-                    }
-                    #item 7813
-                    set diagram_id [ get_diagram_id \
-                    	$gdb $name ]
-                    #item 7814
-                    if {$diagram_id == ""} {
-                        #item 7816
-                        set error_msg \
-                        	[ mc2 "Unknown diagram:" ]
-                        #item 8527
-                        append error_msg " $name"
-                    }
-                } else {
-                    #item 7802
-                    set error_msg \
-                    	[ mc2 "Invalid insertion type." ]
-                }
+                #item 7802
+                set error_msg \
+                	[ mc2 "Invalid insertion type." ]
             }
         }
     } else {
@@ -4231,27 +4202,12 @@ proc parse_shelf { gdb item_id } {
                                 set text $primary
                             }
                         } else {
-                            #item 78510008
-                            if {$type == "is"} {
-                                #item 9390
-                                set type "declare"
-                                #item 7870
-                                if {$primary == ""} {
-                                    #item 7872
-                                    set error_msg \
-                                    	[ mc2 "Invalid empty shelf." ]
-                                } else {
-                                    #item 7849
-                                    set text $primary
-                                }
-                            } else {
-                                #item 7850
-                                set error_msg \
-                                	[ mc2 "Unknown shelf type:" ]
-                                #item 8530
-                                append error_msg \
-                                	" $type"
-                            }
+                            #item 7850
+                            set error_msg \
+                            	[ mc2 "Unknown shelf type:" ]
+                            #item 8530
+                            append error_msg \
+                            	" $type"
                         }
                     }
                 }
