@@ -19,7 +19,6 @@ variable drn_sections {
 
 # parameter icon keywords
 variable drn_kw_bool {
-	nested
 }
 
 ## keyword set_default_value
@@ -31,7 +30,7 @@ variable drn_kw_keyval {
 
 ## mutually exclusive
 array set drn_kw_mutex {
-	placement {private body}
+	placement {nested private body}
 	subtype   {type subtype declare}
 	tagtype   {tagged interface}
 	limit     {limited synchronized task protected}
@@ -1158,30 +1157,25 @@ proc filter_components_core { components flt_type flt_subtype flt_placement } {
         type prop_list
         #item 6399
         array set props $prop_list
-        #item 7211
-        if {$props(nested)} {
-            
-        } else {
-            #item 6408
-            if {$cur_type == ""} {
-                #item 6411
-                set cur_type $type
-            }
-            #item 6412
-            if {$cur_subtype == ""} {
-                #item 6415
-                set cur_subtype $props(subtype)
-            }
-            #item 6416
-            if {$cur_placement == ""} {
-                #item 6419
-                set cur_placement $props(placement)
-            }
-            #item 6406
-            if {(($type == $cur_type) && ($props(subtype) == $cur_subtype)) && ($props(placement) == $cur_placement)} {
-                #item 6401
-                lappend result $component
-            }
+        #item 6408
+        if {$cur_type == ""} {
+            #item 6411
+            set cur_type $type
+        }
+        #item 6412
+        if {$cur_subtype == ""} {
+            #item 6415
+            set cur_subtype $props(subtype)
+        }
+        #item 6416
+        if {$cur_placement == ""} {
+            #item 6419
+            set cur_placement $props(placement)
+        }
+        #item 6406
+        if {(($type == $cur_type) && ($props(subtype) == $cur_subtype)) && ($props(placement) == $cur_placement)} {
+            #item 6401
+            lappend result $component
         }
     }
     #item 6397
