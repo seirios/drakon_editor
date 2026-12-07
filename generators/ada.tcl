@@ -1836,83 +1836,8 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
         }
     } else {
         #item 8209
-        if {$type == "exprfunc"} {
-            #item 8237
-            if {[ llength $decl_part ] == 0} {
-                
-            } else {
-                #item 5539
-                if {$overriding == ""} {
-                    
-                } else {
-                    #item 5542
-                    if {$overriding == "not"} {
-                        #item 5545
-                        lappend result "not overriding"
-                    } else {
-                        #item 5544
-                        lappend result "overriding"
-                    }
-                }
-                #item 8259
-                if {$returns == ""} {
-                    #item 8262
-                    append line "procedure"
-                } else {
-                    #item 5467
-                    append line "function"
-                }
-                #item 5473
-                append line " $name"
-                #item 5468
-                if {[ llength $parameters ] == 0} {
-                    
-                } else {
-                    #item 5474
-                    append line " \("
-                    #item 5486
-                    lappend result $line
-                    #item 8279
-                    print_parameter_list \
-                    	result $parameters $indent
-                    #item 5479
-                    set line "\)"
-                }
-                #item 5510
-                if {$returns == ""} {
-                    
-                } else {
-                    #item 5513
-                    append line " return $returns"
-                }
-                #item 5537
-                lappend result $line
-                #item 5549
-                if {[ handle_is_with result \
-	$type $body $decl_part $with_part \
-	$placement $depth $print_body ]} {
-                    #item 6447
-                    lappend_indent result \
-                    	$body $indent
-                    #item 8256
-                    if {$type == "subprogram"} {
-                        #item 5505
-                        lappend result "end $name"
-                    }
-                }
-                #item 5547
-                add_last_char result ";"
-                #item 5525
-                if {$print_body} {
-                    #item 5526
-                    lappend_notempty \
-                    	result $body_footer
-                } else {
-                    #item 5527
-                    lappend_notempty \
-                    	result $spec_footer
-                }
-            }
+        if {($type == "exprfunc") && ([ llength $decl_part ] == 0)} {
+            
         } else {
             #item 5516
             lappend_notempty \
@@ -2084,11 +2009,11 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
         if {[ llength $decl_part ] == 0} {
             
         } else {
-            #item 9141
-            set partial [ lindex $decl_part 1 ]
             #item 9435
             lappend_notempty \
             	result $spec_header
+            #item 9141
+            set partial [ lindex $decl_part 1 ]
             #item 9136
             if {[ lindex $partial 0 ] == "type"} {
                 #item 9140
@@ -2769,7 +2694,7 @@ proc handle_is_with { result_var type body decl_part with_part placement depth p
     #item 8073
     set indent [ gen::make_indent $depth ]
     #item 8053
-    set with_line [ with_line \
+    set with_lines [ with_lines \
     	$with_part $depth ]
     #item 80230001
     if {$type == "subprogram"} {
@@ -2777,8 +2702,8 @@ proc handle_is_with { result_var type body decl_part with_part placement depth p
         if {$print_body} {
             #item 8079
             if {$placement == "body"} {
-                #item 8082
-                lappend_notempty result $with_line
+                #item 9437
+                set result [ concat $result $with_lines ]
             }
             #item 8035
             if {[ llength $decl_part ] == 0} {
@@ -2797,8 +2722,8 @@ proc handle_is_with { result_var type body decl_part with_part placement depth p
                 return 1
             }
         } else {
-            #item 8057
-            lappend_notempty result $with_line
+            #item 9440
+            set result [ concat $result $with_lines ]
             #item 8067
             return 0
         }
@@ -2812,8 +2737,8 @@ proc handle_is_with { result_var type body decl_part with_part placement depth p
                 #item 8131
                 return 1
             } else {
-                #item 8247
-                lappend_notempty result $with_line
+                #item 9441
+                set result [ concat $result $with_lines ]
                 #item 8246
                 return 0
             }
@@ -2822,19 +2747,11 @@ proc handle_is_with { result_var type body decl_part with_part placement depth p
             if {$type == "null"} {
                 #item 7993
                 lappend result "is null"
-                #item 8059
-                lappend_notempty result $with_line
-                #item 8040
-                return 0
             } else {
                 #item 80230004
                 if {$type == "stub"} {
                     #item 7995
                     lappend result "is separate"
-                    #item 8061
-                    lappend_notempty result $with_line
-                    #item 8042
-                    return 0
                 } else {
                     #item 80230005
                     if {$type == "abstract"} {
@@ -2845,12 +2762,12 @@ proc handle_is_with { result_var type body decl_part with_part placement depth p
                     }
                     #item 7975
                     lappend result "is abstract"
-                    #item 8060
-                    lappend_notempty result $with_line
-                    #item 8041
-                    return 0
                 }
             }
+            #item 9442
+            set result [ concat $result $with_lines ]
+            #item 8040
+            return 0
         }
     }
 }
@@ -5692,29 +5609,22 @@ proc when_line { cond_text } {
     return $cond
 }
 
-proc with_line { with_part depth } {
+proc with_lines { with_part depth } {
     #item 8295
-    set with_line ""
+    set result {}
     #item 8306
     set indent [ gen::make_indent $depth ]
-    set next_depth [ expr { $depth + 1 } ]
     #item 8296
     if {[ llength $with_part ] == 0} {
         
     } else {
-        #item 8301
-        set lines {}
         #item 8300
-        lappend lines "with"
-        #item 8303
-        increase_indent indent depth next_depth
+        lappend result "with"
         #item 8302
-        lappend_indent lines $with_part $indent
-        #item 8299
-        set with_line [ join $lines "\n" ]
+        lappend_indent result $with_part $indent
     }
     #item 8305
-    return $with_line
+    return $result
 }
 
 }
