@@ -2493,58 +2493,38 @@ proc generate_item { db item_id parent_loop } {
                             	$db $item_id $type $print_body ]
                         } else {
                             #item 46430007
-                            if {$type == "ins_is"} {
-                                #item 7233
-                                set print_body 0
+                            if {$type == "ins_body"} {
+                                #item 7223
+                                set print_body 1
                                 #item 4666
                                 return [ gen_insertion \
                                 	$db $item_id $type $print_body ]
                             } else {
                                 #item 46430008
-                                if {$type == "ins_body"} {
-                                    #item 7223
+                                if {$type == "ins_declare_body"} {
+                                    #item 7232
+                                    set type "ins_declare"
+                                    #item 7235
                                     set print_body 1
                                     #item 4666
                                     return [ gen_insertion \
                                     	$db $item_id $type $print_body ]
                                 } else {
                                     #item 46430009
-                                    if {$type == "ins_declare_body"} {
-                                        #item 7232
-                                        set type "ins_declare"
-                                        #item 7235
-                                        set print_body 1
-                                        #item 4666
-                                        return [ gen_insertion \
-                                        	$db $item_id $type $print_body ]
+                                    if {$type == "blockstart"} {
+                                        #item 7633
+                                        return [ gen_block \
+                                        	$db $item_id $type ]
                                     } else {
                                         #item 46430010
-                                        if {$type == "ins_is_body"} {
-                                            #item 7234
-                                            set type "ins_is"
-                                            #item 7236
-                                            set print_body 1
-                                            #item 4666
-                                            return [ gen_insertion \
-                                            	$db $item_id $type $print_body ]
+                                        if {$type == "blockend"} {
+                                            #item 7634
+                                            return [ gen_block \
+                                            	$db $item_id $type ]
                                         } else {
-                                            #item 46430011
-                                            if {$type == "blockstart"} {
-                                                #item 7633
-                                                return [ gen_block \
-                                                	$db $item_id $type ]
-                                            } else {
-                                                #item 46430012
-                                                if {$type == "blockend"} {
-                                                    #item 7634
-                                                    return [ gen_block \
-                                                    	$db $item_id $type ]
-                                                } else {
-                                                    #item 4669
-                                                    return [ gen_special \
-                                                    	$db $item_id $type ]
-                                                }
-                                            }
+                                            #item 4669
+                                            return [ gen_special \
+                                            	$db $item_id $type ]
                                         }
                                     }
                                 }
@@ -2605,8 +2585,8 @@ proc get_insertions { gdb diagram_id } {
     	select vertex_id
     	from vertices
     	where diagram_id = :diagram_id
-    	and type in ('ins_is', 'ins_declare',
-    		'ins_body', 'ins_is_body',
+    	and type in ('ins_body',
+    		'ins_declare',
     		'ins_declare_body')
     } ]
 }
@@ -4134,7 +4114,7 @@ proc parse_insertion { gdb item_id } {
             }
         } else {
             #item 77930002
-            if {($type == "is") || ($type == "declare")} {
+            if {$type == "declare"} {
                 #item 7806
                 if {[ lindex $text 2 ] == "body"} {
                     #item 7810
@@ -4159,9 +4139,38 @@ proc parse_insertion { gdb item_id } {
                     append error_msg " $name"
                 }
             } else {
-                #item 7802
-                set error_msg \
-                	[ mc2 "Invalid insertion type." ]
+                #item 77930003
+                if {$type == "is"} {
+                    #item 9389
+                    set type "declare"
+                    #item 7806
+                    if {[ lindex $text 2 ] == "body"} {
+                        #item 7810
+                        set type "ins_${type}_body"
+                        #item 7809
+                        set name [ lindex $text 3 ]
+                    } else {
+                        #item 7804
+                        set type "ins_$type"
+                        #item 7792
+                        set name [ lindex $text 2 ]
+                    }
+                    #item 7813
+                    set diagram_id [ get_diagram_id \
+                    	$gdb $name ]
+                    #item 7814
+                    if {$diagram_id == ""} {
+                        #item 7816
+                        set error_msg \
+                        	[ mc2 "Unknown diagram:" ]
+                        #item 8527
+                        append error_msg " $name"
+                    }
+                } else {
+                    #item 7802
+                    set error_msg \
+                    	[ mc2 "Invalid insertion type." ]
+                }
             }
         }
     } else {
@@ -4408,7 +4417,7 @@ proc preprocess_tree { tree } {
             set tree [ lremove_range $tree 1 $n_with ]
         } else {
             #item 84600002
-            if {($type == "is") || ($type == "ins_is")} {
+            if {($type == "is") || ($type == "ins_declare")} {
                 
             } else {
                 #item 9121
@@ -4454,7 +4463,7 @@ proc preprocess_tree { tree } {
                 set type [ lindex $node 0 ]
                 #item 6159
                 if {$type == "is"
-|| $type == "ins_is"} {
+|| $type == "ins_declare"} {
                     
                 } else {
                     break
