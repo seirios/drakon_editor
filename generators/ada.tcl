@@ -1426,7 +1426,7 @@ $block_nesting == 0} {
                 #item 7908
                 if {$next_id == ""} {
                     #item 8528
-                    set g_errmsg [ mc2 "Program error." ]
+                    set g_errmsg [ mc2 "Missing block end." ]
                     #item 7911
                     set result {}
                     break
@@ -1469,7 +1469,7 @@ $block_nesting == 0} {
                     #item 7908
                     if {$next_id == ""} {
                         #item 8528
-                        set g_errmsg [ mc2 "Program error." ]
+                        set g_errmsg [ mc2 "Missing block end." ]
                         #item 7911
                         set result {}
                         break
@@ -1612,6 +1612,7 @@ proc gen_component { db component print_body } {
 proc gen_insertion { db item_id type print_body } {
     #item 4788
     variable g_errmsg
+    variable g_erritem
     #item 4782
     set next [ nogoto::get_next_node $db $item_id 0 ]
     #item 4785
@@ -1621,7 +1622,11 @@ proc gen_insertion { db item_id type print_body } {
     #item 4793
     if {$insertion == ""} {
         #item 4796
-        set g_errmsg [ mc2 "Program error." ]
+        set g_errmsg [ mc2 "Insertion not ready:" ]
+        #item 9444
+        append g_errmsg " $name"
+        #item 9445
+        set g_erritem $item_id
         #item 4795
         set result {}
     } else {
@@ -2209,142 +2214,164 @@ proc generate { db gdb filename } {
 }
 
 proc generate_component { gdb diagram_id callbacks } {
-    #item 5623
+    #item 9462
     variable g_gen
     variable g_errmsg
-    #item 5608
+    #item 9461
     set extract_signature [ gen::get_callback \
     	$callbacks signature ]
     set commentator [ gen::get_callback $callbacks comment ]
-    #item 5609
-    set start_info [ gen::get_start_info $gdb $diagram_id ]
-    #item 5612
+    #item 9469
+    set start_info [ gen::get_start_info \
+    	$gdb $diagram_id ]
+    #item 9470
     lassign \
     $start_info \
     start_icon params_icon name params_text start_item
-    #item 7327
+    #item 9471
+    set g_gen($name) ""
+    #item 9473
     set insertions [ get_insertions $gdb $diagram_id ]
+    
+    set normal_9474 1
     foreach ins_id $insertions {
-        #item 8516
+        #item 9486
         set ins_name [ gen::p.vertex_text $gdb $ins_id ]
-        #item 7424
+        #item 9487
+        set ins_item [ gen::p.vertex_item $gdb $ins_id ]
+        #item 9476
+        set ins_dia [ get_diagram_id $gdb $ins_name ]
+        #item 9488
+        if {$ins_dia == $diagram_id} {
+            #item 9490
+            set erritem $ins_item
+            set errmsg [ mc2 "Invalid recursive insertion:" ]
+            set errmsg2 $ins_name
+            #item 9485
+            set erritem $ins_item
+            set errmsg [ mc2 "Failed generating insertion:" ]
+            set errmsg2 $ins_name
+            #item 9496
+            complain_dia $diagram_id \
+            	$erritem $errmsg $errmsg2
+            #item 9494
+            set component ""
+            set normal_9474 0
+            break
+        }
+        #item 9478
         if {[ info exists g_gen($ins_name) ]} {
             
         } else {
-            #item 7421
-            set ins_dia [ get_diagram_id $gdb $ins_name ]
-            #item 8519
-            if {$ins_dia == $diagram_id} {
-                #item 8522
-                set ins_item [ gen::p.vertex_item \
-                	$gdb $ins_id ]
-                #item 8521
-                complain_dia $diagram_id $ins_item \
-                	[ mc2 "Recursive insertion:" ] $ins_name
-                #item 8520
-                return ""
-                #item 8517
-                set ins_item [ gen::p.vertex_item \
-                	$gdb $ins_id ]
-                #item 8514
-                complain_dia $diagram_id $ins_item \
-                	[ mc2 "Failed insertion:" ] $ins_name
-                #item 8512
-                return ""
-            }
-            #item 7422
+            #item 9477
             set component [ generate_component \
             	$gdb $ins_dia $callbacks ]
-            #item 8509
+            #item 9481
             if {$component == ""} {
-                #item 8517
-                set ins_item [ gen::p.vertex_item \
-                	$gdb $ins_id ]
-                #item 8514
-                complain_dia $diagram_id $ins_item \
-                	[ mc2 "Failed insertion:" ] $ins_name
-                #item 8512
-                return ""
+                #item 9485
+                set erritem $ins_item
+                set errmsg [ mc2 "Failed generating insertion:" ]
+                set errmsg2 $ins_name
+                #item 9496
+                complain_dia $diagram_id \
+                	$erritem $errmsg $errmsg2
+                #item 9494
+                set component ""
+                set normal_9474 0
+                break
             }
         }
     }
-    #item 5610
-    set signature [ $extract_signature $params_text $name ]
-    #item 5613
-    lassign \
-    $signature \
-    errorMessage real_sign
-    #item 5614
-    if {$errorMessage != ""} {
-        #item 8515
-        set params_item [ gen::p.vertex_item \
-        	$gdb $params_icon ]
-        #item 7433
-        complain_dia $diagram_id $params_item \
-        	[ mc2 "Invalid signature." ] $errorMessage
-        #item 8504
-        return ""
-    }
-    #item 5618
-    set tree ""
-    set body ""
-    #item 5629
-    lassign \
-    [ try_nogoto $gdb $diagram_id $callbacks $name ] \
-    body decl_part with_part
-    #item 5619
-    if {$body == ""} {
-        #item 5624
-        if {$g_errmsg == ""} {
-            #item 5626
-            set errmsg \
-            	[ mc2 "Too complex for nogoto generator." ]
+    if {$normal_9474 == 1} {
+        #item 9500
+        set signature [ $extract_signature \
+        	$params_text $name ]
+        #item 9501
+        lassign \
+        $signature \
+        errorMessage real_sign
+        #item 9502
+        if {$errorMessage != ""} {
+            #item 9507
+            set erritem [ gen::p.vertex_item \
+            	$gdb $params_icon ]
+            set errmsg [ mc2 "Invalid signature." ]
+            set errmsg2 $errorMessage
+            #item 9496
+            complain_dia $diagram_id \
+            	$erritem $errmsg $errmsg2
+            #item 9494
+            set component ""
         } else {
-            #item 5627
-            set errmsg $g_errmsg
+            #item 9512
+            set tree ""
+            set body ""
+            #item 9522
+            lassign \
+            [ try_nogoto \
+            	$gdb $diagram_id $callbacks $name ] \
+            body decl_part with_part
+            #item 9513
+            if {$body == ""} {
+                #item 9517
+                if {$g_errmsg == ""} {
+                    #item 9519
+                    set errmsg2 \
+                    	[ mc2 "Too complex for nogoto generator." ]
+                } else {
+                    #item 9520
+                    set errmsg2 $g_errmsg
+                }
+                #item 9516
+                set errmsg \
+                	[ mc2 "Failed code generation." ]
+                #item 9496
+                complain_dia $diagram_id \
+                	$erritem $errmsg $errmsg2
+                #item 9494
+                set component ""
+            } else {
+                #item 9529
+                lassign \
+                $real_sign \
+                type prop_list parameters returns
+                #item 9530
+                if {$type == "subprogram"} {
+                    #item 9528
+                    array set props $prop_list
+                    #item 9533
+                    set subtype [ classify_subprogram \
+                    	$body $props(emptiness) ]
+                    #item 9534
+                    set props(subtype) $subtype
+                    #item 9535
+                    set prop_list [ array get props ]
+                    #item 9536
+                    set real_sign [ list \
+                    	$type $prop_list $parameters $returns ]
+                }
+                #item 9541
+                set component [ list \
+                	$diagram_id $name $real_sign \
+                	$body $decl_part $with_part ]
+                #item 9543
+                if {[ valid_component $component ]} {
+                    #item 9542
+                    set g_gen($name) $component
+                } else {
+                    #item 9546
+                    set errmsg [ mc2 "Inconsistent diagram." ]
+                    set errmsg2 $g_errmsg
+                    #item 9496
+                    complain_dia $diagram_id \
+                    	$erritem $errmsg $errmsg2
+                    #item 9494
+                    set component ""
+                }
+            }
         }
-        #item 5622
-        complain_dia $diagram_id {} \
-        	[ mc2 "Failed code generation." ] $errmsg
-        #item 8502
-        return ""
     }
-    #item 8281
-    lassign \
-    $real_sign \
-    type prop_list parameters returns
-    #item 8282
-    if {$type == "subprogram"} {
-        #item 8280
-        array set props $prop_list
-        #item 8285
-        set subtype [ classify_subprogram \
-        	$body $props(emptiness) ]
-        #item 8286
-        set props(subtype) $subtype
-        #item 8289
-        set prop_list [ array get props ]
-        #item 8307
-        set real_sign [ list \
-        	$type $prop_list $parameters $returns ]
-    }
-    #item 5611
-    set component [ list \
-    	$diagram_id $name $real_sign \
-    	$body $decl_part $with_part ]
-    #item 8320
-    if {[ valid_component $component ]} {
-        
-    } else {
-        #item 8323
-        complain_dia $diagram_id {} \
-        	[ mc2 "Inconsistent diagram." ] $g_errmsg
-        #item 8503
-        return ""
-    }
-    #item 7324
-    set g_gen($name) $component
-    #item 7325
+    #item 9492
     return $component
 }
 
@@ -5302,8 +5329,7 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     #item 5661
     if {$tree == ""} {
         #item 7431
-        complain_dia $diagram_id $g_erritem \
-        	[ mc2 "Could not generate with nogoto." ] $g_errmsg
+        complain_dia $diagram_id $g_erritem $g_errmsg ""
         #item 8481
         set g_errmsg [ mc2 "Some errors found." ]
         #item 5665
