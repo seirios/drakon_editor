@@ -1632,12 +1632,8 @@ proc gen_insertion { db item_id type print_body } {
     } else {
         #item 94050001
         if {$print_body == 2} {
-            #item 9414
-            set ins_spec [ gen_component "" $insertion 0 ]
             #item 9415
-            set ins_body [ gen_component "" $insertion 1 ]
-            #item 9416
-            set ins_all [ concat $ins_spec $ins_body ]
+            set ins_all [ gen_component "" $insertion 2 ]
             #item 9413
             set text [ join $ins_all "\n" ]
         } else {
@@ -2728,7 +2724,8 @@ proc handle_is_with { result_var type body decl_part with_part placement depth p
         #item 8065
         if {$print_body} {
             #item 8079
-            if {$placement == "body"} {
+            if {$placement == "body"
+|| $print_body == 2} {
                 #item 9437
                 set result [ concat $result $with_lines ]
             }
