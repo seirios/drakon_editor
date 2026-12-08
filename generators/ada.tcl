@@ -5149,25 +5149,29 @@ proc print_spec { db filename fhandle components header footer depth } {
     set part "visible"
     #item 6548
     set filtered [ concat $filtered \
-    	[ filter_types $components type private ] ]
+    	[ filter_types \
+    		$components type private ] ]
+    #item 9569
+    set filtered [ concat $filtered \
+    	[ filter_declarations \
+    		$components private ] ]
     #item 8214
     set filtered [ concat $filtered \
-    	[ filter_subprograms $components exprfunc private ] ]
+    	[ filter_subprograms \
+    		$components exprfunc private ] ]
     #item 9360
     set filtered [ concat $filtered \
-    	[ filter_subprograms $components exprfunc body ] ]
+    	[ filter_subprograms \
+    		$components exprfunc body ] ]
     #item 6549
     set filtered [ concat $filtered \
     	[ filter_types $components type visible ] ]
-    #item 9569
-    set filtered [ concat $filtered \
-    	[ filter_declarations $components private ] ]
-    #item 6595
-    set filtered [ concat $filtered \
-    	[ filter_declarations $components visible ] ]
     #item 6550
     set filtered [ concat $filtered \
     	[ filter_types $components subtype visible ] ]
+    #item 6595
+    set filtered [ concat $filtered \
+    	[ filter_declarations $components visible ] ]
     #item 6551
     set filtered [ concat $filtered \
     	[ filter_subprograms $components "" visible ] ]
