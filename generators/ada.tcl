@@ -1551,6 +1551,11 @@ proc gen_component { db component print_body } {
         [ gen::scan_diagram_description \
         	$db $diagram_id $drn_sections ] \
         spec_header spec_footer body_header body_footer
+        foreach section $drn_sections {
+            #item 9572
+            set $section [ gen::tab_convert \
+            	gen_ada::p.indentation [ set $section ] ]
+        }
     }
     #item 6831
     set result {}
@@ -2162,12 +2167,10 @@ proc generate { db gdb filename } {
                 lassign \
                 [ gen::scan_file_description $db $drn_sections ] \
                 spec_header spec_footer body_header body_footer
-                #item 5944
-                set tab_convert [ gen::get_callback $callbacks tab_convert ]
                 foreach section $drn_sections {
                     #item 5943
-                    set $section [ gen::tab_convert $tab_convert \
-                    	[ set $section ] ]
+                    set $section [ gen::tab_convert \
+                    	gen_ada::p.indentation [ set $section ] ]
                 }
                 #item 5930
                 if {[ is_empty_spec \
@@ -4533,6 +4536,11 @@ proc print_component { db fhandle component part depth } {
     [ gen::scan_diagram_description \
     	$db $diagram_id $drn_sections ] \
     spec_header spec_footer body_header body_footer
+    foreach section $drn_sections {
+        #item 9575
+        set $section [ gen::tab_convert \
+        	gen_ada::p.indentation [ set $section ] ]
+    }
     #item 6795
     set result {}
     #item 64990001
