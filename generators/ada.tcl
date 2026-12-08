@@ -1601,12 +1601,26 @@ proc gen_component { db component print_body } {
                 #item 68140004
                 error "Unexpected switch value: $type"
             }
-            #item 6829
-            set result $body
+            #item 9555
+            set result [ gen_declare \
+            	1 \
+            	$print_body \
+            	$body $decl_part ]
         }
     }
     #item 6820
     return $result
+}
+
+proc gen_declare { depth print_body body decl_part } {
+    #item 9557
+    if {$print_body} {
+        #item 9556
+        return $body
+    } else {
+        #item 9560
+        return $decl_part
+    }
 }
 
 proc gen_insertion { db item_id type print_body } {
@@ -4087,20 +4101,20 @@ proc parse_insertion { gdb item_id } {
             if {$_sw93900000_ == "body"} {
                 #item 7810
                 set type "ins_declare_body"
-                #item 7809
-                set name [ lindex $text 3 ]
+                #item 9563
+                set iname 3
             } else {
                 #item 93900002
                 if {$_sw93900000_ == "all"} {
                     #item 9389
                     set type "ins_declare_all"
-                    #item 7809
-                    set name [ lindex $text 3 ]
+                    #item 9563
+                    set iname 3
                 } else {
                     #item 9398
                     set type "ins_declare"
                     #item 9399
-                    set name [ lindex $text 2 ]
+                    set iname 2
                 }
             }
         } else {
@@ -4109,32 +4123,41 @@ proc parse_insertion { gdb item_id } {
                 #item 9420
                 set type "ins_body"
                 #item 9399
-                set name [ lindex $text 2 ]
+                set iname 2
             } else {
                 #item 77930003
                 if {$type == "all"} {
                     #item 9424
                     set type "ins_all"
                     #item 9399
-                    set name [ lindex $text 2 ]
+                    set iname 2
                 } else {
                     #item 7804
                     set type "ins"
                     #item 9400
-                    set name [ lindex $text 1 ]
+                    set iname 1
                 }
             }
         }
-        #item 7813
-        set diagram_id [ get_diagram_id \
-        	$gdb $name ]
-        #item 7814
-        if {$diagram_id == ""} {
-            #item 7816
+        #item 9564
+        if {[ llength $text ] > $iname + 1} {
+            #item 9567
             set error_msg \
-            	[ mc2 "Unknown diagram:" ]
-            #item 8527
-            append error_msg " $name"
+            	[ mc2 "Wrong insertion syntax." ]
+        } else {
+            #item 7809
+            set name [ lindex $text $iname ]
+            #item 7813
+            set diagram_id [ get_diagram_id \
+            	$gdb $name ]
+            #item 7814
+            if {$diagram_id == ""} {
+                #item 7816
+                set error_msg \
+                	[ mc2 "Unknown diagram:" ]
+                #item 8527
+                append error_msg " $name"
+            }
         }
     } else {
         #item 7790
@@ -4537,8 +4560,10 @@ proc print_component { db fhandle component part depth } {
                 #item 64990004
                 error "Unexpected switch value: $type"
             }
-            #item 6832
-            set print_body 1
+            #item 9561
+            set print_body [ expr { \
+            	$props(placement) != "private"
+            	|| $part == "private" } ]
         }
     }
     #item 8083
@@ -5065,15 +5090,16 @@ proc print_spec { db filename fhandle components header footer depth } {
     	[ filter_types $components type private ] ]
     #item 8214
     set filtered [ concat $filtered \
-    	[ filter_subprograms $components \
-    		exprfunc private ] ]
+    	[ filter_subprograms $components exprfunc private ] ]
     #item 9360
     set filtered [ concat $filtered \
-    	[ filter_subprograms $components \
-    		exprfunc body ] ]
+    	[ filter_subprograms $components exprfunc body ] ]
     #item 6549
     set filtered [ concat $filtered \
     	[ filter_types $components type visible ] ]
+    #item 9569
+    set filtered [ concat $filtered \
+    	[ filter_declarations $components private ] ]
     #item 6595
     set filtered [ concat $filtered \
     	[ filter_declarations $components visible ] ]
