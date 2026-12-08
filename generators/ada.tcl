@@ -5477,313 +5477,297 @@ proc undo_monkey_patch { } {
 }
 
 proc valid_component { component } {
-    #item 9939
+    #item 10058
     variable g_errmsg
-    #item 9928
+    #item 10056
     lassign \
     $component \
     diagram_id name signature body decl_part with_part
-    #item 9929
+    #item 10057
     lassign \
     $signature \
     type prop_list parameters returns
-    #item 9927
+    #item 10055
     array set props $prop_list
-    #item 9999
+    #item 10059
     set decl_type [ lindex $decl_part 0 ]
-    #item 99300001
+    #item 100600001
     if {$type == "subprogram"} {
-        #item 99430000
-        set _sw99430000_ $props(subtype)
-        #item 99430001
-        if {$_sw99430000_ == "subprogram"} {
-            #item 10000
+        #item 100790000
+        set _sw100790000_ $props(subtype)
+        #item 100790001
+        if {$_sw100790000_ == "subprogram"} {
+            #item 10113
             if {$decl_type == "visible"} {
-                #item 10003
+                #item 10246
+                set prologue $decl_type
+                #item 10234
                 set g_errmsg \
                 	[ mc2 "Invalid prologue:" ]
-                #item 10004
-                append g_errmsg " $decl_type"
-                #item 10002
+                #item 10235
+                append g_errmsg " $prologue"
+                #item 10233
                 return 0
             }
         } else {
-            #item 99430002
-            if {$_sw99430000_ == "exprfunc"} {
-                #item 9971
+            #item 100790002
+            if {$_sw100790000_ == "exprfunc"} {
+                #item 10126
                 if {$returns == ""} {
-                    #item 9973
+                    #item 10128
                     set g_errmsg \
                     	[ mc2 "Inconsistent return." ]
-                    #item 9972
-                    return 0
-                    #item 10005
-                    set g_errmsg \
-                    	[ mc2 "Invalid prologue:" ]
-                    #item 10006
-                    append g_errmsg " $decl_type"
-                    #item 9959
-                    return 0
-                    #item 9965
-                    set g_errmsg \
-                    	[ mc2 "Invalid prologue:" ]
-                    #item 10011
-                    append g_errmsg " with"
-                    #item 9964
+                    #item 10093
                     return 0
                 } else {
-                    #item 9957
+                    #item 10118
                     if {$props(placement) == "visible"} {
-                        #item 9961
+                        #item 10121
                         if {$decl_part == ""} {
-                            #item 9963
+                            #item 10123
                             if {$with_part == ""} {
                                 
                             } else {
-                                #item 9965
+                                #item 10244
+                                set prologue "with"
+                                #item 10234
                                 set g_errmsg \
                                 	[ mc2 "Invalid prologue:" ]
-                                #item 10011
-                                append g_errmsg " with"
-                                #item 9964
+                                #item 10235
+                                append g_errmsg " $prologue"
+                                #item 10233
                                 return 0
                             }
                         } else {
-                            #item 10005
+                            #item 10243
+                            set prologue $decl_type
+                            #item 10234
                             set g_errmsg \
                             	[ mc2 "Invalid prologue:" ]
-                            #item 10006
-                            append g_errmsg " $decl_type"
-                            #item 9959
-                            return 0
-                            #item 9965
-                            set g_errmsg \
-                            	[ mc2 "Invalid prologue:" ]
-                            #item 10011
-                            append g_errmsg " with"
-                            #item 9964
+                            #item 10235
+                            append g_errmsg " $prologue"
+                            #item 10233
                             return 0
                         }
                     } else {
-                        #item 9998
+                        #item 10129
                         if {$decl_part == ""} {
-                            #item 9963
+                            #item 10123
                             if {$with_part == ""} {
                                 
                             } else {
-                                #item 9965
+                                #item 10244
+                                set prologue "with"
+                                #item 10234
                                 set g_errmsg \
                                 	[ mc2 "Invalid prologue:" ]
-                                #item 10011
-                                append g_errmsg " with"
-                                #item 9964
+                                #item 10235
+                                append g_errmsg " $prologue"
+                                #item 10233
                                 return 0
                             }
                         } else {
-                            #item 10020
+                            #item 10133
                             if {$decl_type == "visible"} {
                                 
                             } else {
-                                #item 10023
+                                #item 10245
+                                set prologue $decl_type
+                                #item 10234
                                 set g_errmsg \
                                 	[ mc2 "Invalid prologue:" ]
-                                #item 10024
-                                append g_errmsg " $decl_type"
-                                #item 10022
+                                #item 10235
+                                append g_errmsg " $prologue"
+                                #item 10233
                                 return 0
                             }
                         }
                     }
                 }
             } else {
-                #item 99430003
-                if {$_sw99430000_ == "null"} {
-                    #item 9968
+                #item 100790003
+                if {$_sw100790000_ == "null"} {
+                    #item 10145
                     if {$decl_part == ""} {
                         
                     } else {
-                        #item 10007
+                        #item 10242
+                        set prologue $decl_type
+                        #item 10234
                         set g_errmsg \
                         	[ mc2 "Invalid prologue:" ]
-                        #item 10008
-                        append g_errmsg " $decl_type"
-                        #item 9969
+                        #item 10235
+                        append g_errmsg " $prologue"
+                        #item 10233
                         return 0
                     }
                 } else {
-                    #item 9950
-                    if {$decl_part == ""} {
-                        #item 9974
-                        if {[ is_null $body ]} {
+                    #item 10154
+                    if {[ is_null $body ]} {
+                        #item 10151
+                        if {$decl_part == ""} {
                             
                         } else {
-                            #item 9976
-                            set g_errmsg [ mc2 "Must be empty." ]
-                            #item 9975
+                            #item 10241
+                            set prologue $decl_type
+                            #item 10234
+                            set g_errmsg \
+                            	[ mc2 "Invalid prologue:" ]
+                            #item 10235
+                            append g_errmsg " $prologue"
+                            #item 10233
                             return 0
                         }
                     } else {
-                        #item 10009
+                        #item 10156
                         set g_errmsg \
-                        	[ mc2 "Invalid prologue:" ]
-                        #item 10010
-                        append g_errmsg " $decl_type"
-                        #item 9952
-                        return 0
-                        #item 9976
-                        set g_errmsg [ mc2 "Must be empty." ]
-                        #item 9975
+                        	[ mc2 "Must be empty." ]
+                        #item 10093
                         return 0
                     }
                 }
             }
         }
     } else {
-        #item 99300002
+        #item 100600002
         if {$type == "type"} {
-            #item 99850000
-            set _sw99850000_ $props(subtype)
-            #item 99850001
-            if {$_sw99850000_ == "type"} {
-                #item 9940
+            #item 101770000
+            set _sw101770000_ $props(subtype)
+            #item 101770001
+            if {$_sw101770000_ == "type"} {
+                #item 10183
                 if {$props(placement) == "private"} {
-                    #item 9997
+                    #item 10190
                     if {$decl_part == ""} {
-                        #item 9955
+                        #item 10188
                         if {$with_part == ""} {
                             
                         } else {
-                            #item 10012
+                            #item 10238
+                            set prologue "with"
+                            #item 10234
                             set g_errmsg \
                             	[ mc2 "Invalid prologue:" ]
-                            #item 10013
-                            append g_errmsg " with"
-                            #item 9956
+                            #item 10235
+                            append g_errmsg " $prologue"
+                            #item 10233
                             return 0
                         }
                     } else {
-                        #item 10025
+                        #item 10195
                         if {$decl_type == "visible"} {
                             
                         } else {
-                            #item 10026
+                            #item 10240
+                            set prologue $decl_type
+                            #item 10234
                             set g_errmsg \
                             	[ mc2 "Invalid prologue:" ]
-                            #item 10027
-                            append g_errmsg " $decl_type"
-                            #item 10029
+                            #item 10235
+                            append g_errmsg " $prologue"
+                            #item 10233
                             return 0
                         }
                     }
                 } else {
-                    #item 9953
+                    #item 10186
                     if {$decl_part == ""} {
-                        #item 9955
+                        #item 10188
                         if {$with_part == ""} {
                             
                         } else {
-                            #item 10012
+                            #item 10238
+                            set prologue "with"
+                            #item 10234
                             set g_errmsg \
                             	[ mc2 "Invalid prologue:" ]
-                            #item 10013
-                            append g_errmsg " with"
-                            #item 9956
+                            #item 10235
+                            append g_errmsg " $prologue"
+                            #item 10233
                             return 0
                         }
                     } else {
-                        #item 10016
+                        #item 10239
+                        set prologue $decl_type
+                        #item 10234
                         set g_errmsg \
                         	[ mc2 "Invalid prologue:" ]
-                        #item 10017
-                        append g_errmsg " $decl_type"
-                        #item 9942
-                        return 0
-                        #item 10012
-                        set g_errmsg \
-                        	[ mc2 "Invalid prologue:" ]
-                        #item 10013
-                        append g_errmsg " with"
-                        #item 9956
+                        #item 10235
+                        append g_errmsg " $prologue"
+                        #item 10233
                         return 0
                     }
                 }
             } else {
-                #item 99850002
-                if {$_sw99850000_ == "subtype"} {
+                #item 101770002
+                if {$_sw101770000_ == "subtype"} {
                     
                 } else {
-                    #item 99850003
-                    error "Unexpected switch value: $_sw99850000_"
+                    #item 101770003
+                    error "Unexpected switch value: $_sw101770000_"
                 }
-                #item 9991
+                #item 10205
                 if {$decl_part == ""} {
-                    #item 9993
+                    #item 10207
                     if {$with_part == ""} {
                         
                     } else {
-                        #item 10014
+                        #item 10237
+                        set prologue "with"
+                        #item 10234
                         set g_errmsg \
                         	[ mc2 "Invalid prologue:" ]
-                        #item 10015
-                        append g_errmsg " with"
-                        #item 9994
+                        #item 10235
+                        append g_errmsg " $prologue"
+                        #item 10233
                         return 0
                     }
                 } else {
-                    #item 10018
+                    #item 10236
+                    set prologue $decl_type
+                    #item 10234
                     set g_errmsg \
                     	[ mc2 "Invalid prologue:" ]
-                    #item 10019
-                    append g_errmsg " $decl_type"
-                    #item 9990
-                    return 0
-                    #item 10014
-                    set g_errmsg \
-                    	[ mc2 "Invalid prologue:" ]
-                    #item 10015
-                    append g_errmsg " with"
-                    #item 9994
+                    #item 10235
+                    append g_errmsg " $prologue"
+                    #item 10233
                     return 0
                 }
             }
         } else {
-            #item 99300003
+            #item 100600003
             if {$type == "declare"} {
                 
             } else {
-                #item 99300004
+                #item 100600004
                 error "Unexpected switch value: $type"
             }
-            #item 9977
+            #item 10216
             if {[ is_null $body ]} {
-                #item 9979
-                set g_errmsg [ mc2 "Must not be empty." ]
-                #item 9978
-                return 0
-                #item 10036
+                #item 10218
                 set g_errmsg \
-                	[ mc2 "Invalid prologue:" ]
-                #item 10037
-                append g_errmsg " $decl_type"
-                #item 10035
+                	[ mc2 "Must not be empty." ]
+                #item 10093
                 return 0
             } else {
-                #item 10032
+                #item 10220
                 if {($decl_part == "") || ($decl_type == "visible")} {
                     
                 } else {
-                    #item 10036
+                    #item 10225
+                    set prologue $decl_type
+                    #item 10234
                     set g_errmsg \
                     	[ mc2 "Invalid prologue:" ]
-                    #item 10037
-                    append g_errmsg " $decl_type"
-                    #item 10035
+                    #item 10235
+                    append g_errmsg " $prologue"
+                    #item 10233
                     return 0
                 }
             }
         }
     }
-    #item 9938
+    #item 10070
     return 1
 }
 
