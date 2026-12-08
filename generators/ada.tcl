@@ -1975,8 +1975,6 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                 	$body $indent
             }
         } else {
-            #item 8451
-            append line " is"
             #item 5569
             lappend result $line
             #item 6771
@@ -2063,8 +2061,6 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                         	$body $indent
                     }
                 } else {
-                    #item 8451
-                    append line " is"
                     #item 5569
                     lappend result $line
                     #item 6771
