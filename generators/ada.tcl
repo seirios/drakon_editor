@@ -1557,6 +1557,8 @@ proc gen_component { db component print_body } {
             	gen_ada::p.indentation [ set $section ] ]
         }
     }
+    #item 10031
+    set decl_part [ lrange $decl_part 1 end ]
     #item 6831
     set result {}
     #item 68140001
@@ -2658,7 +2660,7 @@ proc glue_special { gdb diagram_id } {
     	where diagram_id = :diagram_id
     	and type in ('when',
     		'agg_paren', 'agg_brack',
-    		'declare', 'with')
+    		'declare', 'visible', 'with')
     } ]
     foreach vertex_id $vertices {
         #item 4987
@@ -2692,14 +2694,20 @@ proc glue_special { gdb diagram_id } {
                             set line_end ""
                         } else {
                             #item 50170005
-                            if {$type == "with"} {
-                                
+                            if {$type == "visible"} {
+                                #item 10038
+                                set line_end ""
                             } else {
                                 #item 50170006
-                                error "Unexpected switch value: $type"
+                                if {$type == "with"} {
+                                    
+                                } else {
+                                    #item 50170007
+                                    error "Unexpected switch value: $type"
+                                }
+                                #item 6266
+                                set line_end ","
                             }
-                            #item 6266
-                            set line_end ","
                         }
                         #item 6226
                         set commentator gen_ada::commentator
@@ -2952,7 +2960,8 @@ proc idle_default { keywords kw_types result_name type text lookahead } {
     	"(" ")" "[" "]" ";" }
     #item 3696
     set kw_extra {
-    	name nested order }
+    	name nested order
+    	visible }
     #item 3616
     set consts { True False }
     #item 14810001
@@ -3141,208 +3150,208 @@ proc init_unit { unit filename } {
 }
 
 proc inspect_tree { node name depth print } {
-    #item 8924
+    #item 9719
     set result ""
-    #item 8925
+    #item 9720
     set indent [ gen::make_indent $depth ]
     set next_depth [ expr { $depth + 1 } ]
-    #item 9005
+    #item 9738
     if {$print && $name != ""} {
-        #item 8962
+        #item 9731
         lappend result "${indent}$name"
     }
-    #item 8862
+    #item 9683
     set length [ llength $node ]
-    #item 88640001
+    #item 96850001
     set i 1
     while { 1 } {
-        #item 88640002
+        #item 96850002
         if {$i < $length} {
             
         } else {
             break
         }
-        #item 8866
+        #item 9687
         set current [ lindex $node $i ]
-        #item 8959
+        #item 9728
         set type [ nodetype $current ]
-        #item 9126
+        #item 9815
         if {$print} {
-            #item 8960
+            #item 9729
             set line "${indent}$type"
         }
-        #item 88690001
+        #item 96900001
         if {$type == "action"} {
-            #item 9099
+            #item 9794
             if {$print} {
-                #item 8961
+                #item 9730
                 lappend result "$line: $current"
             }
         } else {
-            #item 88690002
+            #item 96900002
             if {$type == "if"} {
-                #item 8880
+                #item 9697
                 set cond_item [ lindex $current 1 ]
                 set then_node [ lindex $current 3 ]
                 set else_node [ lindex $current 2 ]
-                #item 8881
+                #item 9698
                 set then [ inspect_tree $then_node \
                 	"then" $next_depth $print ]
-                #item 8882
+                #item 9699
                 if {$else_node == "seq"} {
-                    #item 9098
+                    #item 9793
                     set else {}
                 } else {
-                    #item 8894
+                    #item 9702
                     set else [ inspect_tree $else_node \
                     	"else" $next_depth $print ]
                 }
-                #item 9101
+                #item 9796
                 if {$print} {
-                    #item 8964
+                    #item 9732
                     lappend result "$line: $cond_item"
-                    #item 8966
+                    #item 9733
                     set result [ concat $result $then $else ]
                 }
             } else {
-                #item 88690003
+                #item 96900003
                 if {$type == "loop"} {
-                    #item 8897
+                    #item 9703
                     set name_node [ lindex $current 1 ]
                     set name_item [ lindex $name_node 1 ]
-                    #item 8920
+                    #item 9715
                     set current [ lremove $current 1 ]
-                    #item 8917
+                    #item 9712
                     if {[ nodetype [ lindex $current 1 ] ] == "when"} {
-                        #item 8922
+                        #item 9717
                         set when_node [ list "seq" [ lindex $current 1 ] ]
-                        #item 8921
+                        #item 9716
                         set current [ lremove $current 1 ]
-                        #item 8923
+                        #item 9718
                         set when [ inspect_tree $when_node \
                         	"" $depth $print ]
                     } else {
-                        #item 9097
+                        #item 9792
                         set when {}
                     }
-                    #item 8879
+                    #item 9696
                     set body [ inspect_tree $current \
                     	"" $next_depth $print ]
-                    #item 9103
+                    #item 9798
                     if {$print} {
-                        #item 8967
+                        #item 9734
                         lappend result "$line: $name_node"
-                        #item 8898
+                        #item 9704
                         set result [ concat $result $when $body ]
                     }
                 } else {
-                    #item 88690004
+                    #item 96900004
                     if {($type == "exception") || ($type == "selection")} {
-                        #item 9055
+                        #item 9756
                         set var_item [ lindex $current 1 ]
                         set cases [ lindex $current 2 ]
-                        #item 9056
+                        #item 9757
                         set body [ inspect_tree $cases \
                         	"" $next_depth $print ]
-                        #item 9105
+                        #item 9800
                         if {$print} {
-                            #item 9059
+                            #item 9760
                             lappend result "$line: $var_item"
-                            #item 9057
+                            #item 9758
                             set result [ concat $result $body ]
                         }
                     } else {
-                        #item 88690006
+                        #item 96900006
                         if {$type == "case"} {
-                            #item 9049
+                            #item 9751
                             set cond_item [ lindex $current 1 ]
                             set actions [ lindex $current 2 ]
-                            #item 9051
+                            #item 9752
                             set body [ inspect_tree $actions \
                             	"" $next_depth $print ]
-                            #item 9107
+                            #item 9802
                             if {$print} {
-                                #item 9058
+                                #item 9759
                                 lappend result "$line: $cond_item"
-                                #item 9052
+                                #item 9753
                                 set result [ concat $result $body ]
                             }
                         } else {
-                            #item 88690007
+                            #item 96900007
                             if {$type == "block"} {
-                                #item 9063
+                                #item 9763
                                 set id [ lindex $current 1 ]
-                                #item 9068
+                                #item 9768
                                 set n 0
                                 while { 1 } {
-                                    #item 9064
+                                    #item 9764
                                     set inext [ expr { $i + 1 } ]
                                     set next [ lindex $node $inext ]
                                     set tnext [ nodetype $next ]
-                                    #item 9065
+                                    #item 9765
                                     if {$tnext == "declare"} {
                                         
                                     } else {
                                         break
                                     }
-                                    #item 9070
+                                    #item 9770
                                     set id [ lindex $next 1 ]
-                                    #item 9071
+                                    #item 9771
                                     incr n
-                                    #item 9069
+                                    #item 9769
                                     set i $inext
                                     set current $next
                                 }
-                                #item 9109
+                                #item 9804
                                 if {$print} {
-                                    #item 9075
+                                    #item 9774
                                     lappend result "$line: $id"
-                                    #item 9073
+                                    #item 9773
                                     if {$n == 0} {
                                         
                                     } else {
-                                        #item 9072
+                                        #item 9772
                                         lappend result "declare: $id"
                                     }
                                 }
                             } else {
-                                #item 88690008
+                                #item 96900008
                                 if {$type == "break"} {
-                                    #item 9111
+                                    #item 9806
                                     if {$print} {
-                                        #item 9081
+                                        #item 9777
                                         lappend result $line
                                     }
                                 } else {
-                                    #item 88690009
+                                    #item 96900009
                                     if {$type == "exit"} {
-                                        #item 9084
+                                        #item 9780
                                         set cond_item [ lindex $current 1 ]
                                         set negate [ lindex $current 2 ]
-                                        #item 9113
+                                        #item 9808
                                         if {$print} {
-                                            #item 9085
+                                            #item 9781
                                             lappend result "$line: $cond_item $negate"
                                         }
                                     } else {
-                                        #item 88690010
+                                        #item 96900010
                                         if {((((((((($type == "with") || ($type == "end")) || ($type == "record")) || ($type == "return")) || ($type == "insertion")) || ($type == "label")) || ($type == "for")) || ($type == "when")) || ($type == "agg_paren")) || ($type == "agg_brack")} {
-                                            #item 8901
+                                            #item 9707
                                             set id [ lindex $current 1 ]
-                                            #item 9115
+                                            #item 9810
                                             if {$print} {
-                                                #item 8973
+                                                #item 9735
                                                 lappend result "$line: $id"
                                             }
                                         } else {
-                                            #item 9023
+                                            #item 9745
                                             set id [ lindex $current 1 ]
-                                            #item 9117
+                                            #item 9812
                                             if {$print} {
-                                                #item 9042
+                                                #item 9746
                                                 lappend result "$line: $id"
                                             } else {
-                                                #item 9120
+                                                #item 9814
                                                 set result $id
                                             }
                                         }
@@ -3354,15 +3363,15 @@ proc inspect_tree { node name depth print } {
                 }
             }
         }
-        #item 88640003
+        #item 96850003
         incr i
     }
-    #item 9011
+    #item 9741
     if {$print && $result == ""} {
-        #item 9014
+        #item 9744
         set result [ list "${indent}null" ]
     }
-    #item 8863
+    #item 9684
     return $result
 }
 
@@ -4215,7 +4224,7 @@ proc parse_shelf { gdb item_id } {
                         set text $primary
                     } else {
                         #item 78510004
-                        if {((($type == "for") || ($type == "when")) || ($type == "declare")) || ($type == "with")} {
+                        if {(((($type == "for") || ($type == "when")) || ($type == "visible")) || ($type == "declare")) || ($type == "with")} {
                             #item 7870
                             if {$primary == ""} {
                                 #item 7872
@@ -4347,127 +4356,172 @@ proc preprocess_tokens { tokens } {
 }
 
 proc preprocess_tree { tree } {
-    #item 8486
+    #item 9875
     set error_item ""
     set error_msg ""
-    #item 8456
+    #item 9859
     set n_with 0
     set with_node { seq }
-    #item 8459
+    #item 9862
     set n_decl 0
     set decl_node { seq }
     while { 1 } {
-        #item 8454
+        #item 9857
         set node [ lindex $tree 1 ]
-        #item 8455
+        #item 9858
         set type [ lindex $node 0 ]
-        #item 84600001
+        #item 98630001
         if {$type == "with"} {
-            #item 8487
+            #item 9876
             if {$n_with == 0} {
                 
             } else {
-                #item 8523
+                #item 9884
                 set error_item [ lindex $node 1 ]
-                #item 8493
+                #item 9882
                 set error_msg \
                 	[ mc2 "Invalid item." ]
                 break
             }
-            #item 6207
+            #item 9850
             set tree_len [ llength $tree ]
-            #item 62010001
+            #item 98440001
             set i 1
             while { 1 } {
-                #item 62010002
+                #item 98440002
                 if {$i < $tree_len} {
                     
                 } else {
                     break
                 }
-                #item 6208
+                #item 9851
                 set node [ lindex $tree $i ]
-                #item 6322
-                set type [ lindex $node 0 ]
-                #item 6203
-                if {$type == "with"} {
+                #item 9846
+                if {[ nodetype $node ] == "with"} {
                     
                 } else {
                     break
                 }
-                #item 6209
+                #item 9852
                 lappend with_node [ lindex $node 1 ]
-                #item 6206
+                #item 9849
                 incr n_with
-                #item 62010003
+                #item 98440003
                 incr i
             }
-            #item 6210
+            #item 9853
             set tree [ lremove_range $tree 1 $n_with ]
         } else {
-            #item 84600002
+            #item 98630002
             if {$type == "declare"} {
-                
-            } else {
-                #item 9121
-                set print 0
-                #item 8533
-                set error_item [ inspect_tree \
-                	$tree "" 0 $print ]
-                #item 9122
-                if {$error_item == ""} {
+                #item 9879
+                if {$n_decl == 0} {
                     
                 } else {
-                    #item 9125
+                    #item 9885
+                    set error_item [ lindex $node 1 ]
+                    #item 9883
                     set error_msg \
                     	[ mc2 "Invalid item." ]
+                    break
                 }
-                break
-            }
-            #item 8490
-            if {$n_decl == 0} {
-                
+                #item 9831
+                set tree_len [ llength $tree ]
+                #item 98250001
+                set i 1
+                while { 1 } {
+                    #item 98250002
+                    if {$i < $tree_len} {
+                        
+                    } else {
+                        break
+                    }
+                    #item 9832
+                    set node [ lindex $tree $i ]
+                    #item 9827
+                    if {[ nodetype $node ] == "declare"} {
+                        
+                    } else {
+                        break
+                    }
+                    #item 9833
+                    lappend decl_node [ lindex $node 1 ]
+                    #item 9830
+                    incr n_decl
+                    #item 98250003
+                    incr i
+                }
+                #item 9834
+                set tree [ lremove_range $tree 1 $n_decl ]
+                #item 9917
+                set decl_node [ list \
+                	"declare" $decl_node ]
             } else {
-                #item 8524
-                set error_item [ lindex $node 1 ]
-                #item 8494
-                set error_msg \
-                	[ mc2 "Invalid item." ]
-                break
-            }
-            #item 6164
-            set tree_len [ llength $tree ]
-            #item 61570001
-            set i 1
-            while { 1 } {
-                #item 61570002
-                if {$i < $tree_len} {
+                #item 98630003
+                if {$type == "visible"} {
                     
                 } else {
+                    #item 9890
+                    set print 0
+                    #item 9886
+                    set error_item [ inspect_tree \
+                    	$tree "" 0 $print ]
+                    #item 9891
+                    if {$error_item == ""} {
+                        
+                    } else {
+                        #item 9894
+                        set error_msg \
+                        	[ mc2 "Invalid item." ]
+                    }
                     break
                 }
-                #item 6165
-                set node [ lindex $tree $i ]
-                #item 6323
-                set type [ lindex $node 0 ]
-                #item 6159
-                if {$type == "declare"} {
+                #item 9912
+                if {$n_decl == 0} {
                     
                 } else {
+                    #item 9916
+                    set error_item [ lindex $node 1 ]
+                    #item 9915
+                    set error_msg \
+                    	[ mc2 "Invalid item." ]
                     break
                 }
-                #item 6166
-                lappend decl_node [ lindex $node 1 ]
-                #item 6162
-                incr n_decl
-                #item 61570003
-                incr i
+                #item 9901
+                set tree_len [ llength $tree ]
+                #item 98950001
+                set i 1
+                while { 1 } {
+                    #item 98950002
+                    if {$i < $tree_len} {
+                        
+                    } else {
+                        break
+                    }
+                    #item 9902
+                    set node [ lindex $tree $i ]
+                    #item 9897
+                    if {[ nodetype $node ] == "visible"} {
+                        
+                    } else {
+                        break
+                    }
+                    #item 9903
+                    lappend decl_node [ lindex $node 1 ]
+                    #item 9900
+                    incr n_decl
+                    #item 98950003
+                    incr i
+                }
+                #item 9904
+                set tree [ lremove_range $tree 1 $n_decl ]
+                #item 9918
+                set decl_node [ list \
+                	"visible" $decl_node ]
             }
-            #item 6167
-            set tree [ lremove_range $tree 1 $n_decl ]
         }
     }
-    #item 6154
+    #item 9824
     return [ list $error_item $error_msg \
     	$tree $decl_node $with_node ]
 }
@@ -5382,15 +5436,6 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     }
     #item 5667
     set texts [ gen::extract_texts $db ]
-    #item 6182
-    if {[ llength $decl_node ] > 1} {
-        #item 6179
-        set decl_part [ print_node_core \
-        	$texts $decl_node $callbacks 0 ]
-    } else {
-        #item 6185
-        set decl_part {}
-    }
     #item 6187
     if {[ llength $with_node ] > 1} {
         #item 6186
@@ -5399,6 +5444,21 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     } else {
         #item 6189
         set with_part {}
+    }
+    #item 9919
+    set decl_type [ nodetype $decl_node ]
+    #item 9920
+    set decl_node [ lindex $decl_node 1 ]
+    #item 6182
+    if {[ llength $decl_node ] > 1} {
+        #item 6179
+        set decl_part [ print_node_core \
+        	$texts $decl_node $callbacks 0 ]
+        #item 9921
+        lprepend decl_part $decl_type
+    } else {
+        #item 6185
+        set decl_part {}
     }
     #item 5668
     set body [ print_node_core \
@@ -5417,226 +5477,313 @@ proc undo_monkey_patch { } {
 }
 
 proc valid_component { component } {
-    #item 8344
+    #item 9939
     variable g_errmsg
-    #item 8330
+    #item 9928
     lassign \
     $component \
     diagram_id name signature body decl_part with_part
-    #item 8331
+    #item 9929
     lassign \
     $signature \
     type prop_list parameters returns
-    #item 8329
+    #item 9927
     array set props $prop_list
-    #item 83320001
+    #item 9999
+    set decl_type [ lindex $decl_part 0 ]
+    #item 99300001
     if {$type == "subprogram"} {
-        #item 83630000
-        set _sw83630000_ $props(subtype)
-        #item 83630001
-        if {$_sw83630000_ == "subprogram"} {
-            
+        #item 99430000
+        set _sw99430000_ $props(subtype)
+        #item 99430001
+        if {$_sw99430000_ == "subprogram"} {
+            #item 10000
+            if {$decl_type == "visible"} {
+                #item 10003
+                set g_errmsg \
+                	[ mc2 "Invalid prologue:" ]
+                #item 10004
+                append g_errmsg " $decl_type"
+                #item 10002
+                return 0
+            }
         } else {
-            #item 83630002
-            if {$_sw83630000_ == "exprfunc"} {
-                #item 8401
+            #item 99430002
+            if {$_sw99430000_ == "exprfunc"} {
+                #item 9971
                 if {$returns == ""} {
-                    #item 8403
+                    #item 9973
                     set g_errmsg \
                     	[ mc2 "Inconsistent return." ]
-                    #item 8402
+                    #item 9972
                     return 0
-                    #item 8383
+                    #item 10005
                     set g_errmsg \
-                    	[ mc2 "Invalid item." ]
-                    #item 8382
+                    	[ mc2 "Invalid prologue:" ]
+                    #item 10006
+                    append g_errmsg " $decl_type"
+                    #item 9959
                     return 0
-                    #item 8388
+                    #item 9965
                     set g_errmsg \
-                    	[ mc2 "Invalid item." ]
-                    #item 8387
+                    	[ mc2 "Invalid prologue:" ]
+                    #item 10011
+                    append g_errmsg " with"
+                    #item 9964
                     return 0
                 } else {
-                    #item 8380
-                    if {$props(placement) != "visible"} {
-                        #item 9189
+                    #item 9957
+                    if {$props(placement) == "visible"} {
+                        #item 9961
                         if {$decl_part == ""} {
-                            #item 8386
+                            #item 9963
                             if {$with_part == ""} {
                                 
                             } else {
-                                #item 8388
+                                #item 9965
                                 set g_errmsg \
-                                	[ mc2 "Invalid item." ]
-                                #item 8387
-                                return 0
-                            }
-                        }
-                    } else {
-                        #item 8384
-                        if {$decl_part == ""} {
-                            #item 8386
-                            if {$with_part == ""} {
-                                
-                            } else {
-                                #item 8388
-                                set g_errmsg \
-                                	[ mc2 "Invalid item." ]
-                                #item 8387
+                                	[ mc2 "Invalid prologue:" ]
+                                #item 10011
+                                append g_errmsg " with"
+                                #item 9964
                                 return 0
                             }
                         } else {
-                            #item 8383
+                            #item 10005
                             set g_errmsg \
-                            	[ mc2 "Invalid item." ]
-                            #item 8382
+                            	[ mc2 "Invalid prologue:" ]
+                            #item 10006
+                            append g_errmsg " $decl_type"
+                            #item 9959
                             return 0
-                            #item 8388
+                            #item 9965
                             set g_errmsg \
-                            	[ mc2 "Invalid item." ]
-                            #item 8387
+                            	[ mc2 "Invalid prologue:" ]
+                            #item 10011
+                            append g_errmsg " with"
+                            #item 9964
                             return 0
+                        }
+                    } else {
+                        #item 9998
+                        if {$decl_part == ""} {
+                            #item 9963
+                            if {$with_part == ""} {
+                                
+                            } else {
+                                #item 9965
+                                set g_errmsg \
+                                	[ mc2 "Invalid prologue:" ]
+                                #item 10011
+                                append g_errmsg " with"
+                                #item 9964
+                                return 0
+                            }
+                        } else {
+                            #item 10020
+                            if {$decl_type == "visible"} {
+                                
+                            } else {
+                                #item 10023
+                                set g_errmsg \
+                                	[ mc2 "Invalid prologue:" ]
+                                #item 10024
+                                append g_errmsg " $decl_type"
+                                #item 10022
+                                return 0
+                            }
                         }
                     }
                 }
             } else {
-                #item 83630003
-                if {$_sw83630000_ == "null"} {
-                    #item 8393
+                #item 99430003
+                if {$_sw99430000_ == "null"} {
+                    #item 9968
                     if {$decl_part == ""} {
                         
                     } else {
-                        #item 8497
+                        #item 10007
                         set g_errmsg \
-                        	[ mc2 "Invalid item." ]
-                        #item 8395
+                        	[ mc2 "Invalid prologue:" ]
+                        #item 10008
+                        append g_errmsg " $decl_type"
+                        #item 9969
                         return 0
                     }
                 } else {
-                    #item 8370
+                    #item 9950
                     if {$decl_part == ""} {
-                        #item 8408
+                        #item 9974
                         if {[ is_null $body ]} {
                             
                         } else {
-                            #item 8410
+                            #item 9976
                             set g_errmsg [ mc2 "Must be empty." ]
-                            #item 8409
+                            #item 9975
                             return 0
                         }
                     } else {
-                        #item 8498
+                        #item 10009
                         set g_errmsg \
-                        	[ mc2 "Invalid item." ]
-                        #item 8372
+                        	[ mc2 "Invalid prologue:" ]
+                        #item 10010
+                        append g_errmsg " $decl_type"
+                        #item 9952
                         return 0
-                        #item 8410
+                        #item 9976
                         set g_errmsg [ mc2 "Must be empty." ]
-                        #item 8409
+                        #item 9975
                         return 0
                     }
                 }
             }
         }
     } else {
-        #item 83320002
+        #item 99300002
         if {$type == "type"} {
-            #item 91740000
-            set _sw91740000_ $props(subtype)
-            #item 91740001
-            if {$_sw91740000_ == "type"} {
-                #item 8359
+            #item 99850000
+            set _sw99850000_ $props(subtype)
+            #item 99850001
+            if {$_sw99850000_ == "type"} {
+                #item 9940
                 if {$props(placement) == "private"} {
-                    #item 9188
+                    #item 9997
                     if {$decl_part == ""} {
-                        #item 8376
+                        #item 9955
                         if {$with_part == ""} {
                             
                         } else {
-                            #item 8496
+                            #item 10012
                             set g_errmsg \
-                            	[ mc2 "Invalid item." ]
-                            #item 8377
+                            	[ mc2 "Invalid prologue:" ]
+                            #item 10013
+                            append g_errmsg " with"
+                            #item 9956
+                            return 0
+                        }
+                    } else {
+                        #item 10025
+                        if {$decl_type == "visible"} {
+                            
+                        } else {
+                            #item 10026
+                            set g_errmsg \
+                            	[ mc2 "Invalid prologue:" ]
+                            #item 10027
+                            append g_errmsg " $decl_type"
+                            #item 10029
                             return 0
                         }
                     }
                 } else {
-                    #item 8374
+                    #item 9953
                     if {$decl_part == ""} {
-                        #item 8376
+                        #item 9955
                         if {$with_part == ""} {
                             
                         } else {
-                            #item 8496
+                            #item 10012
                             set g_errmsg \
-                            	[ mc2 "Invalid item." ]
-                            #item 8377
+                            	[ mc2 "Invalid prologue:" ]
+                            #item 10013
+                            append g_errmsg " with"
+                            #item 9956
                             return 0
                         }
                     } else {
-                        #item 8499
+                        #item 10016
                         set g_errmsg \
-                        	[ mc2 "Invalid item." ]
-                        #item 8361
+                        	[ mc2 "Invalid prologue:" ]
+                        #item 10017
+                        append g_errmsg " $decl_type"
+                        #item 9942
                         return 0
-                        #item 8496
+                        #item 10012
                         set g_errmsg \
-                        	[ mc2 "Invalid item." ]
-                        #item 8377
+                        	[ mc2 "Invalid prologue:" ]
+                        #item 10013
+                        append g_errmsg " with"
+                        #item 9956
                         return 0
                     }
                 }
             } else {
-                #item 91740002
-                if {$_sw91740000_ == "subtype"} {
+                #item 99850002
+                if {$_sw99850000_ == "subtype"} {
                     
                 } else {
-                    #item 91740003
-                    error "Unexpected switch value: $_sw91740000_"
+                    #item 99850003
+                    error "Unexpected switch value: $_sw99850000_"
                 }
-                #item 9182
+                #item 9991
                 if {$decl_part == ""} {
-                    #item 9184
+                    #item 9993
                     if {$with_part == ""} {
                         
                     } else {
-                        #item 9186
+                        #item 10014
                         set g_errmsg \
-                        	[ mc2 "Invalid item." ]
-                        #item 9185
+                        	[ mc2 "Invalid prologue:" ]
+                        #item 10015
+                        append g_errmsg " with"
+                        #item 9994
                         return 0
                     }
                 } else {
-                    #item 9187
+                    #item 10018
                     set g_errmsg \
-                    	[ mc2 "Invalid item." ]
-                    #item 9181
+                    	[ mc2 "Invalid prologue:" ]
+                    #item 10019
+                    append g_errmsg " $decl_type"
+                    #item 9990
                     return 0
-                    #item 9186
+                    #item 10014
                     set g_errmsg \
-                    	[ mc2 "Invalid item." ]
-                    #item 9185
+                    	[ mc2 "Invalid prologue:" ]
+                    #item 10015
+                    append g_errmsg " with"
+                    #item 9994
                     return 0
                 }
             }
         } else {
-            #item 83320003
+            #item 99300003
             if {$type == "declare"} {
                 
             } else {
-                #item 83320004
+                #item 99300004
                 error "Unexpected switch value: $type"
             }
-            #item 8411
+            #item 9977
             if {[ is_null $body ]} {
-                #item 8413
+                #item 9979
                 set g_errmsg [ mc2 "Must not be empty." ]
-                #item 8412
+                #item 9978
                 return 0
+                #item 10036
+                set g_errmsg \
+                	[ mc2 "Invalid prologue:" ]
+                #item 10037
+                append g_errmsg " $decl_type"
+                #item 10035
+                return 0
+            } else {
+                #item 10032
+                if {($decl_part == "") || ($decl_type == "visible")} {
+                    
+                } else {
+                    #item 10036
+                    set g_errmsg \
+                    	[ mc2 "Invalid prologue:" ]
+                    #item 10037
+                    append g_errmsg " $decl_type"
+                    #item 10035
+                    return 0
+                }
             }
         }
     }
-    #item 8340
+    #item 9938
     return 1
 }
 
