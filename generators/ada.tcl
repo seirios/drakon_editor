@@ -2315,6 +2315,7 @@ proc generate_component { gdb diagram_id callbacks } {
                     set errmsg2 $g_errmsg
                 }
                 #item 9516
+                set erritem ""
                 set errmsg \
                 	[ mc2 "Failed code generation." ]
                 #item 9496
@@ -2352,6 +2353,7 @@ proc generate_component { gdb diagram_id callbacks } {
                     set g_gen($name) $component
                 } else {
                     #item 9546
+                    set erritem ""
                     set errmsg [ mc2 "Inconsistent diagram." ]
                     set errmsg2 $g_errmsg
                     #item 9496
@@ -5466,24 +5468,10 @@ proc valid_component { component } {
             } else {
                 #item 83630003
                 if {$_sw83630000_ == "null"} {
-                    #item 8397
-                    if {$returns == ""} {
-                        #item 8393
-                        if {$decl_part == ""} {
-                            
-                        } else {
-                            #item 8497
-                            set g_errmsg \
-                            	[ mc2 "Invalid item." ]
-                            #item 8395
-                            return 0
-                        }
+                    #item 8393
+                    if {$decl_part == ""} {
+                        
                     } else {
-                        #item 8495
-                        set g_errmsg \
-                        	[ mc2 "Inconsistent return." ]
-                        #item 8399
-                        return 0
                         #item 8497
                         set g_errmsg \
                         	[ mc2 "Invalid item." ]
