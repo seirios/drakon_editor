@@ -1,10 +1,12 @@
 * Ada generator
-** TODO Allow nested package declarations
-+ Introduce 'package' and 'private' shelves
-** TODO Rework how private types are specified
-+ Can we generate the partial view automatically?
-+ 'private' + 'body' for no partial view
-+ 'limited:body' for explicitly limited
+** TODO Allow nested package/task/protected declarations
++ Introduce corresponding diagram types
++ How do we deal with 'package body'?
+  + Use keyword 'packagebody'?
+  + Use keywords 'package body'?
+  + Add keyword 'placement'?
++ Perhaps we'll need a 'private' block
++ Make sure 'nested' insertions are up to the task
 ** TODO Support more complex aggregates
 + Type-qualified, for assignments, e.g., `Type'();`
 + Parse prefix/suffix from secondary text
@@ -12,7 +14,6 @@
 + Other functions possible in top box
 + One argument per line
 + Strings are auto-concatenated
-** TODO Add support for 'pragma'
 ** INPR Add test cases
 ** TODO Add support for 'incomplete' types (?)
 ** TODO Allow other description sections (?)
@@ -20,12 +21,15 @@
 + === context === containing toplevel with and use clauses.
 + === generic === containing generic section.
 + === body_context === for body-only context.
-** TODO Investigate support for nested loop breaking with nogoto
-** TODO Bug hunt: why empty case ends selection printing early
-** TODO Bug hunt: why empty loop triggers error
 ** TODO Add support for 'Select' in select icon (?)
 + Use regular if-else tree
 + Check when elsif can be used
+** TODO Investigate support for nested loop breaking with nogoto
+** WONTFIX Add support for 'pragma'
+** WONTFIX Rework how private types are specified
++ Can we generate the partial view automatically? No!
+** DONE Bug hunt: why empty loop triggers error
+** DONE Bug hunt: why empty case ends selection printing early
 ** DONE Rework how order works
 + All declarations go into the same order chain
 + At each order level, sort as:

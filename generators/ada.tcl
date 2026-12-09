@@ -3889,32 +3889,32 @@ proc p.rewire_loop_any { gdb start end scheme } {
     #item 3866
     set name [ gen::p.vertex_text $gdb $end ]
     #item 1627
-    set loop_id [ \
-    	gen::p.insert_vertex $gdb $diagram_id [ \
-    		gen::append_digits $item_id 0001 ] \
+    set init_id [ gen::p.insert_vertex \
+    	$gdb $diagram_id \
+    	[ gen::append_digits $item_id 0001 ] \
     	"action" $scheme "" 0 ]
     #item 1645
-    set check_id [ \
-    	gen::p.insert_vertex $gdb $diagram_id [ \
-    		gen::append_digits $item_id 0002 ] \
+    set check_id [ gen::p.insert_vertex \
+    	$gdb $diagram_id \
+    	[ gen::append_digits $item_id 0002 ] \
     	"case" $name "" 0 ]
     #item 1628
-    set endloop_id [ \
-    	gen::p.insert_vertex $gdb $diagram_id [ \
-    		gen::append_digits $item_id 0003 ] \
+    set advance_id [ gen::p.insert_vertex \
+    	$gdb $diagram_id \
+    	[ gen::append_digits $item_id 0003 ] \
     	"action" "" "" 0 ]
+    #item 10251
+    gen::p.relink $gdb $end $advance_id
+    gen::p.link $gdb $advance_id 1 $check_id
+    
+    gen::p.relink $gdb $start $init_id
+    gen::p.link $gdb $init_id 1 $check_id
     #item 1631
-    set loop_body [ gen::p.get_next $gdb $start 2 ]
+    set first_loop [ gen::p.get_next $gdb $start 2 ]
     set after_loop [ gen::p.get_next $gdb $start 1 ]
     #item 1629
-    gen::p.relink $gdb $start $loop_id
-    gen::p.relink $gdb $end $endloop_id
-    
-    gen::p.link $gdb $loop_id 1 $check_id
     gen::p.link $gdb $check_id 1 $after_loop
-    gen::p.link $gdb $check_id 2 $loop_body
-    
-    gen::p.link $gdb $endloop_id 1 $check_id
+    gen::p.link $gdb $check_id 2 $first_loop
     #item 1630
     $gdb eval {
     	delete from links where src = :start;
