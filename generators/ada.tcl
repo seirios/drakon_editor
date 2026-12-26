@@ -1821,8 +1821,9 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             #item 5537
             lappend result $line
             #item 5549
-            if {[ handle_is_with result \
-	$type $body $decl_part $with_part \
+            if {[ handle_subprogram_is \
+	result $type $body \
+	$decl_part $with_part \
 	$placement $depth $print_body ]} {
                 #item 6447
                 lappend_indent result \
@@ -1903,8 +1904,9 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             #item 5537
             lappend result $line
             #item 5549
-            if {[ handle_is_with result \
-	$type $body $decl_part $with_part \
+            if {[ handle_subprogram_is \
+	result $type $body \
+	$decl_part $with_part \
 	$placement $depth $print_body ]} {
                 #item 6447
                 lappend_indent result \
@@ -1964,22 +1966,10 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
         }
         #item 102650001
         if {$view == "full"} {
-            #item 8439
-            append line " is"
-            #item 7047
-            if {$abstract} {
-                #item 5567
-                append line " abstract"
-            }
-            #item 7094
-            append line [ handle_tagged_limited \
-            	$limit $tagtype ]
-            #item 6443
-            lappend result $line
-            #item 8193
-            if {[ is_null $body ]} {
-                
-            } else {
+            #item 10273
+            if {[ handle_type_is \
+	result $line $body \
+	$abstract $limit $tagtype ]} {
                 #item 6847
                 lappend_indent result \
                 	$body $indent
@@ -2054,22 +2044,10 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
             }
             #item 102650001
             if {$view == "full"} {
-                #item 8439
-                append line " is"
-                #item 7047
-                if {$abstract} {
-                    #item 5567
-                    append line " abstract"
-                }
-                #item 7094
-                append line [ handle_tagged_limited \
-                	$limit $tagtype ]
-                #item 6443
-                lappend result $line
-                #item 8193
-                if {[ is_null $body ]} {
-                    
-                } else {
+                #item 10273
+                if {[ handle_type_is \
+	result $line $body \
+	$abstract $limit $tagtype ]} {
                     #item 6847
                     lappend_indent result \
                     	$body $indent
@@ -2153,22 +2131,10 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                     }
                     #item 102650001
                     if {$view == "full"} {
-                        #item 8439
-                        append line " is"
-                        #item 7047
-                        if {$abstract} {
-                            #item 5567
-                            append line " abstract"
-                        }
-                        #item 7094
-                        append line [ handle_tagged_limited \
-                        	$limit $tagtype ]
-                        #item 6443
-                        lappend result $line
-                        #item 8193
-                        if {[ is_null $body ]} {
-                            
-                        } else {
+                        #item 10273
+                        if {[ handle_type_is \
+	result $line $body \
+	$abstract $limit $tagtype ]} {
                             #item 6847
                             lappend_indent result \
                             	$body $indent
@@ -2840,7 +2806,7 @@ proc glue_special { gdb diagram_id } {
     }
 }
 
-proc handle_is_with { result_var type body decl_part with_part placement depth print_body } {
+proc handle_subprogram_is { result_var type body decl_part with_part placement depth print_body } {
     #item 4509
     upvar 1 $result_var result
     #item 8073
@@ -2925,13 +2891,33 @@ proc handle_is_with { result_var type body decl_part with_part placement depth p
     }
 }
 
-proc handle_tagged_limited { limit tagtype } {
-    #item 7092
-    set line ""
-    #item 70730001
-    if {$tagtype == "tagged"} {
-        #item 7072
-        append line " tagged"
+proc handle_type_is { result_var line body abstract limit tagtype } {
+    #item 10286
+    upvar 1 $result_var result
+    #item 10283
+    append line " is"
+    #item 10277
+    if {$abstract} {
+        #item 10275
+        append line " abstract"
+    }
+    #item 10292
+    if {$tagtype == "interface"} {
+        #item 7085
+        if {$limit == ""} {
+            
+        } else {
+            #item 7084
+            append line " $limit"
+        }
+        #item 7080
+        append line " interface"
+    } else {
+        #item 10294
+        if {$tagtype == "tagged"} {
+            #item 7072
+            append line " tagged"
+        }
         #item 7082
         if {$limit == ""} {
             
@@ -2939,30 +2925,17 @@ proc handle_tagged_limited { limit tagtype } {
             #item 7081
             append line " $limit"
         }
-    } else {
-        #item 70730002
-        if {$tagtype == "interface"} {
-            #item 7085
-            if {$limit == ""} {
-                
-            } else {
-                #item 7084
-                append line " $limit"
-            }
-            #item 7080
-            append line " interface"
-        } else {
-            #item 7089
-            if {$limit == ""} {
-                
-            } else {
-                #item 7088
-                append line " $limit"
-            }
-        }
     }
-    #item 7093
-    return $line
+    #item 10301
+    lappend result $line
+    #item 10281
+    if {[ is_null $body ]} {
+        #item 10288
+        return 0
+    } else {
+        #item 10289
+        return 1
+    }
 }
 
 proc has_inactive_icons { db } {
