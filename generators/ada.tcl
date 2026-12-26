@@ -1651,19 +1651,11 @@ proc gen_insertion { db item_id type print_body } {
         #item 4795
         set result {}
     } else {
-        #item 94050001
-        if {$print_body == 2} {
-            #item 9415
-            set ins_all [ gen_component "" $insertion 2 ]
-            #item 9413
-            set text [ join $ins_all "\n" ]
-        } else {
-            #item 6905
-            set ins_body [ gen_component \
-            	"" $insertion $print_body ]
-            #item 5236
-            set text [ join $ins_body "\n" ]
-        }
+        #item 6905
+        set ins_body [ gen_component \
+        	"" $insertion $print_body ]
+        #item 5236
+        set text [ join $ins_body "\n" ]
         #item 5232
         set_node_text $db $item_id $text
         #item 5233
@@ -1948,13 +1940,10 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
     #item 5587
     set indent \
     	[ gen::make_indent $depth ]
-    #item 6444
-    if {$print_body} {
-        #item 5589
-        lappend_notempty \
-        	result $body_header
-        #item 8418
-        set view "full"
+    #item 10261
+    if {$print_body == 2} {
+        #item 10252
+        set view "incomplete"
         #item 8431
         set line $type
         #item 8426
@@ -1973,7 +1962,7 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
             #item 8441
             set line "\)"
         }
-        #item 9132
+        #item 102650001
         if {$view == "full"} {
             #item 8439
             append line " is"
@@ -1996,20 +1985,33 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                 	$body $indent
             }
         } else {
-            #item 5569
-            lappend result $line
-            #item 6771
-            lappend_indent result \
-            	$decl_part $indent
-            #item 8092
-            if {$with_part == ""} {
-                
-            } else {
-                #item 8095
-                lappend result "with"
-                #item 8096
+            #item 102650002
+            if {$view == "partial"} {
+                #item 5569
+                lappend result $line
+                #item 6771
                 lappend_indent result \
-                	$with_part $indent
+                	$decl_part $indent
+                #item 8092
+                if {$with_part == ""} {
+                    
+                } else {
+                    #item 8095
+                    lappend result "with"
+                    #item 8096
+                    lappend_indent result \
+                    	$with_part $indent
+                }
+            } else {
+                #item 102650003
+                if {$view == "incomplete"} {
+                    
+                } else {
+                    #item 102650004
+                    error "Unexpected switch value: $view"
+                }
+                #item 10259
+                lappend result $line
             }
         }
         #item 5596
@@ -2025,63 +2027,56 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
             	result $spec_footer
         }
     } else {
-        #item 6792
-        if {[ llength $decl_part ] == 0} {
-            
-        } else {
-            #item 9435
+        #item 6444
+        if {$print_body} {
+            #item 5589
             lappend_notempty \
-            	result $spec_header
-            #item 9141
-            set partial [ lindex $decl_part 1 ]
-            #item 9136
-            if {[ lindex $partial 0 ] == "type"} {
-                #item 9140
-                lappend result $partial
+            	result $body_header
+            #item 8418
+            set view "full"
+            #item 8431
+            set line $type
+            #item 8426
+            append line " $name"
+            #item 8424
+            if {[ llength $parameters ] == 0} {
+                
             } else {
-                #item 8419
-                set view "partial"
-                #item 8431
-                set line $type
-                #item 8426
-                append line " $name"
-                #item 8424
-                if {[ llength $parameters ] == 0} {
+                #item 8440
+                append line " \("
+                #item 8442
+                lappend result $line
+                #item 8443
+                print_parameter_list \
+                	result $parameters $indent
+                #item 8441
+                set line "\)"
+            }
+            #item 102650001
+            if {$view == "full"} {
+                #item 8439
+                append line " is"
+                #item 7047
+                if {$abstract} {
+                    #item 5567
+                    append line " abstract"
+                }
+                #item 7094
+                append line [ handle_tagged_limited \
+                	$limit $tagtype ]
+                #item 6443
+                lappend result $line
+                #item 8193
+                if {[ is_null $body ]} {
                     
                 } else {
-                    #item 8440
-                    append line " \("
-                    #item 8442
-                    lappend result $line
-                    #item 8443
-                    print_parameter_list \
-                    	result $parameters $indent
-                    #item 8441
-                    set line "\)"
+                    #item 6847
+                    lappend_indent result \
+                    	$body $indent
                 }
-                #item 9132
-                if {$view == "full"} {
-                    #item 8439
-                    append line " is"
-                    #item 7047
-                    if {$abstract} {
-                        #item 5567
-                        append line " abstract"
-                    }
-                    #item 7094
-                    append line [ handle_tagged_limited \
-                    	$limit $tagtype ]
-                    #item 6443
-                    lappend result $line
-                    #item 8193
-                    if {[ is_null $body ]} {
-                        
-                    } else {
-                        #item 6847
-                        lappend_indent result \
-                        	$body $indent
-                    }
-                } else {
+            } else {
+                #item 102650002
+                if {$view == "partial"} {
                     #item 5569
                     lappend result $line
                     #item 6771
@@ -2097,6 +2092,16 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                         lappend_indent result \
                         	$with_part $indent
                     }
+                } else {
+                    #item 102650003
+                    if {$view == "incomplete"} {
+                        
+                    } else {
+                        #item 102650004
+                        error "Unexpected switch value: $view"
+                    }
+                    #item 10259
+                    lappend result $line
                 }
             }
             #item 5596
@@ -2110,6 +2115,107 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                 #item 9434
                 lappend_notempty \
                 	result $spec_footer
+            }
+        } else {
+            #item 6792
+            if {[ llength $decl_part ] == 0} {
+                
+            } else {
+                #item 9435
+                lappend_notempty \
+                	result $spec_header
+                #item 9141
+                set visible [ lindex $decl_part 1 ]
+                #item 9136
+                if {[ lindex $visible 0 ] == "type"} {
+                    #item 9140
+                    lappend result $visible
+                } else {
+                    #item 8419
+                    set view "partial"
+                    #item 8431
+                    set line $type
+                    #item 8426
+                    append line " $name"
+                    #item 8424
+                    if {[ llength $parameters ] == 0} {
+                        
+                    } else {
+                        #item 8440
+                        append line " \("
+                        #item 8442
+                        lappend result $line
+                        #item 8443
+                        print_parameter_list \
+                        	result $parameters $indent
+                        #item 8441
+                        set line "\)"
+                    }
+                    #item 102650001
+                    if {$view == "full"} {
+                        #item 8439
+                        append line " is"
+                        #item 7047
+                        if {$abstract} {
+                            #item 5567
+                            append line " abstract"
+                        }
+                        #item 7094
+                        append line [ handle_tagged_limited \
+                        	$limit $tagtype ]
+                        #item 6443
+                        lappend result $line
+                        #item 8193
+                        if {[ is_null $body ]} {
+                            
+                        } else {
+                            #item 6847
+                            lappend_indent result \
+                            	$body $indent
+                        }
+                    } else {
+                        #item 102650002
+                        if {$view == "partial"} {
+                            #item 5569
+                            lappend result $line
+                            #item 6771
+                            lappend_indent result \
+                            	$decl_part $indent
+                            #item 8092
+                            if {$with_part == ""} {
+                                
+                            } else {
+                                #item 8095
+                                lappend result "with"
+                                #item 8096
+                                lappend_indent result \
+                                	$with_part $indent
+                            }
+                        } else {
+                            #item 102650003
+                            if {$view == "incomplete"} {
+                                
+                            } else {
+                                #item 102650004
+                                error "Unexpected switch value: $view"
+                            }
+                            #item 10259
+                            lappend result $line
+                        }
+                    }
+                }
+                #item 5596
+                add_last_char result ";"
+                #item 6456
+                if {$print_body} {
+                    #item 5595
+                    lappend_notempty \
+                    	result $body_footer
+                } else {
+                    #item 9434
+                    lappend_notempty \
+                    	result $spec_footer
+                }
             }
         }
     }
@@ -2827,7 +2933,9 @@ proc handle_tagged_limited { limit tagtype } {
         #item 7072
         append line " tagged"
         #item 7082
-        if {$limit != ""} {
+        if {$limit == ""} {
+            
+        } else {
             #item 7081
             append line " $limit"
         }
@@ -2835,7 +2943,9 @@ proc handle_tagged_limited { limit tagtype } {
         #item 70730002
         if {$tagtype == "interface"} {
             #item 7085
-            if {$limit != ""} {
+            if {$limit == ""} {
+                
+            } else {
                 #item 7084
                 append line " $limit"
             }
@@ -2843,7 +2953,9 @@ proc handle_tagged_limited { limit tagtype } {
             append line " interface"
         } else {
             #item 7089
-            if {$limit != ""} {
+            if {$limit == ""} {
+                
+            } else {
                 #item 7088
                 append line " $limit"
             }
