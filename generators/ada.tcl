@@ -1734,71 +1734,134 @@ proc gen_package { depth name parameters body decl_part with_part print_body spe
     	[ gen::make_indent $depth ]
     #item 10337
     if {$print_body} {
-        #item 10356
-        lappend_notempty \
-        	result $body_header
+        #item 10403
+        if {[ is_null $body ]} {
+            
+        } else {
+            #item 10356
+            lappend_notempty \
+            	result $body_header
+            #item 10345
+            set line "package"
+            #item 10372
+            if {$print_body} {
+                #item 10375
+                append line " body"
+                #item 10397
+                append line " $name"
+                #item 10401
+                append line " "
+            } else {
+                #item 10376
+                append line " $name"
+                #item 10386
+                if {[ llength $with_part ] == 0} {
+                    #item 10401
+                    append line " "
+                } else {
+                    #item 10395
+                    lappend result $line
+                    #item 10398
+                    set with_lines [ with_lines \
+                    	$with_part $depth ]
+                    #item 10400
+                    set result [ concat \
+                    	$result $with_lines ]
+                    #item 10396
+                    set line ""
+                }
+            }
+            #item 10380
+            append line "is"
+            #item 10381
+            lappend result $line
+            #item 10382
+            if {$print_body} {
+                #item 10366
+                lappend_indent result \
+                	$body $indent
+            } else {
+                #item 10367
+                lappend_indent result \
+                	$decl_part $indent
+            }
+            #item 10349
+            set line "end $name;"
+            #item 10350
+            lappend result $line
+            #item 10351
+            if {$print_body} {
+                #item 10352
+                lappend_notempty \
+                	result $body_footer
+            } else {
+                #item 10353
+                lappend_notempty \
+                	result $spec_footer
+            }
+        }
     } else {
         #item 10357
         lappend_notempty \
         	result $spec_header
-    }
-    #item 10345
-    set line "package"
-    #item 10372
-    if {$print_body} {
-        #item 10375
-        append line " body"
-        #item 10397
-        append line " $name"
-        #item 10401
-        append line " "
-    } else {
-        #item 10376
-        append line " $name"
-        #item 10386
-        if {[ llength $with_part ] == 0} {
+        #item 10345
+        set line "package"
+        #item 10372
+        if {$print_body} {
+            #item 10375
+            append line " body"
+            #item 10397
+            append line " $name"
             #item 10401
             append line " "
         } else {
-            #item 10395
-            lappend result $line
-            #item 10398
-            set with_lines [ with_lines \
-            	$with_part $depth ]
-            #item 10400
-            set result [ concat \
-            	$result $with_lines ]
-            #item 10396
-            set line ""
+            #item 10376
+            append line " $name"
+            #item 10386
+            if {[ llength $with_part ] == 0} {
+                #item 10401
+                append line " "
+            } else {
+                #item 10395
+                lappend result $line
+                #item 10398
+                set with_lines [ with_lines \
+                	$with_part $depth ]
+                #item 10400
+                set result [ concat \
+                	$result $with_lines ]
+                #item 10396
+                set line ""
+            }
         }
-    }
-    #item 10380
-    append line "is"
-    #item 10381
-    lappend result $line
-    #item 10382
-    if {$print_body} {
-        #item 10366
-        lappend_indent result \
-        	$body $indent
-    } else {
-        #item 10367
-        lappend_indent result \
-        	$decl_part $indent
-    }
-    #item 10349
-    set line "end $name;"
-    #item 10350
-    lappend result $line
-    #item 10351
-    if {$print_body} {
-        #item 10352
-        lappend_notempty \
-        	result $body_footer
-    } else {
-        #item 10353
-        lappend_notempty \
-        	result $spec_footer
+        #item 10380
+        append line "is"
+        #item 10381
+        lappend result $line
+        #item 10382
+        if {$print_body} {
+            #item 10366
+            lappend_indent result \
+            	$body $indent
+        } else {
+            #item 10367
+            lappend_indent result \
+            	$decl_part $indent
+        }
+        #item 10349
+        set line "end $name;"
+        #item 10350
+        lappend result $line
+        #item 10351
+        if {$print_body} {
+            #item 10352
+            lappend_notempty \
+            	result $body_footer
+        } else {
+            #item 10353
+            lappend_notempty \
+            	result $spec_footer
+        }
     }
     #item 10318
     return $result
