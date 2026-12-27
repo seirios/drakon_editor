@@ -31,7 +31,7 @@ variable drn_kw_keyval {
 ## mutually exclusive
 array set drn_kw_mutex {
 	placement {nested private body}
-	subtype   {type subtype declare}
+	subtype   {type subtype declare package}
 	tagtype   {tagged interface}
 	limit     {limited synchronized task protected}
 	emptiness {abstract separate}
@@ -513,34 +513,38 @@ proc classify_keywords { keywords default_list name } {
         } else {
             #item 21440004
             if {$subtype == "declare"} {
-                
+                #item 7051
+                if {$tagtype == ""} {
+                    
+                } else {
+                    #item 8356
+                    [ kw_error errors $name \
+                    	"cannot be tagged" ]
+                }
+                #item 7055
+                if {$limit == ""} {
+                    
+                } else {
+                    #item 8357
+                    [ kw_error errors $name \
+                    	"cannot be limited" ]
+                }
+                #item 7063
+                if {$emptiness == ""} {
+                    
+                } else {
+                    #item 8358
+                    [ kw_error errors $name \
+                    	"cannot be empty" ]
+                }
             } else {
                 #item 21440005
-                error "Unexpected switch value: $subtype"
-            }
-            #item 7051
-            if {$tagtype == ""} {
-                
-            } else {
-                #item 8356
-                [ kw_error errors $name \
-                	"cannot be tagged" ]
-            }
-            #item 7055
-            if {$limit == ""} {
-                
-            } else {
-                #item 8357
-                [ kw_error errors $name \
-                	"cannot be limited" ]
-            }
-            #item 7063
-            if {$emptiness == ""} {
-                
-            } else {
-                #item 8358
-                [ kw_error errors $name \
-                	"cannot be empty" ]
+                if {$subtype == "package"} {
+                    
+                } else {
+                    #item 21440006
+                    error "Unexpected switch value: $subtype"
+                }
             }
         }
     }
@@ -934,7 +938,12 @@ proc extract_signature { text name } {
                         
                     } else {
                         #item 31300005
-                        error "Unexpected switch value: $type"
+                        if {$type == "package"} {
+                            
+                        } else {
+                            #item 31300006
+                            error "Unexpected switch value: $type"
+                        }
                     }
                 }
             }
@@ -1013,7 +1022,12 @@ proc extract_signature { text name } {
                             
                         } else {
                             #item 31300005
-                            error "Unexpected switch value: $type"
+                            if {$type == "package"} {
+                                
+                            } else {
+                                #item 31300006
+                                error "Unexpected switch value: $type"
+                            }
                         }
                     }
                 }
@@ -1102,7 +1116,12 @@ proc extract_signature { text name } {
                                     
                                 } else {
                                     #item 31300005
-                                    error "Unexpected switch value: $type"
+                                    if {$type == "package"} {
+                                        
+                                    } else {
+                                        #item 31300006
+                                        error "Unexpected switch value: $type"
+                                    }
                                 }
                             }
                         }
@@ -1574,10 +1593,8 @@ proc gen_component { db component print_body } {
         	$parameters \
         	$body $decl_part $with_part \
         	$print_body \
-        	$spec_header \
-        	$spec_footer \
-        	$body_header \
-        	$body_footer ]
+        	$spec_header $spec_footer \
+        	$body_header $body_footer ]
     } else {
         #item 68140002
         if {$type == "type"} {
@@ -1596,30 +1613,41 @@ proc gen_component { db component print_body } {
             	$parameters \
             	$body $decl_part $with_part \
             	$print_body \
-            	$spec_header \
-            	$spec_footer \
-            	$body_header \
-            	$body_footer ]
+            	$spec_header $spec_footer \
+            	$body_header $body_footer ]
         } else {
             #item 68140003
             if {$type == "declare"} {
-                
+                #item 9555
+                set result [ gen_declare \
+                	1 \
+                	$body $decl_part \
+                	$print_body ]
             } else {
                 #item 68140004
-                error "Unexpected switch value: $type"
+                if {$type == "package"} {
+                    
+                } else {
+                    #item 68140005
+                    error "Unexpected switch value: $type"
+                }
+                #item 10327
+                set result [ gen_package \
+                	1 \
+                	$props(name) \
+                	$parameters \
+                	$body $decl_part $with_part \
+                	$print_body \
+                	$spec_header $spec_footer \
+                	$body_header $body_footer ]
             }
-            #item 9555
-            set result [ gen_declare \
-            	1 \
-            	$print_body \
-            	$body $decl_part ]
         }
     }
     #item 6820
     return $result
 }
 
-proc gen_declare { depth print_body body decl_part } {
+proc gen_declare { depth body decl_part print_body } {
     #item 9557
     if {$print_body} {
         #item 9556
@@ -1695,6 +1723,85 @@ proc gen_loop { db item_id } {
     set node [ concat $pre $pos ]
     #item 4745
     return [ list $node $next ]
+}
+
+proc gen_package { depth name parameters body decl_part with_part print_body spec_header spec_footer body_header body_footer } {
+    #item 10316
+    set result {}
+    set line ""
+    #item 10317
+    set indent \
+    	[ gen::make_indent $depth ]
+    #item 10337
+    if {$print_body} {
+        #item 10356
+        lappend_notempty \
+        	result $body_header
+    } else {
+        #item 10357
+        lappend_notempty \
+        	result $spec_header
+    }
+    #item 10345
+    set line "package"
+    #item 10372
+    if {$print_body} {
+        #item 10375
+        append line " body"
+        #item 10397
+        append line " $name"
+        #item 10401
+        append line " "
+    } else {
+        #item 10376
+        append line " $name"
+        #item 10386
+        if {[ llength $with_part ] == 0} {
+            #item 10401
+            append line " "
+        } else {
+            #item 10395
+            lappend result $line
+            #item 10398
+            set with_lines [ with_lines \
+            	$with_part $depth ]
+            #item 10400
+            set result [ concat \
+            	$result $with_lines ]
+            #item 10396
+            set line ""
+        }
+    }
+    #item 10380
+    append line "is"
+    #item 10381
+    lappend result $line
+    #item 10382
+    if {$print_body} {
+        #item 10366
+        lappend_indent result \
+        	$body $indent
+    } else {
+        #item 10367
+        lappend_indent result \
+        	$decl_part $indent
+    }
+    #item 10349
+    set line "end $name;"
+    #item 10350
+    lappend result $line
+    #item 10351
+    if {$print_body} {
+        #item 10352
+        lappend_notempty \
+        	result $body_footer
+    } else {
+        #item 10353
+        lappend_notempty \
+        	result $spec_footer
+    }
+    #item 10318
+    return $result
 }
 
 proc gen_selection { db item_id } {
@@ -2822,7 +2929,8 @@ proc handle_subprogram_is { result_var type body decl_part with_part placement d
             if {$placement == "body"
 || $print_body == 2} {
                 #item 9437
-                set result [ concat $result $with_lines ]
+                set result [ concat \
+                	$result $with_lines ]
             }
             #item 8035
             if {[ llength $decl_part ] == 0} {
@@ -2842,7 +2950,8 @@ proc handle_subprogram_is { result_var type body decl_part with_part placement d
             }
         } else {
             #item 9440
-            set result [ concat $result $with_lines ]
+            set result [ concat \
+            	$result $with_lines ]
             #item 8067
             return 0
         }
@@ -2857,7 +2966,8 @@ proc handle_subprogram_is { result_var type body decl_part with_part placement d
                 return 1
             } else {
                 #item 9441
-                set result [ concat $result $with_lines ]
+                set result [ concat \
+                	$result $with_lines ]
                 #item 8246
                 return 0
             }
@@ -2884,7 +2994,8 @@ proc handle_subprogram_is { result_var type body decl_part with_part placement d
                 }
             }
             #item 9442
-            set result [ concat $result $with_lines ]
+            set result [ concat \
+            	$result $with_lines ]
             #item 8040
             return 0
         }
@@ -2901,30 +3012,22 @@ proc handle_type_is { result_var line body abstract limit tagtype } {
         #item 10275
         append line " abstract"
     }
+    #item 10294
+    if {$tagtype == "tagged"} {
+        #item 7072
+        append line " tagged"
+    }
+    #item 7085
+    if {$limit == ""} {
+        
+    } else {
+        #item 7084
+        append line " $limit"
+    }
     #item 10292
     if {$tagtype == "interface"} {
-        #item 7085
-        if {$limit == ""} {
-            
-        } else {
-            #item 7084
-            append line " $limit"
-        }
         #item 7080
         append line " interface"
-    } else {
-        #item 10294
-        if {$tagtype == "tagged"} {
-            #item 7072
-            append line " tagged"
-        }
-        #item 7082
-        if {$limit == ""} {
-            
-        } else {
-            #item 7081
-            append line " $limit"
-        }
     }
     #item 10301
     lappend result $line
@@ -5826,32 +5929,36 @@ proc valid_component { component } {
         } else {
             #item 100600003
             if {$type == "declare"} {
-                
+                #item 10216
+                if {[ is_null $body ]} {
+                    #item 10218
+                    set g_errmsg \
+                    	[ mc2 "Must not be empty." ]
+                    #item 10093
+                    return 0
+                } else {
+                    #item 10220
+                    if {($decl_part == "") || ($decl_type == "visible")} {
+                        
+                    } else {
+                        #item 10225
+                        set prologue $decl_type
+                        #item 10234
+                        set g_errmsg \
+                        	[ mc2 "Invalid prologue:" ]
+                        #item 10235
+                        append g_errmsg " $prologue"
+                        #item 10233
+                        return 0
+                    }
+                }
             } else {
                 #item 100600004
-                error "Unexpected switch value: $type"
-            }
-            #item 10216
-            if {[ is_null $body ]} {
-                #item 10218
-                set g_errmsg \
-                	[ mc2 "Must not be empty." ]
-                #item 10093
-                return 0
-            } else {
-                #item 10220
-                if {($decl_part == "") || ($decl_type == "visible")} {
+                if {$type == "package"} {
                     
                 } else {
-                    #item 10225
-                    set prologue $decl_type
-                    #item 10234
-                    set g_errmsg \
-                    	[ mc2 "Invalid prologue:" ]
-                    #item 10235
-                    append g_errmsg " $prologue"
-                    #item 10233
-                    return 0
+                    #item 100600005
+                    error "Unexpected switch value: $type"
                 }
             }
         }
