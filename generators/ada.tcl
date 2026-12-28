@@ -420,6 +420,41 @@ proc check_keywords_mutex { keywords words errors_var name } {
     }
 }
 
+proc classify_body { body emptiness } {
+    #item 83090001
+    if {$emptiness == "abstract"} {
+        #item 8142
+        return "abstract"
+    } else {
+        #item 83090002
+        if {$emptiness == "separate"} {
+            #item 8141
+            return "stub"
+        } else {
+            #item 8144
+            if {[ is_null $body ]} {
+                #item 8147
+                return "null"
+            } else {
+                #item 8150
+                if {[ is_expression $body ]} {
+                    #item 8149
+                    return "expression"
+                } else {
+                    #item 10462
+                    if {[ is_instantiation $body ]} {
+                        #item 8148
+                        return "instance"
+                    } else {
+                        #item 10464
+                        return "proper"
+                    }
+                }
+            }
+        }
+    }
+}
+
 proc classify_keywords { keywords default_list name } {
     #item 7206
     array set default $default_list
@@ -569,41 +604,6 @@ proc classify_keywords { keywords default_list name } {
     set error_msg [ join $errors "\n" ]
     #item 2158
     return [ list $error_msg $proplist ]
-}
-
-proc classify_subprogram { body emptiness } {
-    #item 83090001
-    if {$emptiness == "abstract"} {
-        #item 8142
-        return "abstract"
-    } else {
-        #item 83090002
-        if {$emptiness == "separate"} {
-            #item 8141
-            return "stub"
-        } else {
-            #item 8144
-            if {[ is_null $body ]} {
-                #item 8147
-                return "null"
-            } else {
-                #item 8150
-                if {[ is_expression $body ]} {
-                    #item 8149
-                    return "exprfunc"
-                } else {
-                    #item 10462
-                    if {[ is_instantiation $body ]} {
-                        #item 8148
-                        return "instance"
-                    } else {
-                        #item 10464
-                        return "subprogram"
-                    }
-                }
-            }
-        }
-    }
 }
 
 proc code_preview { db gdb diagram_id } {
@@ -1639,6 +1639,7 @@ proc gen_component { db component print_body } {
                 #item 10327
                 set result [ gen_package \
                 	1 \
+                	$props(subtype) \
                 	$props(name) \
                 	$parameters \
                 	$body $decl_part $with_part \
@@ -1730,7 +1731,7 @@ proc gen_loop { db item_id } {
     return [ list $node $next ]
 }
 
-proc gen_package { depth name parameters body decl_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_package { depth type name parameters body decl_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 10316
     set result {}
     set line ""
@@ -1740,7 +1741,7 @@ proc gen_package { depth name parameters body decl_part with_part print_body spe
     #item 10337
     if {$print_body} {
         #item 10403
-        if {[ is_null $body ]} {
+        if {$type == "null"} {
             
         } else {
             #item 10356
@@ -1778,18 +1779,26 @@ proc gen_package { depth name parameters body decl_part with_part print_body spe
             }
             #item 10380
             append line "is"
-            #item 10381
-            lappend result $line
             #item 10382
             if {$print_body} {
-                #item 10366
-                lappend_indent result \
-                	$body $indent
-                #item 10349
-                set line "end $name;"
+                #item 10517
+                if {$type == "stub"} {
+                    #item 10520
+                    append line " separate"
+                } else {
+                    #item 10521
+                    lappend result $line
+                    #item 10366
+                    lappend_indent result \
+                    	$body $indent
+                    #item 10349
+                    set line "end $name;"
+                }
                 #item 10350
                 lappend result $line
             } else {
+                #item 10381
+                lappend result $line
                 #item 10367
                 lappend_indent result \
                 	$decl_part $indent
@@ -1852,18 +1861,26 @@ proc gen_package { depth name parameters body decl_part with_part print_body spe
         }
         #item 10380
         append line "is"
-        #item 10381
-        lappend result $line
         #item 10382
         if {$print_body} {
-            #item 10366
-            lappend_indent result \
-            	$body $indent
-            #item 10349
-            set line "end $name;"
+            #item 10517
+            if {$type == "stub"} {
+                #item 10520
+                append line " separate"
+            } else {
+                #item 10521
+                lappend result $line
+                #item 10366
+                lappend_indent result \
+                	$body $indent
+                #item 10349
+                set line "end $name;"
+            }
             #item 10350
             lappend result $line
         } else {
+            #item 10381
+            lappend result $line
             #item 10367
             lappend_indent result \
             	$decl_part $indent
@@ -1966,8 +1983,8 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
     #item 5514
     if {$print_body} {
         #item 8202
-        if {($placement == "body") || ($type == "subprogram"
-|| $type == "exprfunc"
+        if {($placement == "body") || ($type == "proper"
+|| $type == "expression"
 || $type == "instance")} {
             #item 5515
             lappend_indent result \
@@ -2033,7 +2050,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
                 lappend_indent result \
                 	$body $indent
                 #item 8256
-                if {$type == "subprogram"} {
+                if {$type == "proper"} {
                     #item 5505
                     lappend result "end $name"
                 }
@@ -2055,7 +2072,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
         }
     } else {
         #item 8209
-        if {($type == "exprfunc"
+        if {($type == "expression"
 || $type == "instance") && ([ llength $decl_part ] == 0)} {
             
         } else {
@@ -2123,7 +2140,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
                 lappend_indent result \
                 	$body $indent
                 #item 8256
-                if {$type == "subprogram"} {
+                if {$type == "proper"} {
                     #item 5505
                     lappend result "end $name"
                 }
@@ -2631,11 +2648,11 @@ proc generate_component { gdb diagram_id callbacks } {
                 $real_sign \
                 type prop_list parameters returns
                 #item 105010001
-                if {$type == "subprogram"} {
+                if {($type == "subprogram") || ($type == "package")} {
                     #item 9528
                     array set props $prop_list
                     #item 9533
-                    set subtype [ classify_subprogram \
+                    set subtype [ classify_body \
                     	$body $props(emptiness) ]
                     #item 9534
                     set props(subtype) $subtype
@@ -3027,7 +3044,7 @@ proc handle_subprogram_is { result_var type body decl_part with_part placement d
     set with_lines [ with_lines \
     	$with_part $depth ]
     #item 80230001
-    if {$type == "subprogram"} {
+    if {$type == "proper"} {
         #item 8065
         if {$print_body} {
             #item 8079
@@ -3062,7 +3079,7 @@ proc handle_subprogram_is { result_var type body decl_part with_part placement d
         }
     } else {
         #item 80230002
-        if {$type == "exprfunc"} {
+        if {$type == "expression"} {
             #item 8254
             if {$print_body} {
                 #item 8049
@@ -4910,7 +4927,7 @@ proc print_component { db fhandle component part depth } {
     #item 64990001
     if {$type == "subprogram"} {
         #item 8206
-        if {$props(subtype) == "exprfunc"
+        if {$props(subtype) == "expression"
 || $props(subtype) == "instance"} {
             #item 8208
             set print_body [ expr { \
@@ -5470,11 +5487,11 @@ proc print_spec { db filename fhandle components header footer depth } {
     #item 8214
     set filtered [ concat $filtered \
     	[ filter_subprograms \
-    		$components exprfunc private ] ]
+    		$components expression private ] ]
     #item 9360
     set filtered [ concat $filtered \
     	[ filter_subprograms \
-    		$components exprfunc body ] ]
+    		$components expression body ] ]
     #item 6549
     set filtered [ concat $filtered \
     	[ filter_types $components type visible ] ]
@@ -5809,7 +5826,7 @@ proc valid_component { component decl_type } {
         #item 100790000
         set _sw100790000_ $props(subtype)
         #item 100790001
-        if {$_sw100790000_ == "subprogram"} {
+        if {$_sw100790000_ == "proper"} {
             #item 10113
             if {$decl_type == "visible"} {
                 #item 10246
@@ -5824,7 +5841,7 @@ proc valid_component { component decl_type } {
             }
         } else {
             #item 100790002
-            if {$_sw100790000_ == "exprfunc"} {
+            if {$_sw100790000_ == "expression"} {
                 #item 10126
                 if {$returns == ""} {
                     #item 10128
@@ -6107,6 +6124,62 @@ proc valid_component { component decl_type } {
                 } else {
                     #item 100600005
                     error "Unexpected switch value: $type"
+                }
+                #item 105250000
+                set _sw105250000_ $props(subtype)
+                #item 105250001
+                if {$_sw105250000_ == "proper"} {
+                    #item 10549
+                    if {$decl_type == "declare"} {
+                        
+                    } else {
+                        #item 10552
+                        set prologue $decl_type
+                        #item 10234
+                        set g_errmsg \
+                        	[ mc2 "Invalid prologue:" ]
+                        #item 10235
+                        append g_errmsg " $prologue"
+                        #item 10233
+                        return 0
+                    }
+                } else {
+                    #item 10559
+                    if {[ is_null $body ]} {
+                        #item 10553
+                        if {$decl_type == "declare"} {
+                            #item 10538
+                            if {$with_part == ""} {
+                                
+                            } else {
+                                #item 10543
+                                set prologue "with"
+                                #item 10234
+                                set g_errmsg \
+                                	[ mc2 "Invalid prologue:" ]
+                                #item 10235
+                                append g_errmsg " $prologue"
+                                #item 10233
+                                return 0
+                            }
+                        } else {
+                            #item 10556
+                            set prologue $decl_type
+                            #item 10234
+                            set g_errmsg \
+                            	[ mc2 "Invalid prologue:" ]
+                            #item 10235
+                            append g_errmsg " $prologue"
+                            #item 10233
+                            return 0
+                        }
+                    } else {
+                        #item 10560
+                        set g_errmsg \
+                        	[ mc2 "Must be empty." ]
+                        #item 10093
+                        return 0
+                    }
                 }
             }
         }
