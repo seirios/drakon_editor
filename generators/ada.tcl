@@ -1583,8 +1583,6 @@ proc gen_component { db component print_body } {
             set $section [ split [ set $section ] "\n" ]
         }
     }
-    #item 10031
-    set decl_part [ lrange $decl_part 1 end ]
     #item 6831
     set result {}
     #item 68140001
@@ -2606,7 +2604,7 @@ proc generate_component { gdb diagram_id callbacks } {
             lassign \
             [ try_nogoto \
             	$gdb $diagram_id $callbacks $name ] \
-            body decl_part with_part
+            body decl_type decl_part with_part
             #item 9513
             if {$body == ""} {
                 #item 9517
@@ -2652,7 +2650,8 @@ proc generate_component { gdb diagram_id callbacks } {
                 	$diagram_id $name $real_sign \
                 	$body $decl_part $with_part ]
                 #item 9543
-                if {[ valid_component $component ]} {
+                if {[ valid_component \
+	$component $decl_type ]} {
                     #item 9542
                     set g_gen($name) $component
                 } else {
@@ -5771,8 +5770,6 @@ proc try_nogoto { gdb diagram_id callbacks name } {
         #item 6179
         set decl_part [ print_node_core \
         	$texts $decl_node $callbacks 0 ]
-        #item 9921
-        lprepend decl_part $decl_type
     } else {
         #item 6185
         set decl_part {}
@@ -5781,7 +5778,8 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     set body [ print_node_core \
     	$texts $tree $callbacks 0 ]
     #item 5669
-    return [ list $body $decl_part $with_part ]
+    return [ list \
+    	$body $decl_type $decl_part $with_part ]
 }
 
 proc undo_monkey_patch { } {
@@ -5793,7 +5791,7 @@ proc undo_monkey_patch { } {
     monkey_patch_nogoto $direction
 }
 
-proc valid_component { component } {
+proc valid_component { component decl_type } {
     #item 10058
     variable g_errmsg
     #item 10056
@@ -5806,8 +5804,6 @@ proc valid_component { component } {
     type prop_list parameters returns
     #item 10055
     array set props $prop_list
-    #item 10059
-    set decl_type [ lindex $decl_part 0 ]
     #item 100600001
     if {$type == "subprogram"} {
         #item 100790000
