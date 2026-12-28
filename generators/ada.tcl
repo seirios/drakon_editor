@@ -592,8 +592,14 @@ proc classify_subprogram { body emptiness } {
                     #item 8149
                     return "exprfunc"
                 } else {
-                    #item 8148
-                    return "subprogram"
+                    #item 10462
+                    if {[ is_instantiation $body ]} {
+                        #item 8148
+                        return "instance"
+                    } else {
+                        #item 10464
+                        return "subprogram"
+                    }
                 }
             }
         }
@@ -1574,6 +1580,7 @@ proc gen_component { db component print_body } {
             #item 9572
             set $section [ gen::tab_convert \
             	gen_ada::p.indentation [ set $section ] ]
+            set $section [ split [ set $section ] "\n" ]
         }
     }
     #item 10031
@@ -1739,8 +1746,8 @@ proc gen_package { depth name parameters body decl_part with_part print_body spe
             
         } else {
             #item 10356
-            lappend_notempty \
-            	result $body_header
+            lappend_indent result \
+            	$body_header ""
             #item 10345
             set line "package"
             #item 10372
@@ -1780,30 +1787,41 @@ proc gen_package { depth name parameters body decl_part with_part print_body spe
                 #item 10366
                 lappend_indent result \
                 	$body $indent
+                #item 10349
+                set line "end $name;"
+                #item 10350
+                lappend result $line
             } else {
                 #item 10367
                 lappend_indent result \
                 	$decl_part $indent
+                #item 10511
+                if {[ is_instantiation $decl_part ]} {
+                    
+                } else {
+                    #item 10509
+                    set line "end $name;"
+                    #item 10510
+                    lappend result $line
+                }
             }
-            #item 10349
-            set line "end $name;"
-            #item 10350
-            lappend result $line
+            #item 10508
+            add_last_char result ";"
             #item 10351
             if {$print_body} {
                 #item 10352
-                lappend_notempty \
-                	result $body_footer
+                lappend_indent result \
+                	$body_footer ""
             } else {
                 #item 10353
-                lappend_notempty \
-                	result $spec_footer
+                lappend_indent result \
+                	$spec_footer ""
             }
         }
     } else {
         #item 10357
-        lappend_notempty \
-        	result $spec_header
+        lappend_indent result \
+        	$spec_header ""
         #item 10345
         set line "package"
         #item 10372
@@ -1843,24 +1861,35 @@ proc gen_package { depth name parameters body decl_part with_part print_body spe
             #item 10366
             lappend_indent result \
             	$body $indent
+            #item 10349
+            set line "end $name;"
+            #item 10350
+            lappend result $line
         } else {
             #item 10367
             lappend_indent result \
             	$decl_part $indent
+            #item 10511
+            if {[ is_instantiation $decl_part ]} {
+                
+            } else {
+                #item 10509
+                set line "end $name;"
+                #item 10510
+                lappend result $line
+            }
         }
-        #item 10349
-        set line "end $name;"
-        #item 10350
-        lappend result $line
+        #item 10508
+        add_last_char result ";"
         #item 10351
         if {$print_body} {
             #item 10352
-            lappend_notempty \
-            	result $body_footer
+            lappend_indent result \
+            	$body_footer ""
         } else {
             #item 10353
-            lappend_notempty \
-            	result $spec_footer
+            lappend_indent result \
+            	$spec_footer ""
         }
     }
     #item 10318
@@ -1934,16 +1963,17 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
     set result {}
     set line ""
     #item 5538
-    set indent \
-    	[ gen::make_indent $depth ]
+    set indent [ gen::make_indent \
+    	$depth ]
     #item 5514
     if {$print_body} {
         #item 8202
         if {($placement == "body") || ($type == "subprogram"
-|| $type == "exprfunc")} {
+|| $type == "exprfunc"
+|| $type == "instance")} {
             #item 5515
-            lappend_notempty \
-            	result $body_header
+            lappend_indent result \
+            	$body_header ""
             #item 5539
             if {$overriding == ""} {
                 
@@ -1967,29 +1997,35 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             }
             #item 5473
             append line " $name"
-            #item 5468
-            if {[ llength $parameters ] == 0} {
-                
-            } else {
-                #item 5474
-                append line " \("
-                #item 5486
+            #item 10487
+            if {$type == "instance"} {
+                #item 10490
                 lappend result $line
-                #item 8279
-                print_parameter_list \
-                	result $parameters $indent
-                #item 5479
-                set line "\)"
-            }
-            #item 5510
-            if {$returns == ""} {
-                
             } else {
-                #item 5513
-                append line " return $returns"
+                #item 5468
+                if {[ llength $parameters ] == 0} {
+                    
+                } else {
+                    #item 5474
+                    append line " \("
+                    #item 5486
+                    lappend result $line
+                    #item 8279
+                    print_parameter_list \
+                    	result $parameters $indent
+                    #item 5479
+                    set line "\)"
+                }
+                #item 5510
+                if {$returns == ""} {
+                    
+                } else {
+                    #item 5513
+                    append line " return $returns"
+                }
+                #item 5537
+                lappend result $line
             }
-            #item 5537
-            lappend result $line
             #item 5549
             if {[ handle_subprogram_is \
 	result $type $body \
@@ -2009,24 +2045,25 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             #item 5525
             if {$print_body} {
                 #item 5526
-                lappend_notempty \
-                	result $body_footer
+                lappend_indent result \
+                	$body_footer ""
             } else {
                 #item 5527
-                lappend_notempty \
-                	result $spec_footer
+                lappend_indent result \
+                	$spec_footer ""
             }
         } else {
             
         }
     } else {
         #item 8209
-        if {($type == "exprfunc") && ([ llength $decl_part ] == 0)} {
+        if {($type == "exprfunc"
+|| $type == "instance") && ([ llength $decl_part ] == 0)} {
             
         } else {
             #item 5516
-            lappend_notempty \
-            	result $spec_header
+            lappend_indent result \
+            	$spec_header ""
             #item 5539
             if {$overriding == ""} {
                 
@@ -2050,29 +2087,35 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             }
             #item 5473
             append line " $name"
-            #item 5468
-            if {[ llength $parameters ] == 0} {
-                
-            } else {
-                #item 5474
-                append line " \("
-                #item 5486
+            #item 10487
+            if {$type == "instance"} {
+                #item 10490
                 lappend result $line
-                #item 8279
-                print_parameter_list \
-                	result $parameters $indent
-                #item 5479
-                set line "\)"
-            }
-            #item 5510
-            if {$returns == ""} {
-                
             } else {
-                #item 5513
-                append line " return $returns"
+                #item 5468
+                if {[ llength $parameters ] == 0} {
+                    
+                } else {
+                    #item 5474
+                    append line " \("
+                    #item 5486
+                    lappend result $line
+                    #item 8279
+                    print_parameter_list \
+                    	result $parameters $indent
+                    #item 5479
+                    set line "\)"
+                }
+                #item 5510
+                if {$returns == ""} {
+                    
+                } else {
+                    #item 5513
+                    append line " return $returns"
+                }
+                #item 5537
+                lappend result $line
             }
-            #item 5537
-            lappend result $line
             #item 5549
             if {[ handle_subprogram_is \
 	result $type $body \
@@ -2092,12 +2135,12 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             #item 5525
             if {$print_body} {
                 #item 5526
-                lappend_notempty \
-                	result $body_footer
+                lappend_indent result \
+                	$body_footer ""
             } else {
                 #item 5527
-                lappend_notempty \
-                	result $spec_footer
+                lappend_indent result \
+                	$spec_footer ""
             }
         }
     }
@@ -2176,22 +2219,22 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
         }
         #item 5596
         add_last_char result ";"
-        #item 6456
+        #item 10492
         if {$print_body} {
-            #item 5595
-            lappend_notempty \
-            	result $body_footer
+            #item 10493
+            lappend_indent result \
+            	$body_footer ""
         } else {
-            #item 9434
-            lappend_notempty \
-            	result $spec_footer
+            #item 10494
+            lappend_indent result \
+            	$spec_footer ""
         }
     } else {
         #item 6444
         if {$print_body} {
             #item 5589
-            lappend_notempty \
-            	result $body_header
+            lappend_indent result \
+            	$body_header ""
             #item 8418
             set view "full"
             #item 8431
@@ -2254,15 +2297,15 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
             }
             #item 5596
             add_last_char result ";"
-            #item 6456
+            #item 10492
             if {$print_body} {
-                #item 5595
-                lappend_notempty \
-                	result $body_footer
+                #item 10493
+                lappend_indent result \
+                	$body_footer ""
             } else {
-                #item 9434
-                lappend_notempty \
-                	result $spec_footer
+                #item 10494
+                lappend_indent result \
+                	$spec_footer ""
             }
         } else {
             #item 6792
@@ -2270,8 +2313,8 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                 
             } else {
                 #item 9435
-                lappend_notempty \
-                	result $spec_header
+                lappend_indent result \
+                	$spec_header ""
                 #item 9141
                 set visible [ lindex $decl_part 1 ]
                 #item 9136
@@ -2342,15 +2385,15 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                 }
                 #item 5596
                 add_last_char result ";"
-                #item 6456
+                #item 10492
                 if {$print_body} {
-                    #item 5595
-                    lappend_notempty \
-                    	result $body_footer
+                    #item 10493
+                    lappend_indent result \
+                    	$body_footer ""
                 } else {
-                    #item 9434
-                    lappend_notempty \
-                    	result $spec_footer
+                    #item 10494
+                    lappend_indent result \
+                    	$spec_footer ""
                 }
             }
         }
@@ -2589,7 +2632,7 @@ proc generate_component { gdb diagram_id callbacks } {
                 lassign \
                 $real_sign \
                 type prop_list parameters returns
-                #item 9530
+                #item 105010001
                 if {$type == "subprogram"} {
                     #item 9528
                     array set props $prop_list
@@ -3036,31 +3079,45 @@ proc handle_subprogram_is { result_var type body decl_part with_part placement d
             }
         } else {
             #item 80230003
-            if {$type == "null"} {
-                #item 7993
-                lappend result "is null"
+            if {$type == "instance"} {
+                #item 10477
+                if {$print_body} {
+                    #item 10481
+                    lappend result "is"
+                    #item 10480
+                    return 1
+                } else {
+                    #item 10478
+                    return 0
+                }
             } else {
                 #item 80230004
-                if {$type == "stub"} {
-                    #item 7995
-                    lappend result "is separate"
+                if {$type == "null"} {
+                    #item 7993
+                    lappend result "is null"
                 } else {
                     #item 80230005
-                    if {$type == "abstract"} {
-                        
+                    if {$type == "stub"} {
+                        #item 7995
+                        lappend result "is separate"
                     } else {
                         #item 80230006
-                        error "Unexpected switch value: $type"
+                        if {$type == "abstract"} {
+                            
+                        } else {
+                            #item 80230007
+                            error "Unexpected switch value: $type"
+                        }
+                        #item 7975
+                        lappend result "is abstract"
                     }
-                    #item 7975
-                    lappend result "is abstract"
                 }
+                #item 9442
+                set result [ concat \
+                	$result $with_lines ]
+                #item 8040
+                return 0
             }
-            #item 9442
-            set result [ concat \
-            	$result $with_lines ]
-            #item 8040
-            return 0
         }
     }
 }
@@ -3627,61 +3684,61 @@ proc inspect_tree { node name depth print } {
 }
 
 proc is_empty_body { components header footer } {
-    #item 4034
+    #item 10429
     if {($header == "") && ($footer == "")} {
-        #item 4164
+        #item 10432
         set visible [ filter_subprograms $components "" visible ]
         set private [ filter_subprograms $components "" private ]
         set local [ filter_components $components body ]
-        #item 7240
+        #item 10436
         set filtered [ concat $visible $private $local ]
-        #item 4163
+        #item 10431
         if {[ llength $filtered ] == 0} {
-            #item 4031
+            #item 10427
             return 1
         } else {
             foreach component $filtered {
-                #item 7242
+                #item 10438
                 lassign \
                 $component \
                 diagram_id name signature body
-                #item 7243
+                #item 10439
                 lassign \
                 $signature \
                 type prop_list parameters returns
-                #item 7241
+                #item 10437
                 array set props $prop_list
-                #item 7244
+                #item 10440
                 if {($props(emptiness) == "") && (!([ is_null $body ]))} {
-                    #item 4032
+                    #item 10428
                     return 0
                 }
             }
-            #item 7245
+            #item 10441
             return 1
         }
     } else {
-        #item 4032
+        #item 10428
         return 0
     }
 }
 
 proc is_empty_spec { components header footer } {
-    #item 2236
+    #item 10418
     if {($header == "") && ($footer == "")} {
-        #item 2235
+        #item 10417
         set visible [ filter_components $components visible ]
         set private [ filter_components $components private ]
-        #item 2230
+        #item 10412
         if {[ llength [ concat $visible $private ] ] == 0} {
-            #item 2233
+            #item 10415
             return 1
         } else {
-            #item 2234
+            #item 10416
             return 0
         }
     } else {
-        #item 2234
+        #item 10416
         return 0
     }
 }
@@ -3698,6 +3755,21 @@ proc is_expression { body } {
     }
     #item 8160
     return 0
+}
+
+proc is_instantiation { body } {
+    #item 10460
+    set comment [ lindex $body 0 ]
+    #item 10457
+    set line [ lindex $body 1 ]
+    #item 10452
+    if {[ string range $line 0 3 ] == "new "} {
+        #item 10456
+        return 1
+    } else {
+        #item 10455
+        return 0
+    }
 }
 
 proc is_null { body } {
@@ -3729,24 +3801,12 @@ proc lappend_indent { list_var lines indent } {
         #item 6848
         if {[ string range $line 0 0 ] == "#"} {
             #item 6851
-            lappend result \
-            	[ string range $line 1 end ]
+            lappend result [ string \
+            	range $line 1 end ]
         } else {
             #item 6381
             lappend result "${indent}$line"
         }
-    }
-}
-
-proc lappend_notempty { list_var str } {
-    #item 1217
-    upvar 1 $list_var result
-    #item 1213
-    if {$str == ""} {
-        
-    } else {
-        #item 1216
-        lappend result $str
     }
 }
 
@@ -4851,9 +4911,11 @@ proc print_component { db fhandle component part depth } {
     #item 64990001
     if {$type == "subprogram"} {
         #item 8206
-        if {$props(subtype) == "exprfunc"} {
+        if {$props(subtype) == "exprfunc"
+|| $props(subtype) == "instance"} {
             #item 8208
-            set print_body [ expr { $part == $props(placement) } ]
+            set print_body [ expr { \
+            	$part == $props(placement) } ]
         } else {
             #item 8177
             set print_body [ expr { $part == "body" } ]
@@ -5841,29 +5903,14 @@ proc valid_component { component } {
                 }
             } else {
                 #item 100790003
-                if {$_sw100790000_ == "null"} {
-                    #item 10145
-                    if {$decl_part == ""} {
-                        
-                    } else {
-                        #item 10242
-                        set prologue $decl_type
-                        #item 10234
-                        set g_errmsg \
-                        	[ mc2 "Invalid prologue:" ]
-                        #item 10235
-                        append g_errmsg " $prologue"
-                        #item 10233
-                        return 0
-                    }
-                } else {
-                    #item 10154
-                    if {[ is_null $body ]} {
-                        #item 10151
+                if {$_sw100790000_ == "instance"} {
+                    #item 10483
+                    if {[ llength $parameters ] == 0} {
+                        #item 10470
                         if {$decl_part == ""} {
                             
                         } else {
-                            #item 10241
+                            #item 10473
                             set prologue $decl_type
                             #item 10234
                             set g_errmsg \
@@ -5874,11 +5921,53 @@ proc valid_component { component } {
                             return 0
                         }
                     } else {
-                        #item 10156
+                        #item 10486
                         set g_errmsg \
-                        	[ mc2 "Must be empty." ]
+                        	[ mc2 "Parameters not allowed." ]
                         #item 10093
                         return 0
+                    }
+                } else {
+                    #item 100790004
+                    if {$_sw100790000_ == "null"} {
+                        #item 10145
+                        if {$decl_part == ""} {
+                            
+                        } else {
+                            #item 10242
+                            set prologue $decl_type
+                            #item 10234
+                            set g_errmsg \
+                            	[ mc2 "Invalid prologue:" ]
+                            #item 10235
+                            append g_errmsg " $prologue"
+                            #item 10233
+                            return 0
+                        }
+                    } else {
+                        #item 10154
+                        if {[ is_null $body ]} {
+                            #item 10151
+                            if {$decl_part == ""} {
+                                
+                            } else {
+                                #item 10241
+                                set prologue $decl_type
+                                #item 10234
+                                set g_errmsg \
+                                	[ mc2 "Invalid prologue:" ]
+                                #item 10235
+                                append g_errmsg " $prologue"
+                                #item 10233
+                                return 0
+                            }
+                        } else {
+                            #item 10156
+                            set g_errmsg \
+                            	[ mc2 "Must be empty." ]
+                            #item 10093
+                            return 0
+                        }
                     }
                 }
             }

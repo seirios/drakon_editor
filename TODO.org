@@ -65,11 +65,13 @@
 ** TODO Add test cases
 ** DONE Add C++ support
 * Canvas
-** TODO Launch terminal editor with Alt+Enter on selected
+** Search by diagram name when typing on diagram tree
+** Go to referenced diagram with Tab on insertion (Ada-specific)
 ** WONTFIX Add command to add new branch
 + Not really necessary
 ** WONTFIX Show branches in order in 'go to branch...'
 + Problem is names are passed as array keys, so order is lost
+** DONE Launch terminal editor with Alt+Enter on selected
 ** DONE Double-click on a line extends it to nearest lines on both sides
 ** DONE Introduce block start/end icons
 + Could help with scoping in C3 generator
