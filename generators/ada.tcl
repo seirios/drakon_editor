@@ -3145,8 +3145,7 @@ proc idle_default { keywords kw_types result_name type text lookahead } {
     	"(" ")" "[" "]" ";" }
     #item 3696
     set kw_extra {
-    	name nested order
-    	visible }
+    	name nested order }
     #item 3616
     set consts { True False }
     #item 14810001
