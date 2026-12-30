@@ -1567,7 +1567,7 @@ proc gen_component { db component print_body } {
     #item 6811
     lassign \
     $component \
-    diagram_id name signature body decl_part with_part
+    diagram_id name signature body is_part with_part
     #item 6812
     lassign \
     $signature \
@@ -1606,7 +1606,7 @@ proc gen_component { db component print_body } {
         	$props(name) \
         	$returns \
         	$parameters \
-        	$body $decl_part $with_part \
+        	$body $is_part $with_part \
         	$print_body \
         	$spec_header $spec_footer \
         	$body_header $body_footer ]
@@ -1626,7 +1626,7 @@ proc gen_component { db component print_body } {
             	$props(tagtype) \
             	$props(name) \
             	$parameters \
-            	$body $decl_part $with_part \
+            	$body $is_part $with_part \
             	$print_body \
             	$spec_header $spec_footer \
             	$body_header $body_footer ]
@@ -1636,7 +1636,7 @@ proc gen_component { db component print_body } {
                 #item 9555
                 set result [ gen_declare \
                 	1 \
-                	$body $decl_part \
+                	$body $is_part \
                 	$print_body ]
                 #item 10979
                 add_last_char result ";"
@@ -1654,7 +1654,7 @@ proc gen_component { db component print_body } {
                 	$props(subtype) \
                 	$props(name) \
                 	$parameters \
-                	$body $decl_part $with_part \
+                	$body $is_part $with_part \
                 	$print_body \
                 	$spec_header $spec_footer \
                 	$body_header $body_footer ]
@@ -1665,7 +1665,7 @@ proc gen_component { db component print_body } {
     return $result
 }
 
-proc gen_declare { depth body decl_part print_body } {
+proc gen_declare { depth body is_part print_body } {
     #item 11000
     if {$print_body} {
         #item 9556
@@ -1743,7 +1743,7 @@ proc gen_loop { db item_id } {
     return [ list $node $next ]
 }
 
-proc gen_package { depth type name parameters body decl_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_package { depth type name parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 10316
     set result {}
     set line ""
@@ -1813,9 +1813,9 @@ proc gen_package { depth type name parameters body decl_part with_part print_bod
                 lappend result $line
                 #item 10367
                 lappend_indent result \
-                	$decl_part $indent
+                	$is_part $indent
                 #item 10511
-                if {[ is_instantiation $decl_part ]} {
+                if {[ is_instantiation $is_part ]} {
                     
                 } else {
                     #item 10509
@@ -1895,9 +1895,9 @@ proc gen_package { depth type name parameters body decl_part with_part print_bod
             lappend result $line
             #item 10367
             lappend_indent result \
-            	$decl_part $indent
+            	$is_part $indent
             #item 10511
-            if {[ is_instantiation $decl_part ]} {
+            if {[ is_instantiation $is_part ]} {
                 
             } else {
                 #item 10509
@@ -1985,7 +1985,7 @@ proc gen_special { db item_id type } {
     return [ list $result $next ]
 }
 
-proc gen_subprogram { depth type placement overriding name returns parameters body decl_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_subprogram { depth type placement overriding name returns parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5466
     set result {}
     set line ""
@@ -2056,7 +2056,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             #item 5549
             if {[ handle_subprogram_is \
 	result $type $body \
-	$decl_part $with_part \
+	$is_part $with_part \
 	$placement $depth $print_body ]} {
                 #item 6447
                 lappend_indent result \
@@ -2141,7 +2141,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
         #item 5549
         if {[ handle_subprogram_is \
 	result $type $body \
-	$decl_part $with_part \
+	$is_part $with_part \
 	$placement $depth $print_body ]} {
             #item 6447
             lappend_indent result \
@@ -2169,7 +2169,7 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
     return $result
 }
 
-proc gen_type { depth type placement abstract limit tagtype name parameters body decl_part with_part print_body spec_header spec_footer body_header body_footer } {
+proc gen_type { depth type placement abstract limit tagtype name parameters body is_part with_part print_body spec_header spec_footer body_header body_footer } {
     #item 5554
     set result {}
     set line ""
@@ -2215,7 +2215,7 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                 lappend result $line
                 #item 6771
                 lappend_indent result \
-                	$decl_part $indent
+                	$is_part $indent
                 #item 8092
                 if {$with_part == ""} {
                     
@@ -2293,7 +2293,7 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                     lappend result $line
                     #item 6771
                     lappend_indent result \
-                    	$decl_part $indent
+                    	$is_part $indent
                     #item 8092
                     if {$with_part == ""} {
                         
@@ -2330,14 +2330,14 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
             }
         } else {
             #item 6792
-            if {[ llength $decl_part ] == 0} {
+            if {[ llength $is_part ] == 0} {
                 
             } else {
                 #item 9435
                 lappend_indent result \
                 	$spec_header ""
                 #item 9141
-                set visible [ lindex $decl_part 1 ]
+                set visible [ lindex $is_part 1 ]
                 #item 9136
                 if {[ lindex $visible 0 ] == "type"} {
                     #item 9140
@@ -2380,7 +2380,7 @@ proc gen_type { depth type placement abstract limit tagtype name parameters body
                             lappend result $line
                             #item 6771
                             lappend_indent result \
-                            	$decl_part $indent
+                            	$is_part $indent
                             #item 8092
                             if {$with_part == ""} {
                                 
@@ -2627,7 +2627,7 @@ proc generate_component { gdb diagram_id callbacks } {
             lassign \
             [ try_nogoto \
             	$gdb $diagram_id $callbacks $name ] \
-            body decl_part with_part
+            body is_part with_part
             #item 9513
             if {$body == ""} {
                 #item 9517
@@ -2671,7 +2671,7 @@ proc generate_component { gdb diagram_id callbacks } {
                 #item 9541
                 set component [ list \
                 	$diagram_id $name $real_sign \
-                	$body $decl_part $with_part ]
+                	$body $is_part $with_part ]
                 #item 9543
                 if {[ valid_component $component ]} {
                     #item 9542
@@ -2832,20 +2832,53 @@ proc generate_item { db item_id parent_loop } {
                                                 	$db $item_id $type $print_body ]
                                             } else {
                                                 #item 46430012
-                                                if {$type == "blockstart"} {
-                                                    #item 7633
-                                                    return [ gen_block \
-                                                    	$db $item_id $type ]
+                                                if {$type == "ins_is"} {
+                                                    #item 11040
+                                                    set print_body 0
+                                                    #item 11043
+                                                    set type "is"
+                                                    #item 4666
+                                                    return [ gen_insertion \
+                                                    	$db $item_id $type $print_body ]
                                                 } else {
                                                     #item 46430013
-                                                    if {$type == "blockend"} {
-                                                        #item 7634
-                                                        return [ gen_block \
-                                                        	$db $item_id $type ]
+                                                    if {$type == "ins_is_body"} {
+                                                        #item 11044
+                                                        set print_body 1
+                                                        #item 11043
+                                                        set type "is"
+                                                        #item 4666
+                                                        return [ gen_insertion \
+                                                        	$db $item_id $type $print_body ]
                                                     } else {
-                                                        #item 4669
-                                                        return [ gen_special \
-                                                        	$db $item_id $type ]
+                                                        #item 46430014
+                                                        if {$type == "ins_is_all"} {
+                                                            #item 11047
+                                                            set print_body 2
+                                                            #item 11043
+                                                            set type "is"
+                                                            #item 4666
+                                                            return [ gen_insertion \
+                                                            	$db $item_id $type $print_body ]
+                                                        } else {
+                                                            #item 46430015
+                                                            if {$type == "blockstart"} {
+                                                                #item 7633
+                                                                return [ gen_block \
+                                                                	$db $item_id $type ]
+                                                            } else {
+                                                                #item 46430016
+                                                                if {$type == "blockend"} {
+                                                                    #item 7634
+                                                                    return [ gen_block \
+                                                                    	$db $item_id $type ]
+                                                                } else {
+                                                                    #item 4669
+                                                                    return [ gen_special \
+                                                                    	$db $item_id $type ]
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 }
                                             }
@@ -2910,7 +2943,8 @@ proc get_insertions { gdb diagram_id } {
     	where diagram_id = :diagram_id
     	and type in ('ins', 'ins_body', 'ins_all',
     		'ins_declare', 'ins_declare_body',
-    		'ins_declare_all')
+    		'ins_declare_all', 'ins_is',
+    		'ins_is_body', 'ins_is_all')
     } ]
 }
 
@@ -3040,7 +3074,7 @@ proc glue_special { gdb diagram_id } {
     }
 }
 
-proc handle_subprogram_is { result_var type body decl_part with_part placement depth print_body } {
+proc handle_subprogram_is { result_var type body is_part with_part placement depth print_body } {
     #item 4509
     upvar 1 $result_var result
     #item 8073
@@ -3060,7 +3094,7 @@ proc handle_subprogram_is { result_var type body decl_part with_part placement d
                 	$result $with_lines ]
             }
             #item 8035
-            if {[ llength $decl_part ] == 0} {
+            if {[ llength $is_part ] == 0} {
                 #item 8043
                 lappend result "is begin"
                 #item 8038
@@ -3069,7 +3103,7 @@ proc handle_subprogram_is { result_var type body decl_part with_part placement d
                 #item 8044
                 lappend result "is"
                 #item 8076
-                lappend_indent result $decl_part $indent
+                lappend_indent result $is_part $indent
                 #item 8048
                 lappend result "begin"
                 #item 7989
@@ -4463,23 +4497,49 @@ proc parse_insertion { gdb item_id } {
             }
         } else {
             #item 77930002
-            if {$type == "body"} {
-                #item 9420
-                set type "ins_body"
-                #item 9399
-                set iname 2
+            if {$type == "is"} {
+                #item 110270000
+                set _sw110270000_ [ lindex $text 2 ]
+                #item 110270001
+                if {$_sw110270000_ == "body"} {
+                    #item 11025
+                    set type "ins_is_body"
+                    #item 11037
+                    set iname 3
+                } else {
+                    #item 110270002
+                    if {$_sw110270000_ == "all"} {
+                        #item 11026
+                        set type "ins_is_all"
+                        #item 11037
+                        set iname 3
+                    } else {
+                        #item 11035
+                        set type "ins_is"
+                        #item 11036
+                        set iname 2
+                    }
+                }
             } else {
                 #item 77930003
-                if {$type == "all"} {
-                    #item 9424
-                    set type "ins_all"
-                    #item 9399
+                if {$type == "body"} {
+                    #item 9420
+                    set type "ins_body"
+                    #item 11022
                     set iname 2
                 } else {
-                    #item 7804
-                    set type "ins"
-                    #item 9400
-                    set iname 1
+                    #item 77930004
+                    if {$type == "all"} {
+                        #item 9424
+                        set type "ins_all"
+                        #item 11022
+                        set iname 2
+                    } else {
+                        #item 7804
+                        set type "ins"
+                        #item 9400
+                        set iname 1
+                    }
                 }
             }
         }
@@ -4695,8 +4755,8 @@ proc preprocess_tree { tree } {
     set n_with 0
     set with_node { seq }
     #item 9862
-    set n_decl 0
-    set decl_node { seq }
+    set n_is 0
+    set is_node { seq }
     while { 1 } {
         #item 9857
         set node [ lindex $tree 1 ]
@@ -4712,7 +4772,7 @@ proc preprocess_tree { tree } {
                 set error_item [ lindex $node 1 ]
                 #item 9882
                 set error_msg \
-                	[ mc2 "Invalid item." ]
+                	[ mc2 "Unexpected item." ]
                 break
             }
             #item 9850
@@ -4745,7 +4805,7 @@ proc preprocess_tree { tree } {
             set tree [ lremove_range $tree 1 $n_with ]
         } else {
             #item 98630002
-            if {$type == "declare"} {
+            if {$type == "is"} {
                 
             } else {
                 #item 9890
@@ -4757,21 +4817,21 @@ proc preprocess_tree { tree } {
                 if {$error_item == ""} {
                     
                 } else {
-                    #item 9894
+                    #item 11050
                     set error_msg \
-                    	[ mc2 "Invalid item." ]
+                    	[ mc2 "Unexpected item." ]
                 }
                 break
             }
             #item 9879
-            if {$n_decl == 0} {
+            if {$n_is == 0} {
                 
             } else {
                 #item 9885
                 set error_item [ lindex $node 1 ]
-                #item 9883
+                #item 11049
                 set error_msg \
-                	[ mc2 "Invalid item." ]
+                	[ mc2 "Unexpected item." ]
                 break
             }
             #item 9831
@@ -4788,25 +4848,25 @@ proc preprocess_tree { tree } {
                 #item 9832
                 set node [ lindex $tree $i ]
                 #item 9827
-                if {[ nodetype $node ] == "declare"} {
+                if {[ nodetype $node ] == "is"} {
                     
                 } else {
                     break
                 }
                 #item 9833
-                lappend decl_node [ lindex $node 1 ]
+                lappend is_node [ lindex $node 1 ]
                 #item 9830
-                incr n_decl
+                incr n_is
                 #item 98250003
                 incr i
             }
             #item 9834
-            set tree [ lremove_range $tree 1 $n_decl ]
+            set tree [ lremove_range $tree 1 $n_is ]
         }
     }
     #item 9824
     return [ list $error_item $error_msg \
-    	$tree $decl_node $with_node ]
+    	$tree $is_node $with_node ]
 }
 
 proc presets_desc { } {
@@ -4861,7 +4921,7 @@ proc print_component { db fhandle component part depth } {
     #item 6488
     lassign \
     $component \
-    diagram_id name signature body decl_part with_part
+    diagram_id name signature body is_part with_part
     #item 6489
     lassign \
     $signature \
@@ -5745,7 +5805,7 @@ proc try_nogoto { gdb diagram_id callbacks name } {
     #item 6152
     lassign \
     [ preprocess_tree $tree ] \
-    error_item error_msg tree decl_node with_node
+    error_item error_msg tree is_node with_node
     #item 8475
     if {$error_item == ""} {
         
@@ -5770,20 +5830,20 @@ proc try_nogoto { gdb diagram_id callbacks name } {
         set with_part {}
     }
     #item 6182
-    if {[ llength $decl_node ] > 1} {
+    if {[ llength $is_node ] > 1} {
         #item 6179
-        set decl_part [ print_node_core \
-        	$texts $decl_node $callbacks 0 ]
+        set is_part [ print_node_core \
+        	$texts $is_node $callbacks 0 ]
     } else {
         #item 6185
-        set decl_part {}
+        set is_part {}
     }
     #item 5668
     set body [ print_node_core \
     	$texts $tree $callbacks 0 ]
     #item 5669
     return [ list \
-    	$body $decl_part $with_part ]
+    	$body $is_part $with_part ]
 }
 
 proc undo_monkey_patch { } {
@@ -5843,7 +5903,7 @@ proc valid_declare { component } {
     #item 10841
     lassign \
     $component \
-    diagram_id name signature body decl_part with_part
+    diagram_id name signature body is_part with_part
     #item 10842
     lassign \
     $signature \
@@ -5859,7 +5919,7 @@ proc valid_declare { component } {
         return 0
     } else {
         #item 10864
-        if {$decl_part == ""} {
+        if {$is_part == ""} {
             #item 11018
             if {$with_part == ""} {
                 
@@ -5896,7 +5956,7 @@ proc valid_package { component } {
     #item 10893
     lassign \
     $component \
-    diagram_id name signature body decl_part with_part
+    diagram_id name signature body is_part with_part
     #item 10894
     lassign \
     $signature \
@@ -5943,7 +6003,7 @@ proc valid_subprogram { component } {
     #item 10577
     lassign \
     $component \
-    diagram_id name signature body decl_part with_part
+    diagram_id name signature body is_part with_part
     #item 10578
     lassign \
     $signature \
@@ -5969,7 +6029,7 @@ proc valid_subprogram { component } {
                 #item 10627
                 if {$props(placement) == "visible"} {
                     #item 10629
-                    if {$decl_part == ""} {
+                    if {$is_part == ""} {
                         #item 10631
                         if {$with_part == ""} {
                             
@@ -5997,7 +6057,7 @@ proc valid_subprogram { component } {
                     }
                 } else {
                     #item 10634
-                    if {$decl_part == ""} {
+                    if {$is_part == ""} {
                         #item 10631
                         if {$with_part == ""} {
                             
@@ -6021,7 +6081,7 @@ proc valid_subprogram { component } {
                 #item 10731
                 if {[ llength $parameters ] == 0} {
                     #item 10726
-                    if {$decl_part == ""} {
+                    if {$is_part == ""} {
                         
                     } else {
                         #item 10729
@@ -6045,7 +6105,7 @@ proc valid_subprogram { component } {
                 #item 105960004
                 if {$_sw105960000_ == "null"} {
                     #item 10644
-                    if {$decl_part == ""} {
+                    if {$is_part == ""} {
                         
                     } else {
                         #item 10711
@@ -6062,7 +6122,7 @@ proc valid_subprogram { component } {
                     #item 10649
                     if {[ is_null $body ]} {
                         #item 10647
-                        if {$decl_part == ""} {
+                        if {$is_part == ""} {
                             
                         } else {
                             #item 10710
@@ -6096,7 +6156,7 @@ proc valid_type { component } {
     #item 10750
     lassign \
     $component \
-    diagram_id name signature body decl_part with_part
+    diagram_id name signature body is_part with_part
     #item 10751
     lassign \
     $signature \
@@ -6104,7 +6164,7 @@ proc valid_type { component } {
     #item 10749
     array set props $prop_list
     #item 10798
-    if {$decl_part == ""} {
+    if {$is_part == ""} {
         #item 10800
         if {$with_part == ""} {
             
