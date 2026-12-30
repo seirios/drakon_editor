@@ -1554,6 +1554,11 @@ proc gen_case { db item_id } {
 proc gen_component { db component print_body } {
     #item 6830
     variable drn_sections
+    #item 10971
+    if {$print_body < 0} {
+        #item 10974
+        return ""
+    }
     #item 6811
     lassign \
     $component \
@@ -1628,6 +1633,8 @@ proc gen_component { db component print_body } {
                 	1 \
                 	$body $decl_part \
                 	$print_body ]
+                #item 10979
+                add_last_char result ";"
             } else {
                 #item 68140004
                 if {$type == "package"} {
@@ -1654,14 +1661,8 @@ proc gen_component { db component print_body } {
 }
 
 proc gen_declare { depth body decl_part print_body } {
-    #item 9557
-    if {$print_body} {
-        #item 9556
-        return $body
-    } else {
-        #item 9560
-        return $decl_part
-    }
+    #item 9556
+    return $body
 }
 
 proc gen_insertion { db item_id type print_body } {
@@ -1983,9 +1984,9 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
     #item 5514
     if {$print_body} {
         #item 8202
-        if {($placement == "body") || ($type == "proper"
-|| $type == "expression"
-|| $type == "instance")} {
+        if {($placement == "body") || (!($type == "null"
+|| $type == "abstract"
+|| $type == "stub"))} {
             #item 5515
             lappend_indent result \
             	$body_header ""
@@ -2071,92 +2072,86 @@ proc gen_subprogram { depth type placement overriding name returns parameters bo
             
         }
     } else {
-        #item 8209
-        if {($type == "expression"
-|| $type == "instance") && ([ llength $decl_part ] == 0)} {
+        #item 5516
+        lappend_indent result \
+        	$spec_header ""
+        #item 5539
+        if {$overriding == ""} {
             
         } else {
-            #item 5516
-            lappend_indent result \
-            	$spec_header ""
-            #item 5539
-            if {$overriding == ""} {
+            #item 5542
+            if {$overriding == "not"} {
+                #item 5545
+                lappend result "not overriding"
+            } else {
+                #item 5544
+                lappend result "overriding"
+            }
+        }
+        #item 8259
+        if {$returns == ""} {
+            #item 8262
+            append line "procedure"
+        } else {
+            #item 5467
+            append line "function"
+        }
+        #item 5473
+        append line " $name"
+        #item 10487
+        if {$type == "instance"} {
+            #item 10490
+            lappend result $line
+        } else {
+            #item 5468
+            if {[ llength $parameters ] == 0} {
                 
             } else {
-                #item 5542
-                if {$overriding == "not"} {
-                    #item 5545
-                    lappend result "not overriding"
-                } else {
-                    #item 5544
-                    lappend result "overriding"
-                }
+                #item 5474
+                append line " \("
+                #item 5486
+                lappend result $line
+                #item 8279
+                print_parameter_list \
+                	result $parameters $indent
+                #item 5479
+                set line "\)"
             }
-            #item 8259
+            #item 5510
             if {$returns == ""} {
-                #item 8262
-                append line "procedure"
+                
             } else {
-                #item 5467
-                append line "function"
+                #item 5513
+                append line " return $returns"
             }
-            #item 5473
-            append line " $name"
-            #item 10487
-            if {$type == "instance"} {
-                #item 10490
-                lappend result $line
-            } else {
-                #item 5468
-                if {[ llength $parameters ] == 0} {
-                    
-                } else {
-                    #item 5474
-                    append line " \("
-                    #item 5486
-                    lappend result $line
-                    #item 8279
-                    print_parameter_list \
-                    	result $parameters $indent
-                    #item 5479
-                    set line "\)"
-                }
-                #item 5510
-                if {$returns == ""} {
-                    
-                } else {
-                    #item 5513
-                    append line " return $returns"
-                }
-                #item 5537
-                lappend result $line
-            }
-            #item 5549
-            if {[ handle_subprogram_is \
+            #item 5537
+            lappend result $line
+        }
+        #item 5549
+        if {[ handle_subprogram_is \
 	result $type $body \
 	$decl_part $with_part \
 	$placement $depth $print_body ]} {
-                #item 6447
-                lappend_indent result \
-                	$body $indent
-                #item 8256
-                if {$type == "proper"} {
-                    #item 5505
-                    lappend result "end $name"
-                }
+            #item 6447
+            lappend_indent result \
+            	$body $indent
+            #item 8256
+            if {$type == "proper"} {
+                #item 5505
+                lappend result "end $name"
             }
-            #item 5547
-            add_last_char result ";"
-            #item 5525
-            if {$print_body} {
-                #item 5526
-                lappend_indent result \
-                	$body_footer ""
-            } else {
-                #item 5527
-                lappend_indent result \
-                	$spec_footer ""
-            }
+        }
+        #item 5547
+        add_last_char result ";"
+        #item 5525
+        if {$print_body} {
+            #item 5526
+            lappend_indent result \
+            	$body_footer ""
+        } else {
+            #item 5527
+            lappend_indent result \
+            	$spec_footer ""
         }
     }
     #item 5546
@@ -3817,8 +3812,8 @@ proc lappend_indent { list_var lines indent } {
         #item 6848
         if {[ string range $line 0 0 ] == "#"} {
             #item 6851
-            lappend result [ string \
-            	range $line 1 end ]
+            lappend result [ string range \
+            	$line 1 end ]
         } else {
             #item 6381
             lappend result "${indent}$line"
@@ -4929,9 +4924,14 @@ proc print_component { db fhandle component part depth } {
         #item 8206
         if {$props(subtype) == "expression"
 || $props(subtype) == "instance"} {
-            #item 8208
-            set print_body [ expr { \
-            	$part == $props(placement) } ]
+            #item 10975
+            if {$part == $props(placement)} {
+                #item 10977
+                set print_body 1
+            } else {
+                #item 10978
+                set print_body -1
+            }
         } else {
             #item 8177
             set print_body [ expr { $part == "body" } ]
@@ -4951,10 +4951,14 @@ proc print_component { db fhandle component part depth } {
                 #item 64990004
                 error "Unexpected switch value: $type"
             }
-            #item 9561
-            set print_body [ expr { \
-            	$props(placement) != "private"
-            	|| $part == "private" } ]
+            #item 10993
+            if {$part == $props(placement)} {
+                #item 10995
+                set print_body 1
+            } else {
+                #item 10996
+                set print_body -1
+            }
         }
     }
     #item 8083
@@ -5161,6 +5165,8 @@ proc print_node_core { texts node callbacks depth } {
                                 lprepend lines $comment
                                 #item 9244
                                 set header [ list "with" ]
+                                #item 10992
+                                rem_last_char result ";"
                                 #item 9245
                                 lappend_indent result $header $indent
                                 #item 8169
@@ -5484,14 +5490,6 @@ proc print_spec { db filename fhandle components header footer depth } {
     set filtered [ concat $filtered \
     	[ filter_declarations \
     		$components private ] ]
-    #item 8214
-    set filtered [ concat $filtered \
-    	[ filter_subprograms \
-    		$components expression private ] ]
-    #item 9360
-    set filtered [ concat $filtered \
-    	[ filter_subprograms \
-    		$components expression body ] ]
     #item 6549
     set filtered [ concat $filtered \
     	[ filter_types $components type visible ] ]
@@ -5562,6 +5560,22 @@ proc puts_notempty { fhandle text } {
     } else {
         #item 3194
         puts $fhandle $text
+    }
+}
+
+proc rem_last_char { list_var char } {
+    #item 10985
+    upvar 1 $list_var result
+    #item 10986
+    set lastline [ lindex $result end ]
+    #item 10987
+    if {[ string range $lastline end end ] == $char} {
+        #item 10991
+        set lastline [ string range \
+        	$lastline 0 end-1 ]
+        #item 10990
+        set result [ lreplace \
+        	$result end end $lastline ]
     }
 }
 
@@ -5872,7 +5886,7 @@ proc valid_declare { component decl_type } {
         return 0
     } else {
         #item 10864
-        if {($decl_part == "") || ($decl_type == "visible")} {
+        if {$decl_part == ""} {
             
         } else {
             #item 10867
