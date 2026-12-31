@@ -1,11 +1,15 @@
 * Ada generator
+** TODO Add 'begin' placement for declare diagrams
++ To allow top-level package initialization
 ** TODO Allow nested package/task/protected declarations
 + Introduce corresponding diagram types
 + How do we deal with 'package body'?
-  + Use keyword 'packagebody'?
   + Use keywords 'package body'?
-  + Add keyword 'placement'?
++ Package body in split diagram?
 + Perhaps we'll need a 'private' block
+  + Or the non-is part of the package diagram?
++ We need a way to specify package initialization
+  + As the non-is part of the package body diagram?
 + Make sure 'nested' insertions are up to the task
 ** TODO Support more complex aggregates
 + Type-qualified, for assignments, e.g., `Type'();`
@@ -15,7 +19,6 @@
 + One argument per line
 + Strings are auto-concatenated
 ** INPR Add test cases
-** TODO Add support for 'incomplete' types (?)
 ** TODO Allow other description sections (?)
 + === unit === with value: subprogram, package or task.
 + === context === containing toplevel with and use clauses.
@@ -25,9 +28,13 @@
 + Use regular if-else tree
 + Check when elsif can be used
 ** TODO Investigate support for nested loop breaking with nogoto
+** WONTFIX Replace 'nested' keyword with 'null'
++ Obscures meaning
 ** WONTFIX Add support for 'pragma'
++ Simply write an action
 ** WONTFIX Rework how private types are specified
 + Can we generate the partial view automatically? No!
+** DONE Add support for 'incomplete' types
 ** DONE Bug hunt: why empty loop triggers error
 ** DONE Bug hunt: why empty case ends selection printing early
 ** DONE Rework how order works

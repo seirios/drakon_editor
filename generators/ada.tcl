@@ -5727,7 +5727,7 @@ proc valid_declare { component } {
             }
         } else {
             #item 10867
-            set prologue "declare"
+            set prologue "is"
             #item 10876
             set g_errmsg \
             	[ mc2 "Invalid prologue:" ]
@@ -5817,27 +5817,14 @@ proc valid_subprogram { component } {
                 #item 10605
                 return 0
             } else {
-                #item 10627
-                if {$props(placement) == "visible"} {
-                    #item 10629
-                    if {$is_part == ""} {
-                        #item 10631
-                        if {$with_part == ""} {
-                            
-                        } else {
-                            #item 10713
-                            set prologue "with"
-                            #item 10703
-                            set g_errmsg \
-                            	[ mc2 "Invalid prologue:" ]
-                            #item 10704
-                            append g_errmsg " $prologue"
-                            #item 10605
-                            return 0
-                        }
+                #item 10629
+                if {$is_part == ""} {
+                    #item 10631
+                    if {$with_part == ""} {
+                        
                     } else {
-                        #item 10712
-                        set prologue "declare"
+                        #item 10713
+                        set prologue "with"
                         #item 10703
                         set g_errmsg \
                         	[ mc2 "Invalid prologue:" ]
@@ -5847,23 +5834,15 @@ proc valid_subprogram { component } {
                         return 0
                     }
                 } else {
-                    #item 10634
-                    if {$is_part == ""} {
-                        #item 10631
-                        if {$with_part == ""} {
-                            
-                        } else {
-                            #item 10713
-                            set prologue "with"
-                            #item 10703
-                            set g_errmsg \
-                            	[ mc2 "Invalid prologue:" ]
-                            #item 10704
-                            append g_errmsg " $prologue"
-                            #item 10605
-                            return 0
-                        }
-                    }
+                    #item 10712
+                    set prologue "is"
+                    #item 10703
+                    set g_errmsg \
+                    	[ mc2 "Invalid prologue:" ]
+                    #item 10704
+                    append g_errmsg " $prologue"
+                    #item 10605
+                    return 0
                 }
             }
         } else {
@@ -5876,7 +5855,7 @@ proc valid_subprogram { component } {
                         
                     } else {
                         #item 10729
-                        set prologue "declare"
+                        set prologue "is"
                         #item 10703
                         set g_errmsg \
                         	[ mc2 "Invalid prologue:" ]
@@ -5900,7 +5879,7 @@ proc valid_subprogram { component } {
                         
                     } else {
                         #item 10711
-                        set prologue "declare"
+                        set prologue "is"
                         #item 10703
                         set g_errmsg \
                         	[ mc2 "Invalid prologue:" ]
@@ -5917,7 +5896,7 @@ proc valid_subprogram { component } {
                             
                         } else {
                             #item 10710
-                            set prologue "declare"
+                            set prologue "is"
                             #item 10703
                             set g_errmsg \
                             	[ mc2 "Invalid prologue:" ]
@@ -5972,7 +5951,7 @@ proc valid_type { component } {
         }
     } else {
         #item 10821
-        set prologue "declare"
+        set prologue "is"
         #item 10819
         set g_errmsg \
         	[ mc2 "Invalid prologue:" ]
