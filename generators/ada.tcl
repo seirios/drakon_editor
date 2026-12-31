@@ -4292,94 +4292,77 @@ proc parse_insertion { gdb item_id } {
     set type [ lindex $text 0 ]
     #item 77930001
     if {$type == "declare"} {
-        #item 93900000
-        set _sw93900000_ [ lindex $text 1 ]
-        #item 93900001
-        if {$_sw93900000_ == "body"} {
-            #item 7810
-            set type "ins_declare_body"
-            #item 9563
-            set iname 2
-        } else {
-            #item 93900002
-            if {$_sw93900000_ == "all"} {
-                #item 9389
-                set type "ins_declare_all"
-                #item 9563
-                set iname 2
-            } else {
-                #item 9398
-                set type "ins_declare"
-                #item 9399
-                set iname 1
-            }
-        }
+        #item 11053
+        set type "ins_declare"
+        #item 9563
+        set i 1
     } else {
         #item 77930002
         if {$type == "is"} {
-            #item 110270000
-            set _sw110270000_ [ lindex $text 1 ]
-            #item 110270001
-            if {$_sw110270000_ == "body"} {
-                #item 11025
-                set type "ins_is_body"
-                #item 11037
-                set iname 2
+            #item 11054
+            set type "ins_is"
+            #item 11036
+            set i 1
+        } else {
+            #item 11055
+            set type "ins"
+            #item 9400
+            set i 0
+        }
+    }
+    #item 11052
+    set name [ lindex $text $i ]
+    #item 11056
+    incr i
+    #item 11068
+    set part [ lindex $text $i ]
+    #item 110600001
+    if {($part == "body") || ($part == "all")} {
+        #item 11069
+        set type "${type}_${part}"
+        #item 9564
+        if {[ llength $text ] > $i + 1} {
+            #item 9567
+            set error_msg \
+            	[ mc2 "Too many arguments." ]
+        } else {
+            #item 7813
+            set diagram_id [ get_diagram_id \
+            	$gdb $name ]
+            #item 7814
+            if {$diagram_id == ""} {
+                #item 7816
+                set error_msg \
+                	[ mc2 "Unknown diagram:" ]
+                #item 8527
+                append error_msg " $name"
+            }
+        }
+    } else {
+        #item 110600003
+        if {$part == ""} {
+            #item 9564
+            if {[ llength $text ] > $i + 1} {
+                #item 9567
+                set error_msg \
+                	[ mc2 "Too many arguments." ]
             } else {
-                #item 110270002
-                if {$_sw110270000_ == "all"} {
-                    #item 11026
-                    set type "ins_is_all"
-                    #item 11037
-                    set iname 2
-                } else {
-                    #item 11035
-                    set type "ins_is"
-                    #item 11036
-                    set iname 1
+                #item 7813
+                set diagram_id [ get_diagram_id \
+                	$gdb $name ]
+                #item 7814
+                if {$diagram_id == ""} {
+                    #item 7816
+                    set error_msg \
+                    	[ mc2 "Unknown diagram:" ]
+                    #item 8527
+                    append error_msg " $name"
                 }
             }
         } else {
-            #item 77930003
-            if {$type == "body"} {
-                #item 9420
-                set type "ins_body"
-                #item 11022
-                set iname 1
-            } else {
-                #item 77930004
-                if {$type == "all"} {
-                    #item 9424
-                    set type "ins_all"
-                    #item 11022
-                    set iname 1
-                } else {
-                    #item 7804
-                    set type "ins"
-                    #item 9400
-                    set iname 0
-                }
-            }
-        }
-    }
-    #item 9564
-    if {[ llength $text ] > $iname + 1} {
-        #item 9567
-        set error_msg \
-        	[ mc2 "Too many arguments." ]
-    } else {
-        #item 7809
-        set name [ lindex $text $iname ]
-        #item 7813
-        set diagram_id [ get_diagram_id \
-        	$gdb $name ]
-        #item 7814
-        if {$diagram_id == ""} {
-            #item 7816
+            #item 11073
             set error_msg \
-            	[ mc2 "Unknown diagram:" ]
-            #item 8527
-            append error_msg " $name"
+            	[ mc2 "Invalid syntax." ]
         }
     }
     #item 7791
