@@ -1666,14 +1666,8 @@ proc gen_component { db component print_body } {
 }
 
 proc gen_declare { depth body is_part print_body } {
-    #item 11000
-    if {$print_body} {
-        #item 9556
-        return $body
-    } else {
-        #item 11003
-        return ""
-    }
+    #item 9556
+    return $body
 }
 
 proc gen_insertion { db item_id type print_body } {
