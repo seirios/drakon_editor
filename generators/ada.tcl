@@ -4288,106 +4288,99 @@ proc parse_insertion { gdb item_id } {
     	from items
     	where item_id = :item_id
     	} ] text text2
-    #item 7787
-    if {[ lindex $text 0 ] == "nested"} {
-        #item 7803
-        set type [ lindex $text 1 ]
-        #item 77930001
-        if {$type == "declare"} {
-            #item 93900000
-            set _sw93900000_ [ lindex $text 2 ]
-            #item 93900001
-            if {$_sw93900000_ == "body"} {
-                #item 7810
-                set type "ins_declare_body"
+    #item 7803
+    set type [ lindex $text 0 ]
+    #item 77930001
+    if {$type == "declare"} {
+        #item 93900000
+        set _sw93900000_ [ lindex $text 1 ]
+        #item 93900001
+        if {$_sw93900000_ == "body"} {
+            #item 7810
+            set type "ins_declare_body"
+            #item 9563
+            set iname 2
+        } else {
+            #item 93900002
+            if {$_sw93900000_ == "all"} {
+                #item 9389
+                set type "ins_declare_all"
                 #item 9563
-                set iname 3
+                set iname 2
             } else {
-                #item 93900002
-                if {$_sw93900000_ == "all"} {
-                    #item 9389
-                    set type "ins_declare_all"
-                    #item 9563
-                    set iname 3
-                } else {
-                    #item 9398
-                    set type "ins_declare"
-                    #item 9399
-                    set iname 2
-                }
-            }
-        } else {
-            #item 77930002
-            if {$type == "is"} {
-                #item 110270000
-                set _sw110270000_ [ lindex $text 2 ]
-                #item 110270001
-                if {$_sw110270000_ == "body"} {
-                    #item 11025
-                    set type "ins_is_body"
-                    #item 11037
-                    set iname 3
-                } else {
-                    #item 110270002
-                    if {$_sw110270000_ == "all"} {
-                        #item 11026
-                        set type "ins_is_all"
-                        #item 11037
-                        set iname 3
-                    } else {
-                        #item 11035
-                        set type "ins_is"
-                        #item 11036
-                        set iname 2
-                    }
-                }
-            } else {
-                #item 77930003
-                if {$type == "body"} {
-                    #item 9420
-                    set type "ins_body"
-                    #item 11022
-                    set iname 2
-                } else {
-                    #item 77930004
-                    if {$type == "all"} {
-                        #item 9424
-                        set type "ins_all"
-                        #item 11022
-                        set iname 2
-                    } else {
-                        #item 7804
-                        set type "ins"
-                        #item 9400
-                        set iname 1
-                    }
-                }
-            }
-        }
-        #item 9564
-        if {[ llength $text ] > $iname + 1} {
-            #item 9567
-            set error_msg \
-            	[ mc2 "Wrong insertion syntax." ]
-        } else {
-            #item 7809
-            set name [ lindex $text $iname ]
-            #item 7813
-            set diagram_id [ get_diagram_id \
-            	$gdb $name ]
-            #item 7814
-            if {$diagram_id == ""} {
-                #item 7816
-                set error_msg \
-                	[ mc2 "Unknown diagram:" ]
-                #item 8527
-                append error_msg " $name"
+                #item 9398
+                set type "ins_declare"
+                #item 9399
+                set iname 1
             }
         }
     } else {
-        #item 7790
+        #item 77930002
+        if {$type == "is"} {
+            #item 110270000
+            set _sw110270000_ [ lindex $text 1 ]
+            #item 110270001
+            if {$_sw110270000_ == "body"} {
+                #item 11025
+                set type "ins_is_body"
+                #item 11037
+                set iname 2
+            } else {
+                #item 110270002
+                if {$_sw110270000_ == "all"} {
+                    #item 11026
+                    set type "ins_is_all"
+                    #item 11037
+                    set iname 2
+                } else {
+                    #item 11035
+                    set type "ins_is"
+                    #item 11036
+                    set iname 1
+                }
+            }
+        } else {
+            #item 77930003
+            if {$type == "body"} {
+                #item 9420
+                set type "ins_body"
+                #item 11022
+                set iname 1
+            } else {
+                #item 77930004
+                if {$type == "all"} {
+                    #item 9424
+                    set type "ins_all"
+                    #item 11022
+                    set iname 1
+                } else {
+                    #item 7804
+                    set type "ins"
+                    #item 9400
+                    set iname 0
+                }
+            }
+        }
+    }
+    #item 9564
+    if {[ llength $text ] > $iname + 1} {
+        #item 9567
         set error_msg \
-        	[ mc2 "Wrong insertion syntax." ]
+        	[ mc2 "Too many arguments." ]
+    } else {
+        #item 7809
+        set name [ lindex $text $iname ]
+        #item 7813
+        set diagram_id [ get_diagram_id \
+        	$gdb $name ]
+        #item 7814
+        if {$diagram_id == ""} {
+            #item 7816
+            set error_msg \
+            	[ mc2 "Unknown diagram:" ]
+            #item 8527
+            append error_msg " $name"
+        }
     }
     #item 7791
     return [ list $error_msg \
@@ -4442,7 +4435,7 @@ proc parse_shelf { gdb item_id } {
                             if {$primary == ""} {
                                 #item 7872
                                 set error_msg \
-                                	[ mc2 "Invalid empty shelf." ]
+                                	[ mc2 "Must not be empty." ]
                             } else {
                                 #item 7849
                                 set text $primary
@@ -4450,7 +4443,7 @@ proc parse_shelf { gdb item_id } {
                         } else {
                             #item 7850
                             set error_msg \
-                            	[ mc2 "Unknown shelf type:" ]
+                            	[ mc2 "Unsupported type:" ]
                             #item 8530
                             append error_msg \
                             	" $type"
@@ -4461,12 +4454,12 @@ proc parse_shelf { gdb item_id } {
         } else {
             #item 7846
             set error_msg \
-            	[ mc2 "Extra arguments in shelf." ]
+            	[ mc2 "Too many arguments." ]
         }
     } else {
         #item 7841
         set error_msg \
-        	[ mc2 "Invalid shelf syntax." ]
+        	[ mc2 "Invalid syntax." ]
     }
     #item 7835
     return [ list $error_msg \
