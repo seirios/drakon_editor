@@ -30,7 +30,7 @@ variable drn_kw_keyval {
 
 ## mutually exclusive
 array set drn_kw_mutex {
-	placement {nested private body}
+	placement {nested private body begin}
 	subtype   {type subtype declare package}
 	tagtype   {tagged interface}
 	limit     {limited synchronized task protected}
@@ -538,6 +538,12 @@ proc classify_keywords { keywords default_list name } {
             [ kw_error errors $name \
             	"cannot be limited" ]
         }
+        #item 11076
+        if {$placement == "begin"} {
+            #item 11079
+            [ kw_error errors $name \
+            	"bad placement" ]
+        }
     } else {
         #item 21440002
         if {($subtype == "type") || ($subtype == "subtype")} {
@@ -549,6 +555,12 @@ proc classify_keywords { keywords default_list name } {
             } else {
                 #item 2209
                 lappend ada_types $name
+            }
+            #item 11080
+            if {$placement == "begin"} {
+                #item 11083
+                [ kw_error errors $name \
+                	"bad placement" ]
             }
         } else {
             #item 21440004
@@ -584,6 +596,28 @@ proc classify_keywords { keywords default_list name } {
                 } else {
                     #item 21440006
                     error "Unexpected switch value: $subtype"
+                }
+                #item 11084
+                if {$tagtype == ""} {
+                    
+                } else {
+                    #item 11090
+                    [ kw_error errors $name \
+                    	"cannot be tagged" ]
+                }
+                #item 11087
+                if {$limit == ""} {
+                    
+                } else {
+                    #item 11091
+                    [ kw_error errors $name \
+                    	"cannot be limited" ]
+                }
+                #item 11092
+                if {$placement == "begin"} {
+                    #item 11095
+                    [ kw_error errors $name \
+                    	"bad placement" ]
                 }
             }
         }
@@ -4700,6 +4734,29 @@ proc print_body { db filename fhandle components header footer depth } {
         #item 6540
         print_component \
         	$db $fhandle $component $part $depth
+    }
+    #item 11097
+    if {[ llength [ filter_components \
+	$components begin ] ] == 0} {
+        
+    } else {
+        #item 11101
+        set filtered {}
+        #item 11099
+        set part "begin"
+        #item 11096
+        puts $fhandle ""
+        puts $fhandle "begin"
+        #item 11105
+        set filtered [ concat $filtered \
+        	[ filter_declarations $components begin ] ]
+        #item 11115
+        set sorted [ sort_components $filtered ]
+        foreach component $sorted {
+            #item 11111
+            print_component \
+            	$db $fhandle $component $part $depth
+        }
     }
     #item 5405
     puts_notempty \

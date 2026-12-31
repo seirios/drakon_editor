@@ -1,11 +1,10 @@
 * Ada generator
-** TODO Add 'begin' placement for declare diagrams
-+ To allow top-level package initialization
 ** TODO Allow nested package/task/protected declarations
 + Introduce corresponding diagram types
 + How do we deal with 'package body'?
   + Use keywords 'package body'?
-+ Package body in split diagram?
+  + Split diagram?
+    + On insertion, use 'body' or not
 + Perhaps we'll need a 'private' block
   + Or the non-is part of the package diagram?
 + We need a way to specify package initialization
@@ -34,6 +33,8 @@
 + Simply write an action
 ** WONTFIX Rework how private types are specified
 + Can we generate the partial view automatically? No!
+** DONE Add 'begin' placement for declare diagrams
++ To allow top-level package initialization
 ** DONE Add support for 'incomplete' types
 ** DONE Bug hunt: why empty loop triggers error
 ** DONE Bug hunt: why empty case ends selection printing early
